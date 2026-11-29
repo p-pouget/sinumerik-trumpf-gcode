@@ -1,0 +1,82 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : GRILLE_TROUS.MPF
+; BUT       : grille de NB_X x NB_Y trous ronds, entierement
+;             parametree (nombre, pas, position, diametre)
+; APPELLE   : TROU_ROND.SPF
+; PREREQUIS : origine piece G54, plan XY, technologie choisie
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 02
+; ------------------------------------------------------------
+; Noms de variables : 2 premiers caracteres = lettres ou "_",
+; 31 caracteres maxi, et jamais une adresse CN (X, I, J, R...).
+; ------------------------------------------------------------
+
+; --- 1. Declarations (toujours en tete) ----------------------
+; EXTERN est obligatoire si le sous-programme est dans le
+; repertoire piece ou dans SPF.DIR (manuel Siemens, 1.24.3.2).
+EXTERN TROU_ROND(REAL, REAL, REAL)
+
+; ===== PARAMETRES A MODIFIER =================================
+DEF INT  NB_X   = 5          ; nombre de trous en X (2 mini)
+DEF INT  NB_Y   = 3          ; nombre de trous en Y (2 mini)
+DEF REAL PAS_X  = 25.0       ; entraxe en X (mm)
+DEF REAL PAS_Y  = 20.0       ; entraxe en Y (mm)
+DEF REAL ORIG_X = 20.0       ; centre du premier trou en X (mm)
+DEF REAL ORIG_Y = 15.0       ; centre du premier trou en Y (mm)
+DEF REAL D_TROU = 8.0        ; diametre des trous (mm)
+; =============================================================
+
+DEF INT  COL, LIG            ; compteurs de boucle (colonne, ligne)
+DEF REAL POS_X, POS_Y        ; centre du trou en cours
+DEF BOOL PARAM_OK            ; resultat du controle des parametres
+
+; --- 2. Controle des parametres ------------------------------
+; FOR exige une valeur de depart INFERIEURE a la valeur finale
+; (manuel Siemens, 1.12.3) : FOR COL = 0 TO NB_X-1 impose NB_X >= 2.
+; Aucun saut hors d'un bloc IF : on calcule un booleen, puis tout
+; l'usinage est place dans un seul IF PARAM_OK ... ELSE ... ENDIF.
+N10 PARAM_OK = (NB_X >= 2) AND (NB_Y >= 2) AND (D_TROU > 0)
+N20 IF PAS_X <= D_TROU
+N30   PARAM_OK = FALSE       ; trous qui se touchent en X
+N40 ENDIF
+N50 IF PAS_Y <= D_TROU
+N60   PARAM_OK = FALSE       ; trous qui se touchent en Y
+N70 ENDIF
+
+N100 IF PARAM_OK
+
+; --- 3. Etats initiaux ---------------------------------------
+N110 G17 G90 G71 G94
+N120 G40
+N130 G54
+N140 G64
+
+; --- 4. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 5. Grille, en serpentin pour limiter les deplacements ---
+N200 FOR LIG = 0 TO NB_Y-1               ; lignes
+N210   FOR COL = 0 TO NB_X-1             ; colonnes
+N220     IF (LIG MOD 2) == 0
+N230       POS_X = ORIG_X + COL*PAS_X            ; ligne paire : gauche -> droite
+N240     ELSE
+N250       POS_X = ORIG_X + (NB_X-1-COL)*PAS_X   ; ligne impaire : droite -> gauche
+N260     ENDIF
+N270     POS_Y = ORIG_Y + LIG*PAS_Y
+N280     MSG("Trou " << (LIG*NB_X + COL + 1) << " / " << (NB_X*NB_Y))
+N290     TROU_ROND(POS_X, POS_Y, D_TROU)
+N300   ENDFOR
+N310 ENDFOR
+N320 MSG()
+N330 G0 X0 Y0                ; degagement (position a adapter)
+
+N400 ELSE
+N410   MSG("GRILLE_TROUS : parametres invalides - aucun trou decoupe")
+N420   M0                    ; l'operateur doit corriger les parametres
+N430 ENDIF
+
+; --- 6. Fin ---------------------------------------------------
+N910 M30

@@ -1,0 +1,36 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : PLAQUE_OBLONGS.MPF
+; BUT       : 4 oblongs de tailles et d'orientations differentes,
+;             avec un seul sous-programme parametre
+; APPELLE   : OBLONG.SPF
+; PREREQUIS : origine piece G54, plan XY, technologie choisie
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 04
+; ------------------------------------------------------------
+
+; EXTERN obligatoire : sous-programme du repertoire piece ou de
+; SPF.DIR (manuel Siemens, 1.24.3.2).
+EXTERN OBLONG(REAL, REAL, REAL, REAL, REAL)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N30 TRANS                    ; aucun frame programmable au depart
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 3. Oblongs ----------------------------------------------
+;        POS_X POS_Y LONG LARG  ANGLE
+N100 OBLONG(30,   30,  40,   10,   0)     ; horizontal
+N110 OBLONG(90,   30,  40,   10,   90)    ; vertical
+N120 OBLONG(30,   80,  50,   12,   45)    ; incline a 45 deg
+N130 OBLONG(90,   80,  30,   8,    -30)   ; incline a -30 deg
+
+; --- 4. Fin ---------------------------------------------------
+N900 TRANS                   ; securite : frame programmable annule
+N910 G0 X0 Y0                ; degagement (position a adapter)
+N920 M30

@@ -1,0 +1,13 @@
+# Programmes SINUMERIK : affiches et colores comme du G-code sur GitHub
+*.MPF linguist-language=G-code
+*.SPF linguist-language=G-code
+*.mpf linguist-language=G-code
+*.spf linguist-language=G-code
+
+# Fins de ligne normalisees dans le depot
+*.MPF text eol=lf
+*.SPF text eol=lf
+*.mpf text eol=lf
+*.spf text eol=lf
+*.md  text eol=lf
+*.py  text eol=lf

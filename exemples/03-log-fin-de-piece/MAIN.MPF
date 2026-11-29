@@ -1,0 +1,46 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : MAIN.MPF
+; BUT       : montrer OU inserer l'appel au log de fin de piece
+;             dans un programme existant
+; APPELLE   : LOG_PIECE.SPF
+; PREREQUIS : origine piece G54, technologie choisie
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 03
+; ------------------------------------------------------------
+
+; EXTERN obligatoire : sous-programme du repertoire piece ou de
+; SPF.DIR (manuel Siemens, 1.24.3.2).
+EXTERN LOG_PIECE(STRING[32], INT)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 3. Usinage de la piece ----------------------------------
+; Ici : le contenu du programme existant (contours, ou appel
+; d'un programme FAO). Exemple minimal : un carre 40 x 40.
+N100 G0 X-5 Y0
+; >>> TRUMPF : allumage laser, selon doc
+N110 G41 G1 X0 Y0 F2000
+N120 Y40
+N130 X40
+N140 Y0
+N150 X0
+N160 G40 G1 X-5 Y-5
+; >>> TRUMPF : extinction laser, selon doc
+
+; --- 4. Degagement --------------------------------------------
+N800 G0 X-20 Y60             ; position a adapter
+
+; --- 5. Log de fin de piece : APRES l'extinction et le --------
+; --- degagement, AVANT M30. Jamais au milieu d'un contour. ----
+N850 LOG_PIECE("MAIN", 0)
+
+; --- 6. Fin ---------------------------------------------------
+N900 M30

@@ -1,0 +1,56 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; SOUS-PROGRAMME : OBLONG.SPF
+; BUT     : decouper un trou oblong (lumiere) place et oriente
+;           librement sur la piece
+; APPEL   : OBLONG(POS_X, POS_Y, LONG, LARG, ANGLE)  (seul dans son bloc)
+;   POS_X, POS_Y : centre de l'oblong (repere piece, mm)
+;   LONG   : longueur hors tout (mm)
+;   LARG   : largeur = diametre des extremites (mm)
+;   ANGLE  : orientation du grand axe par rapport a X (deg)
+; METHODE : l'oblong est decrit autour de (0,0), horizontal ;
+;           un frame programmable (ATRANS + AROT) le place et
+;           le tourne. Le frame de l'appelant est restaure.
+; ------------------------------------------------------------
+PROC OBLONG(REAL POS_X, REAL POS_Y, REAL LONG, REAL LARG, REAL ANGLE) SAVE
+
+DEF REAL  DEMI_ENTR          ; demi-entraxe des centres d'arcs
+DEF REAL  RAYON              ; rayon des extremites
+DEF FRAME F_APPELANT         ; frame programmable de l'appelant
+
+; --- Controle des parametres ---------------------------------
+; Tout le corps est dans le IF : pas de saut hors structure.
+N10 IF (LARG > 0) AND (LONG >= LARG)
+
+N60 RAYON = LARG / 2
+N70 DEMI_ENTR = (LONG - LARG) / 2
+
+; --- Placement : sauvegarde puis frame additif ---------------
+N80 F_APPELANT = $P_PFRAME   ; memorise le frame programmable actif
+                             ; (procede decrit dans le manuel Siemens, 5.2)
+N90 ATRANS X=POS_X Y=POS_Y   ; origine locale au centre de l'oblong
+N100 AROT RPL=ANGLE          ; rotation du grand axe
+
+; --- Contour (sens horaire, interieur -> G42) ----------------
+N110 G90 G0 X0 Y0            ; percage au centre
+; >>> TRUMPF : allumage laser, selon doc
+N120 G42 G1 X0 Y=-RAYON F1500             ; amorce vers le bas
+N130 X=-DEMI_ENTR                         ; bord inferieur vers la gauche
+N140 G2 X=-DEMI_ENTR Y=RAYON I0 J=RAYON   ; demi-cercle gauche
+N150 G1 X=DEMI_ENTR                       ; bord superieur vers la droite
+N160 G2 X=DEMI_ENTR Y=-RAYON I0 J=-RAYON  ; demi-cercle droit
+N170 G1 X0                   ; retour au point d'amorce
+N180 G40 G1 X0 Y0            ; sortie au centre
+; >>> TRUMPF : extinction laser, selon doc
+
+; --- Restauration du frame de l'appelant ---------------------
+N190 $P_PFRAME = F_APPELANT
+
+N195 ELSE
+N196   MSG("OBLONG : parametres invalides (LONG >= LARG > 0)")
+N197   M0                    ; rien n'a ete decoupe ni deplace
+N198 ENDIF
+N200 RET

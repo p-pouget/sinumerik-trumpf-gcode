@@ -1,0 +1,42 @@
+Licence de la documentation — Creative Commons Attribution 4.0 International
+(CC BY 4.0)
+
+Copyright (c) 2026 Pierre Pouget
+
+PERIMETRE
+---------
+Cette licence s'applique a la documentation de ce depot : fichiers Markdown
+(docs/, references/, README des exemples et des outils, README principal),
+schemas et textes.
+
+Le code (outils Python, programmes CN d'exemple .MPF / .SPF, scripts) est sous
+licence MIT : voir le fichier LICENSE.
+
+CE QUE VOUS POUVEZ FAIRE
+------------------------
+Partager (copier, redistribuer) et adapter (remixer, transformer) cette
+documentation, pour tout usage, y compris commercial, a condition de :
+  - crediter l'auteur ("sinumerik-trumpf-gcode, Pierre Pouget") ;
+  - indiquer un lien vers la licence ;
+  - signaler si des modifications ont ete faites.
+
+TEXTE LEGAL
+-----------
+Seul le texte legal officiel fait foi :
+  Resume (fr)       : https://creativecommons.org/licenses/by/4.0/deed.fr
+  Texte legal (fr)  : https://creativecommons.org/licenses/by/4.0/legalcode.fr
+  Texte legal (en)  : https://creativecommons.org/licenses/by/4.0/legalcode
+
+MARQUES ET CONTENUS TIERS
+-------------------------
+Les marques citees (SINUMERIK, TRUMPF, TruLaser, TruTops, Fanuc...) appartiennent
+a leurs proprietaires respectifs. Aucun contenu des manuels Siemens ou TRUMPF
+n'est reproduit dans ce depot ; ces manuels restent soumis aux droits de leurs
+auteurs et ne sont pas couverts par cette licence.
+
+AVERTISSEMENT
+-------------
+La documentation et les programmes CN d'exemple sont fournis a titre
+pedagogique, sans garantie. Leur utilisation sur une machine reelle se fait
+sous l'entiere responsabilite de l'utilisateur, apres simulation et passage a
+vide par une personne habilitee.

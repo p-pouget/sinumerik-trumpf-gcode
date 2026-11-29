@@ -1,0 +1,58 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; Ce sous-programme ne deplace aucun axe et n'allume pas le
+; laser, mais il ECRIT un fichier dans la memoire de la CN.
+; A valider en simulation avant tout usage reel.
+; ============================================================
+; SOUS-PROGRAMME : LOG_PIECE.SPF
+; BUT     : ajouter une ligne CSV dans le fichier LOG_PIECES a
+;           chaque fin de piece
+; APPEL   : LOG_PIECE("NOM_PROGRAMME", statut)
+;           statut : 0 = piece OK, autre valeur = code libre
+; FICHIER : sans chemin, WRITE cree LOG_PIECES_MPF dans le
+;           repertoire du programme selectionne (manuel 1.18)
+; FORMAT  : AAAA-M-J;H:M:S;PROGRAMME;TEMPS_S;STATUT
+;           (sans zeros de remplissage, ex. 2026-3-7;9:5:12;...)
+;           Format prevu pour le parseur Python (outils/, a faire)
+; ------------------------------------------------------------
+PROC LOG_PIECE(STRING[32] NOM_PROG, INT STATUT)
+
+DEF INT        ERR                 ; code retour de WRITE
+DEF REAL       TEMPS               ; temps net du programme (s)
+DEF STRING[32] FICHIER             ; nom du fichier de log
+DEF STRING[200] LIGNE              ; ligne a ecrire
+
+N10 FICHIER = "LOG_PIECES"         ; devient LOG_PIECES_MPF (manuel 1.18)
+N15 ERR = 0
+
+; Attendre la fin reelle des deplacements avant de lire
+; les variables temps reel (date, temps de cycle).
+; -> LOG_PIECE doit etre appele HORS CONTOUR, laser eteint.
+N20 STOPRE
+
+; Temps net du programme en cours, en secondes. D'apres le manuel
+; Siemens (Notions complementaires, 16.8), $AC_ACT_PROG_NET_TIME est
+; toujours actif, alors que $AC_CYCLE_TIME doit etre active par
+; parametre machine (MD27860) et ne compte qu'en mode AUTOMATIQUE.
+N30 TEMPS = $AC_ACT_PROG_NET_TIME
+
+; En-tete CSV si le fichier n'existe pas encore
+N40 IF NOT ISFILE(FICHIER)
+N50   WRITE(ERR, FICHIER, "date;heure;programme;temps_s;statut")
+N60 ENDIF
+N70 IF ERR <> 0 GOTOF ERREUR       ; saut hors de toute structure IF
+
+; Construction de la ligne
+N80 LIGNE = SPRINT("%D-%D-%D;%D:%D:%D;", $A_YEAR, $A_MONTH, $A_DAY, $A_HOUR, $A_MINUTE, $A_SECOND)
+N90 LIGNE = LIGNE << NOM_PROG << ";" << SPRINT("%.1F", TEMPS) << ";" << STATUT
+
+; Ecriture
+N100 WRITE(ERR, FICHIER, LIGNE)
+N110 IF ERR <> 0 GOTOF ERREUR
+N120 RET
+
+; Une erreur d'ecriture n'arrete pas la production :
+; on previent l'operateur et on continue.
+ERREUR:
+N900 MSG("LOG_PIECE : erreur ecriture " << ERR << " - voir log")
+N910 RET

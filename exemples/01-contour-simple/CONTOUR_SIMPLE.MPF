@@ -1,0 +1,53 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : CONTOUR_SIMPLE.MPF
+; BUT       : plaque 100 x 60 mm, coins R5, trou D20 au centre
+; PREREQUIS : origine piece G54 au coin inferieur gauche,
+;             plan XY, tole a plat, technologie choisie
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 01
+; STATUT    : syntaxe Siemens standard ; cycles Trumpf NON ecrits
+; ------------------------------------------------------------
+; Les lignes ">>> TRUMPF" marquent l'emplacement d'un cycle
+; Trumpf dont les parametres dependent de la machine : a
+; completer avec la documentation Trumpf, jamais au hasard.
+; ------------------------------------------------------------
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94          ; plan XY, absolu, mm, mm/min
+N20 G40                      ; aucune correction de saignee active
+N30 G54                      ; origine piece
+N40 G64                      ; contournage continu
+N50 G450                     ; arcs de raccordement aux angles
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (ex. TC_SHEET_TECH), selon doc
+
+; --- 3. Trou D20, centre (50,30) : contours interieurs d'abord
+N100 G0 X50 Y30              ; percage au centre du trou
+; >>> TRUMPF : allumage laser (ex. TC_LASER_ON), selon doc
+; Correction : G42 pour un trou parcouru en sens horaire.
+; (A remplacer par TC_LASERCORR_ON si c'est la regle Trumpf)
+N110 G42 G1 X50 Y20 F1500    ; amorce vers le bas du cercle
+N120 G2 X50 Y20 I0 J10       ; cercle complet, centre (50,30)
+N130 G40 G1 X50 Y30          ; sortie vers le centre
+; >>> TRUMPF : extinction laser (ex. TC_LASER_OFF), selon doc
+
+; --- 4. Contour exterieur 100 x 60, coins R5 -----------------
+N200 G0 X-5 Y30              ; amorce hors piece, cote gauche
+; >>> TRUMPF : allumage laser, selon doc
+; Correction : G41 pour un contour exterieur en sens horaire.
+N210 G41 G1 X0 Y30 F2000     ; entree sur le cote gauche
+N220 Y60 RND=5               ; montee, coin haut gauche R5
+N230 X100 RND=5              ; haut, coin haut droit R5
+N240 Y0 RND=5                ; descente, coin bas droit R5
+N250 X0 RND=5                ; bas, coin bas gauche R5
+N260 Y30                     ; retour au point d'entree
+N270 G40 G1 X-5 Y30          ; sortie hors piece
+; >>> TRUMPF : extinction laser, selon doc
+
+; --- 5. Fin ---------------------------------------------------
+N900 G0 X-20 Y80             ; degagement (position a adapter)
+N910 M30                     ; fin de programme

@@ -1,0 +1,26 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; SOUS-PROGRAMME : TROU_ROND.SPF
+; BUT     : decouper un trou rond de diametre DIAM centre en
+;           (POS_X, POS_Y)
+; APPEL   : TROU_ROND(POS_X, POS_Y, DIAM)   ex. TROU_ROND(50, 30, 8)
+;           (appel seul dans son bloc)
+; SAVE    : les fonctions G modales de l'appelant sont restaurees
+;           au retour ; le contournage est interrompu a ce moment
+;           (manuel Siemens, 1.24.2.4) : sans gravite, laser eteint.
+; ------------------------------------------------------------
+PROC TROU_ROND(REAL POS_X, REAL POS_Y, REAL DIAM) SAVE
+
+DEF REAL RAYON               ; rayon du trou
+
+N10 RAYON = DIAM / 2
+N20 G90 G0 X=POS_X Y=POS_Y   ; percage au centre du trou
+; >>> TRUMPF : allumage laser, selon doc
+N30 G42 G1 X=POS_X Y=POS_Y-RAYON F1500   ; amorce vers le bas du cercle
+N40 G2 X=POS_X Y=POS_Y-RAYON I0 J=RAYON  ; cercle complet sens horaire
+N50 G40 G1 X=POS_X Y=POS_Y               ; sortie vers le centre
+; >>> TRUMPF : extinction laser, selon doc
+N60 RET
