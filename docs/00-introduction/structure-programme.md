@@ -53,8 +53,12 @@ Un programme bien structuré suit toujours le même ordre :
    (`G17 G90 G71`). Ne jamais supposer l'état laissé par le programme précédent.
 4. **Origine pièce** (`G54` …) et frames éventuels.
 5. **Sélection de la technologie** : cycles TRUMPF (`TC_…`).
-6. **Contours** : approche en rapide, allumage du laser, découpe, extinction.
-   Souvent un sous-programme par contour.
+6. **Contours** : approche en rapide **à une hauteur de sécurité**, descente à la
+   hauteur de coupe (régulation de hauteur TRUMPF), allumage du laser, découpe,
+   extinction, remontée. Souvent un sous-programme par contour. En 3D (5 axes), un
+   programme FAO donne `X Y Z B C` dans chaque bloc ; la façon de piloter la tête
+   (axes directs ou transformation, voir [Orientation de la tête](../02-sinumerik/orientation-tete.md))
+   est à vérifier sur la machine (⚠️).
 7. **Fin** : dégagement, retour en position sûre, éventuellement log (voir
    [exemple 03](../../exemples/03-log-fin-de-piece/)), puis `M30`.
 
@@ -68,29 +72,37 @@ Un programme bien structuré suit toujours le même ordre :
 ; ============================================================
 ; PROGRAMME : SQUELETTE.MPF
 ; BUT       : montrer l'ordre type d'un programme principal
-; PREREQUIS : origine piece en G54, plan XY
+; PREREQUIS : origine piece en G54, Z0 sur le DESSUS de la tole,
+;             plan XY
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
 ; ------------------------------------------------------------
 
 ; --- 2. Declarations (toujours en tete) ---
 DEF INT NB_CONTOURS = 0
+DEF REAL HAUT_COUPE = 1.0    ; hauteur de coupe : VALEUR D'EXEMPLE
+DEF REAL HAUT_SECU  = 20.0   ; hauteur de deplacement : VALEUR D'EXEMPLE
 
 ; --- 3. Etats initiaux ---
 N10 G17 G90 G71          ; plan XY, cotes absolues, unite mm
 ; --- 4. Origine piece ---
 N20 G54                  ; origine piece reglee par l'operateur
+N25 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter sur place AVANT tout autre mouvement
 
 ; --- 5. Technologie ---
 ; appel du cycle TRUMPF de selection de technologie :
 ; parametres selon la documentation Trumpf de la machine
 
 ; --- 6. Contour ---
-N30 G0 X10 Y10           ; approche en rapide au point de percage
+N30 G0 X10.000 Y10.000 Z=HAUT_SECU    ; approche en rapide au-dessus du point de percage
+N35 G0 X10.000 Y10.000 Z=HAUT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+; regulation de hauteur par cycle TC_ : selon la doc Trumpf
 ; allumage laser par cycle TC_ : parametres selon la doc Trumpf
-N40 G1 X50 F2000         ; decoupe
-N50 Y40
-N60 X10
-N70 Y10
+N40 G1 X50.000 Y10.000 Z=HAUT_COUPE F2000   ; decoupe
+N50 X50.000 Y40.000 Z=HAUT_COUPE
+N60 X10.000 Y40.000 Z=HAUT_COUPE
+N70 X10.000 Y10.000 Z=HAUT_COUPE
 ; extinction laser par cycle TC_ : parametres selon la doc Trumpf
+N75 G0 X10.000 Y10.000 Z=HAUT_SECU    ; remonter avant de se deplacer
 N80 NB_CONTOURS = NB_CONTOURS + 1
 
 ; --- 7. Fin ---
@@ -99,7 +111,7 @@ N90 M30                  ; fin de programme
 
 > Les appels aux cycles `TC_…` sont volontairement laissés en commentaire : leurs
 > paramètres dépendent de la machine et de la documentation TRUMPF (voir
-> [Cycles TC_](../03-trumpf/cycles-tc-2d.md)).
+> [Cycles TC_](../03-trumpf/decoupe/cycles-tc-2d.md)).
 
 ## Squelette d'un sous-programme
 
@@ -135,7 +147,7 @@ RET                      ; retour au programme appelant
   toutes ces formes à l'appel (§1.24.1.2). Lors
   d'un échange de fichiers au « format bande perforée », un fichier peut commencer
   par un en-tête comme `%_N_NOM_MPF` suivi d'une ligne `;$PATH=/_N_MPF_DIR`.
-  ⚠️ À vérifier selon le mode de transfert utilisé (clé USB, réseau, TruTops).
+  ⚠️ À vérifier selon le mode de transfert utilisé (clé USB, réseau, FAO TRUMPF).
 
 ---
 

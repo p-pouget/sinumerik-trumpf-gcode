@@ -30,12 +30,32 @@ zéro**, et sur un laser cela laisse une marque. C'est pourquoi ces lectures se 
   suite. Les valeurs lues ensuite sont alors à jour.
 - **Syntaxe** : `STOPRE` (seul dans son bloc).
 - **Paramètres** : aucun.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  ; extinction laser (cycle TC_)
-  N100 G0 X0 Y0
-  N110 STOPRE                   ; attend la fin reelle des deplacements
-  N120 R10 = $AA_IW[X]          ; position reellement atteinte
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 STOPRE                  ; attend la fin reelle des deplacements, hors contour
+  N70 R10 = $AA_IW[X]         ; position reellement atteinte
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 STOPRE                  ; attend la fin reelle des deplacements, hors contour
+  N70 R11 = $AA_IM[B]         ; angle de B reellement atteint
   ```
 - **Où l'insérer** : **en dehors des contours**, avant une lecture de variable
   temps réel ou un traitement qui exige que la machine soit à l'arrêt.
@@ -44,6 +64,8 @@ zéro**, et sur un laser cela laisse une marque. C'est pourquoi ces lectures se 
     l'un des pièges majeurs (voir [sécurité](../06-securite-bonnes-pratiques.md)).
   - Les lectures de `$A…`/`$AA…`/`$AC…` provoquent le même effet **sans `STOPRE`
     écrit** : elles sont implicites.
+  - En 3D, un arrêt en plein contour immobilise la tête **inclinée** près de la pièce :
+    jamais de `STOPRE` entre l'allumage et l'extinction.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, arrêt du prétraitement (`STOPRE`) ; *Notions de base*, §14.8 (arrêt interne du prétraitement).
@@ -55,17 +77,100 @@ zéro**, et sur un laser cela laisse une marque. C'est pourquoi ces lectures se 
 - **Rôle** : position actuelle d'un axe, dans le repère **machine** (`$AA_IM`) ou
   **pièce** (`$AA_IW`).
 - **Syntaxe** : `$AA_IM[axe]`, `$AA_IW[axe]`
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 STOPRE
-  N20 R1 = $AA_IM[Z]       ; Z machine actuel
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 STOPRE
+  N70 R1 = $AA_IM[Z]          ; Z machine actuel
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 STOPRE
+  N70 R2 = $AA_IM[B]          ; angle de B actuel (repere machine)
   ```
 - **Où l'insérer** : hors contour, ou dans une action synchrone.
-- **Pièges** : il existe aussi les variables `$AA_IB` (repère de base) et `$AA_IEN`
+- **Pièges** :
+  - il existe aussi les variables `$AA_IB` (repère de base) et `$AA_IEN`
   (repère de réglage). Choisir le bon repère.
+  - ⚠️ Avec la transformation 5 axes active, ce que renvoie `$AA_IW[X]` (position de
+    l'axe ou de la pointe) n'est pas précisé dans les sections lues. Les axes `B`, `C`
+    et `C1` se lisent comme les autres axes.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Manuel de listes, variables système*.
+
+---
+
+### Position programmée : $P_EP
+
+- **Rôle** : lire la position **programmée** d'un axe (position de fin du dernier bloc
+  traité), sans attendre la fin réelle des mouvements.
+- **Syntaxe** :
+  ```gcode
+  $P_EP[axe]           ; par exemple $P_EP[C1], $P_EP[X]
+  ```
+- **Paramètres** : le nom de l'axe entre crochets.
+- **Exemple 2D** (tube indexé, tête verticale) :
+  ```gcode
+  DEF REAL ANGLE_LU
+  N10 G0 X=IC(0) Y=IC(0) Z50.000                ; monter sur place (valeur d'exemple)
+  N20 G0 X40.000 Y0.000 Z50.000 C1=DC(90)       ; C1 programme a 90 deg
+  N30 ANGLE_LU = $P_EP[C1]     ; 90 : position programmee au bloc precedent
+  N40 MSG("Tube a " << ANGLE_LU << " deg")
+  N50 G0 X40.000 Y0.000 Z31.000                 ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X60.000 Y0.000 Z31.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X60.000 Y0.000 Z50.000                 ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF REAL ANGLE_LU
+  N10 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N20 G0 X40.000 Y0.000 Z50.000 B0.000 C90.000 C1=DC(90)   ; C1 programme a 90 deg
+  N30 ANGLE_LU = $P_EP[C1]     ; 90
+  N40 G0 X40.000 Y0.000 Z31.000 B0.000 C90.000      ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X60.000 Y0.000 Z31.000 B15.000 C90.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X60.000 Y0.000 Z50.000 B15.000 C90.000     ; degager
+  N70 G0 X60.000 Y0.000 Z50.000 B0.000 C90.000      ; tete verticale
+  ```
+- **Où l'insérer** : dans un calcul qui dépend d'une position déjà programmée, par
+  exemple un correctif selon l'angle de `C1` (voir le cas pratique de
+  [Macros](macros.md)).
+- **Pièges** :
+  - C'est la position **programmée**, pas la position réelle de l'axe (pour celle-ci :
+    `$AA_IM`, `$AA_IW`, qui arrêtent le prétraitement).
+  - La valeur vient du **bloc précédent** : programmer l'axe dans un bloc **avant**
+    celui qui lit `$P_EP`.
+  - ⚠️ Repère exact (pièce ou machine) et comportement avec un axe modulo : à vérifier
+    dans le manuel de listes Siemens (non consulté pour ce dépôt). Le manuel *Notions
+    de base* la cite parmi les lectures de positions dans le repère pièce (§8.3).
+- **Disponibilité** : Siemens standard.
+- **Statut** : 🔧 testé sur machine par l'utilisateur (décembre 2026) pour `$P_EP[C1]` /
+  ⚠️ définition complète dans le manuel de listes.
+- **Source** : SIEMENS, *840D sl — Notions de base*, §8.3 (mention) ; *Manuel de
+  listes*, variables système (à consulter).
 
 ---
 
@@ -74,14 +179,39 @@ zéro**, et sur un laser cela laisse une marque. C'est pourquoi ces lectures se 
 - **Rôle** : vitesse réelle sur la trajectoire, dans le repère de base (`$AC_VACTB`)
   ou dans le repère pièce (`$AC_VACTW`).
 - **Syntaxe** : `$AC_VACTB`, `$AC_VACTW`
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  ; dans une action synchrone (voir fiche dediee)
-  WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1
+  N05 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1   ; unite a verifier
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N90 CANCEL(1)
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N05 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1   ; unite a verifier
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N90 CANCEL(1)
   ```
 - **Où l'insérer** : essentiellement dans les **actions synchrones**. La lire dans un
   bloc normal n'a pas de sens, puisque la machine y est arrêtée.
-- **Pièges** : ⚠️ unités (mm/min ou mm/s) à vérifier dans le manuel de listes.
+- **Pièges** :
+  - ⚠️ unités (mm/min ou mm/s) à vérifier dans le manuel de listes.
+  - ⚠️ En 3D, la vitesse de la buse et celle des axes machine diffèrent quand la tête
+    pivote : quelle vitesse ces variables donnent est à vérifier.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ unité.
 - **Source** : SIEMENS, *840D sl — Manuel de listes, variables système*.
@@ -102,10 +232,32 @@ zéro**, et sur un laser cela laisse une marque. C'est pourquoi ces lectures se 
   | `$AC_TIME` | Temps écoulé depuis le début du bloc |
   | `$AC_TOTAL_PARTS`, `$AC_ACTUAL_PARTS`, `$AC_REQUIRED_PARTS` | Compteurs de pièces |
 
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N900 STOPRE
-  N910 R20 = $AC_ACT_PROG_NET_TIME   ; duree nette de la piece (s)
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 STOPRE
+  N70 R20 = $AC_ACT_PROG_NET_TIME   ; duree nette de la piece (s)
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 STOPRE
+  N70 R20 = $AC_ACT_PROG_NET_TIME   ; duree nette de la piece (s)
   ```
 - **Où l'insérer** : en fin de pièce, pour un log (voir
   [exemple 03](../../exemples/03-log-fin-de-piece/)).
@@ -130,12 +282,36 @@ zéro**, et sur un laser cela laisse une marque. C'est pourquoi ces lectures se 
 - **Rôle** : date et heure actuelles de la CN.
 - **Syntaxe** : `$A_YEAR`, `$A_MONTH`, `$A_DAY`, `$A_HOUR`, `$A_MINUTE`,
   `$A_SECOND` (et `$A_MSECOND`)
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 TXT = SPRINT("%D-%D-%D %D:%D", $A_YEAR, $A_MONTH, $A_DAY, $A_HOUR, $A_MINUTE)
+  DEF STRING[40] TXT
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 TXT = SPRINT("%D-%D-%D %D:%D", $A_YEAR, $A_MONTH, $A_DAY, $A_HOUR, $A_MINUTE)
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF STRING[40] TXT
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 TXT = SPRINT("%D-%D-%D %D:%D", $A_YEAR, $A_MONTH, $A_DAY, $A_HOUR, $A_MINUTE)
   ```
 - **Où l'insérer** : en fin de pièce, pour horodater un log.
-- **Pièges** : lecture temps réel, donc arrêt du prétraitement. L'horloge de la CN
+- **Pièges** :
+  - lecture temps réel, donc arrêt du prétraitement. L'horloge de la CN
   doit être à l'heure.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
@@ -148,9 +324,30 @@ zéro**, et sur un laser cela laisse une marque. C'est pourquoi ces lectures se 
 - **Rôle** : lire les entrées et écrire les sorties de la CN, TOR (`$A_IN`,
   `$A_OUT`) ou analogiques (`$A_INA`, `$A_OUTA`).
 - **Syntaxe** : `$A_IN[n]`, `$A_OUT[n]=valeur`
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 $A_OUT[1] = 1       ; exemple : n° de sortie a adapter
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 $A_OUT[1] = 1           ; exemple : numero de sortie a adapter (plan de cablage)
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 $A_OUT[1] = 1           ; exemple : numero de sortie a adapter (plan de cablage)
   ```
 - **Où l'insérer** : voir les [actions synchrones](actions-synchrones.md).
 - **Pièges** :

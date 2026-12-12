@@ -1,0 +1,69 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : TROUS_CERCLE_2D.MPF
+; BUT       : NB_TROUS trous ronds repartis sur un cercle, positionnes
+;             en coordonnees polaires (pole G111, angle AP=, rayon RP=)
+; APPELLE   : TROU_ICI.SPF (trou decoupe autour de la position courante)
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole,
+;             plan XY, technologie choisie
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 17
+; ------------------------------------------------------------
+
+; EXTERN obligatoire : sous-programme du repertoire piece ou de
+; SPF.DIR (manuel Siemens, 1.24.3.2).
+EXTERN TROU_ICI(REAL, REAL, REAL)
+
+; ===== PARAMETRES A MODIFIER =================================
+DEF REAL CENTRE_X  = 100.0   ; centre du cercle de percage (mm)
+DEF REAL CENTRE_Y  = 80.0
+DEF REAL RAYON_PC  = 40.0    ; rayon du cercle de percage (mm)
+DEF INT  NB_TROUS  = 6       ; nombre de trous (2 mini : contrainte du FOR)
+DEF REAL ANGLE_DEP = 0.0     ; angle du premier trou (degres)
+DEF REAL D_TROU    = 8.0     ; diametre des trous (mm)
+; =============================================================
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
+
+DEF INT  NUM                 ; numero du trou
+DEF REAL ANGLE               ; angle du trou en cours
+DEF BOOL PARAM_OK
+
+; --- 1. Controle des parametres ------------------------------
+N10 PARAM_OK = (NB_TROUS >= 2) AND (D_TROU > 0) AND (RAYON_PC > D_TROU)
+
+N100 IF PARAM_OK
+
+; --- 2. Etats initiaux ---------------------------------------
+N110 G17 G90 G71 G94
+N120 G40 G54 G64
+N130 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N140 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
+
+; --- 3. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 4. Pole au centre du cercle de percage -------------------
+N200 G111 X=CENTRE_X Y=CENTRE_Y          ; pole en absolu (Notions de base, 9.3)
+
+; --- 5. Trous ------------------------------------------------
+N300 FOR NUM = 0 TO NB_TROUS-1
+N310   ANGLE = ANGLE_DEP + NUM*360/NB_TROUS
+N320   G0 AP=ANGLE RP=RAYON_PC Z=HAUT_SECU   ; positionnement polaire au centre du trou, hauteur de securite
+N340   TROU_ICI(D_TROU, HAUT_COUPE, HAUT_SECU)   ; trou autour de la position courante
+N350 ENDFOR
+
+N400 G0 X=CENTRE_X Y=CENTRE_Y Z=HAUT_SECU   ; retour en cartesien, au centre
+
+N500 ELSE
+N510   MSG("TROUS_CERCLE : parametres invalides - aucun trou decoupe")
+N520   M0
+N530 ENDIF
+
+; --- 6. Fin ---------------------------------------------------
+N910 M30

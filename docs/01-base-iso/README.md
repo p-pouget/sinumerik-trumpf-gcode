@@ -18,7 +18,13 @@ programme.
 ```gcode
 N10 G17 G90 G71 G94     ; plan XY, absolu, mm, avance en mm/min
 N20 G54                 ; origine piece (voir 02 - Origines et frames)
+N30 G0 X=IC(0) Y=IC(0) Z20.000   ; monter sur place, hauteur de securite (valeur d'exemple)
 ```
 
 Ne jamais supposer l'état laissé par le programme précédent : ces fonctions sont
-modales.
+modales. Et toujours piloter `Z` : monter avant de se déplacer, descendre à la
+hauteur de coupe avant d'allumer, remonter après.
+
+Chaque fiche a un **Exemple 2D** (tôle à plat, avec `Z`) et un **Exemple 3D** (la tête pivote en coupant), de même niveau. Ce qui
+change quand la tête pivote est dans les **Pièges** ; les points non confirmés y sont
+marqués ⚠️.

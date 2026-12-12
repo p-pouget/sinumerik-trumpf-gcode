@@ -29,7 +29,7 @@ divergent vite au-delà.
 | Contrôle de contour à grande vitesse | `G05.1 Q1` (AI contour) | `G642`, `COMPCAD`… | [Trajectoire](02-sinumerik/trajectoire-vitesse.md) |
 | Retour point de référence | `G28` | `G74` (prise de référence), `G75` (point fixe) | *Notions de base* §14.4–14.5 |
 | Correction de longueur d'outil | `G43 H…` / `G49` | active avec l'outil (`T…`, `D…`) | ⚠️ |
-| 5 axes, pointe outil (TCP) | `G43.4` / `G43.5` | `TRAORI` | [5 axes](02-sinumerik/5-axes.md) |
+| 5 axes, pointe outil (TCP) | `G43.4` / `G43.5` | `TRAORI` | [Orientation de la tête](02-sinumerik/orientation-tete.md) |
 | Appel de sous-programme | `M98 P…` | appel par nom (`CONTOUR_A`) | [Sous-programmes](02-sinumerik/sous-programmes.md) |
 | Fin de sous-programme | `M99` | `M17` / `RET` | [Sous-programmes](02-sinumerik/sous-programmes.md) |
 | Macro avec arguments | `G65 P… A… B…` | `PROC NOM(REAL LONG, REAL LARG)` | [Sous-programmes](02-sinumerik/sous-programmes.md) |

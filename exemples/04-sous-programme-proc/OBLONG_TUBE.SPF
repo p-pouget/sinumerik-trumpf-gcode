@@ -1,0 +1,122 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE pour rester
+; normale a la surface du tube. Risque de collision.
+; ============================================================
+; SOUS-PROGRAMME : OBLONG_TUBE.SPF
+; BUT     : decouper un trou oblong (lumiere) sur le DESSUS d'un
+;           tube, oriente librement, tete perpendiculaire a la
+;           surface courbe (5 axes simultanes)
+; APPEL   : OBLONG_TUBE(LONG, LARG, ANGLE, RAYON_T, HT_COUPE, HT_SECU, NB_SEG)
+;           (seul dans son bloc)
+;   LONG     : longueur hors tout (mm)
+;   LARG     : largeur = diametre des extremites (mm)
+;   ANGLE    : orientation du grand axe (deg) : 0 = le long du tube,
+;              90 = autour du tube, autre valeur = en helice
+;   RAYON_T  : rayon exterieur du tube (mm)
+;   HT_COUPE : hauteur de coupe au-dessus de la surface (valeur
+;              d'exemple de l'appelant)
+;   HT_SECU  : hauteur de deplacement, rejointe en fin d'oblong
+;   NB_SEG   : segments par morceau de contour (4 mini)
+; CONDITIONS D'APPEL (posees par l'appelant) :
+;   - G90 ;
+;   - tube pose selon X, axe du tube en Y0 Z0 (origine G54) ;
+;   - vireur C1 deja tourne : l'oblong est sur le DESSUS du tube ;
+;   - buse au-dessus du centre de l'oblong (X courant), tete verticale.
+; En sortie : buse au-dessus du centre, a HT_SECU, tete verticale.
+; ------------------------------------------------------------
+; METHODE : meme contour que OBLONG.SPF (version 2D), decrit
+; autour de son centre dans un repere local (P le long du grand
+; axe, Q en travers), sens horaire, en 5 morceaux : moitie du
+; bord bas, demi-cercle gauche, bord haut, demi-cercle droit,
+; seconde moitie du bord bas. Chaque point
+; est tourne de ANGLE dans le developpe du tube (U le long du
+; tube, V autour), puis enroule sur le tube :
+;   PHI = V/RAYON_T (radians, x 180/$PI) ; Y = RHO*SIN(PHI) ;
+;   Z = RHO*COS(PHI) ; tete normale a la surface : B = PHI, C = 90
+; (convention et calcul simplifie : voir TROU_TUBE.SPF ; sur la
+; machine, la FAO calcule les cotes qui vont avec chaque angle).
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Les bords droits sont aussi decoupes en segments : sur le tube,
+; une droite du developpe devient une courbe (sauf le long de X).
+; X est donne en relatif IC(), comme dans TROU_TUBE.SPF.
+; ------------------------------------------------------------
+PROC OBLONG_TUBE(REAL LONG, REAL LARG, REAL ANGLE, REAL RAYON_T, REAL HT_COUPE, REAL HT_SECU, INT NB_SEG) SAVE
+
+DEF REAL RAYON               ; rayon des extremites
+DEF REAL DEMI_ENTR           ; demi-entraxe des centres d'arcs
+DEF REAL RHO                 ; distance axe du tube - buse pendant la coupe
+DEF REAL CA, SA              ; cosinus et sinus de ANGLE
+DEF REAL P_PT, Q_PT          ; point en cours, repere local de l'oblong
+DEF REAL U_PT, V_PT          ; point en cours, developpe du tube
+DEF REAL U_PREC              ; U du point precedent (pour IC)
+DEF REAL PHI                 ; angle du point autour du tube (deg)
+DEF REAL BETA                ; angle sur les demi-cercles (deg)
+DEF INT  MORCEAU, NUM        ; morceau du contour (1 a 4), numero du point
+
+N10 IF (LARG > 0) AND (LONG >= LARG) AND (LONG < RAYON_T*$PI) AND (NB_SEG >= 4)
+N20   RAYON = LARG / 2
+N30   DEMI_ENTR = (LONG - LARG) / 2
+N40   RHO = RAYON_T + HT_COUPE
+N50   CA = COS(ANGLE)
+N60   SA = SIN(ANGLE)
+N70   G90 G0 X=IC(0) Y0 Z=RAYON_T+HT_SECU B0 C90  ; au-dessus du centre, tete verticale
+N80   G0 X=IC(0) Y0 Z=RHO B0 C90                  ; descente (hauteur : valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
+N90   U_PREC = 0
+; Amorce : du centre vers (P=0, Q=-RAYON), puis le contour en 5
+; morceaux. Chaque point calcule (P_PT, Q_PT) dans un IF, puis le
+; meme bloc d'enroulement sur le tube (pas de saut GOTOF).
+N100  P_PT = 0
+N110  Q_PT = -RAYON
+N120  U_PT = P_PT*CA - Q_PT*SA
+N130  V_PT = P_PT*SA + Q_PT*CA
+N140  PHI = V_PT / RAYON_T * 180 / $PI
+; avance : technologie TRUMPF, F d'exemple (F modal : ecrit une fois)
+N150  G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(PHI) Z=RHO*COS(PHI) B=PHI C90 F1500
+N160  U_PREC = U_PT
+N200  FOR MORCEAU = 1 TO 5
+N210    FOR NUM = 1 TO NB_SEG
+N220      IF MORCEAU == 1                           ; bord bas, de P=0 a P=-DEMI_ENTR
+N230        P_PT = -DEMI_ENTR * NUM / NB_SEG
+N240        Q_PT = -RAYON
+N250      ENDIF
+N260      IF MORCEAU == 2                           ; demi-cercle gauche, -90 -> -270 deg (horaire)
+N270        BETA = -90 - 180 * NUM / NB_SEG
+N280        P_PT = -DEMI_ENTR + RAYON*COS(BETA)
+N290        Q_PT = RAYON*SIN(BETA)
+N300      ENDIF
+N310      IF MORCEAU == 3                           ; bord haut, de -DEMI_ENTR a +DEMI_ENTR
+N320        P_PT = -DEMI_ENTR + 2*DEMI_ENTR * NUM / NB_SEG
+N330        Q_PT = RAYON
+N340      ENDIF
+N350      IF MORCEAU == 4                           ; demi-cercle droit, 90 -> -90 deg (horaire)
+N360        BETA = 90 - 180 * NUM / NB_SEG
+N370        P_PT = DEMI_ENTR + RAYON*COS(BETA)
+N380        Q_PT = RAYON*SIN(BETA)
+N390      ENDIF
+N400      IF MORCEAU == 5                           ; fin du bord bas, de +DEMI_ENTR a P=0
+N410        P_PT = DEMI_ENTR - DEMI_ENTR * NUM / NB_SEG
+N420        Q_PT = -RAYON
+N430      ENDIF
+; Rotation de ANGLE dans le developpe, puis enroulement sur le tube
+N440      U_PT = P_PT*CA - Q_PT*SA
+N450      V_PT = P_PT*SA + Q_PT*CA
+N460      PHI = V_PT / RAYON_T * 180 / $PI
+N470      G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(PHI) Z=RHO*COS(PHI) B=PHI C90
+N480      U_PREC = U_PT
+N490    ENDFOR
+N500  ENDFOR
+; Sortie vers le centre, tete de nouveau verticale
+N540  G1 X=IC(-U_PREC) Y0 Z=RHO B0 C90
+; >>> TRUMPF : extinction laser, selon doc
+N550  G0 X=IC(0) Y0 Z=RAYON_T+HT_SECU B0 C90     ; remonter avant de tourner ou de se deplacer
+N560 ELSE
+N570  MSG("OBLONG_TUBE : parametres invalides - oblong non decoupe")
+N580  M0                                         ; rien n'a ete deplace
+N590 ENDIF
+N600 RET

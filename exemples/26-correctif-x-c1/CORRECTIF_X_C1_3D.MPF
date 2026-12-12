@@ -1,0 +1,65 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE. VIREUR C1 :
+; LA PIECE TOURNE entre deux fentes. Risque de collision.
+; Toujours degager la tete AVANT de faire tourner le tube.
+; ============================================================
+; PROGRAMME : CORRECTIF_X_C1_3D.MPF
+; BUT       : 4 fentes le long d'un tube, a 0, 90, 180 et 270 deg.
+;             La cote X de chaque bloc est corrigee selon l'angle
+;             du vireur C1, par une macro calculee (CORR_X).
+; VERSION   : 3D = 5 axes simultanes : la tete s'incline en coupant
+;             (biseau) ; C1 indexe entre deux fentes
+; PREREQUIS : tube pose selon X, origine G54 sur l'axe du tube
+;             (dessus du tube en Y0 Z=RAYON_TUBE), technologie tube
+; AXES      : X, Y, Z, tete B et C, vireur C1
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C90 = elle penche dans le plan YZ. Chaque bloc donne X Y Z B C.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 26
+; ------------------------------------------------------------
+; CORRECTIF : correctif = -K * (1 + COS(C1)), K = moitie de
+; l'ecart maximal mesure. K = 0.1 est une VALEUR D'EXEMPLE : les
+; ecarts reels se mesurent sur chaque machine.
+; $P_EP[C1] lit la position PROGRAMMEE de C1 au bloc precedent :
+; C1 est programme dans un bloc AVANT celui qui utilise CORR_X.
+; Technique testee sur machine par l'utilisateur (decembre 2026).
+; ------------------------------------------------------------
+
+DEFINE CORR_X AS (-0.1*(1+COS($P_EP[C1])))   ; K = 0.1 : VALEUR D'EXEMPLE
+
+DEF REAL RAYON_TUBE = 30.0   ; rayon exterieur du tube (mm)
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la surface pendant la coupe : VALEUR D'EXEMPLE
+DEF REAL HAUT_SECU  = 20.0   ; hauteur au-dessus du tube pour se deplacer : VALEUR D'EXEMPLE
+DEF REAL X_DEB      = 40.0   ; debut des fentes le long du tube (mm)
+DEF REAL LONG       = 20.0   ; longueur des fentes (mm)
+DEF INT  NUM
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N30 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (tube), selon doc
+; avance : technologie TRUMPF, F d'exemple (F modal : ecrit une fois)
+N50 F2000
+
+; --- 3. Une fente par angle du tube --------------------------
+N100 FOR NUM = 0 TO 3
+N110   G0 X=X_DEB Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(NUM*90)   ; tourner le tube, tete degagee et verticale
+N120   G0 X=X_DEB+CORR_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90     ; X corrige pour l'angle de C1
+N130   G0 X=X_DEB+CORR_X Y0 Z=RAYON_TUBE+HAUT_COUPE B0 C90    ; descente a la hauteur de coupe
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+N140   G1 X=X_DEB+LONG+CORR_X Y0 Z=RAYON_TUBE+HAUT_COUPE B15 C90   ; fente, X corrige, la tete s'incline en coupant (B : valeur d'exemple)
+; >>> TRUMPF : extinction laser, selon doc
+N150   G0 X=X_DEB+LONG+CORR_X Y0 Z=RAYON_TUBE+HAUT_SECU B15 C90   ; degager
+N155   G0 X=X_DEB+LONG+CORR_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90    ; tete verticale AVANT de tourner
+N160 ENDFOR
+
+; --- 4. Fin ---------------------------------------------------
+N900 G0 X=X_DEB Y0 Z=RAYON_TUBE+50 B0 C90                             ; degagement (position a adapter)
+N910 M30

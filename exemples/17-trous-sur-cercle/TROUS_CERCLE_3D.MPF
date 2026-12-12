@@ -1,0 +1,83 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE (normale au
+; tube). VIREUR C1 : LA PIECE TOURNE entre deux trous.
+; Toujours degager la tete AVANT de faire tourner le tube.
+; Simuler avec le tube et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : TROUS_CERCLE_3D.MPF
+; BUT       : NB_TROUS trous repartis sur un cercle : ici le cercle
+;             est la CIRCONFERENCE d'un tube, a la position POS_X.
+;             Le vireur C1 amene chaque trou sur le dessus, la tete
+;             le coupe en restant perpendiculaire a la surface.
+; VERSION   : 3D = 5 axes simultanes (B change pendant la coupe) ;
+;             C1 indexe entre deux trous
+; APPELLE   : TROU_TUBE.SPF
+; PREREQUIS : technologie tube choisie
+; AXES      : X, Y, Z, tete B et C, vireur C1
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 17
+; ------------------------------------------------------------
+; HYPOTHESES (a adapter, voir docs/03-trumpf/a-verifier.md) :
+;  - tube pose selon X, C1 tourne autour de l'axe du tube ;
+;  - origine G54 sur l'axe du tube : dessus du tube en Y0 Z=RAYON_TUBE ;
+;  - convention des angles de tete : voir TROU_TUBE.SPF.
+; FORMAT : chaque bloc de deplacement donne X Y Z B C (et C1 quand
+; le tube tourne), comme un programme FAO.
+; La version 2D place les trous en polaire (G111, AP=, RP=) ; ici
+; c'est l'angle du vireur C1 qui joue le role de l'angle polaire.
+; ------------------------------------------------------------
+
+EXTERN TROU_TUBE(REAL, REAL, REAL, REAL, INT)
+
+; ===== PARAMETRES A MODIFIER =================================
+DEF REAL RAYON_TUBE = 30.0   ; rayon exterieur du tube (mm)
+DEF REAL POS_X      = 50.0   ; position des trous le long du tube (mm)
+DEF INT  NB_TROUS   = 6      ; nombre de trous autour du tube (2 mini)
+DEF REAL ANGLE_DEP  = 0.0    ; angle du premier trou (deg)
+DEF REAL D_TROU     = 8.0    ; diametre des trous (mm)
+DEF INT  NB_SEG     = 36     ; segments par trou
+; =============================================================
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la surface pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur au-dessus du tube pour se deplacer (mm)
+
+DEF INT  NUM
+DEF REAL ANGLE_C1
+DEF BOOL PARAM_OK
+
+N10 PARAM_OK = (NB_TROUS >= 2) AND (D_TROU > 0) AND (D_TROU < RAYON_TUBE)
+
+N100 IF PARAM_OK
+
+; --- 1. Etats initiaux ---------------------------------------
+N110 G17 G90 G71 G94
+N120 G40 G54 G64
+N125 OVRRAP=25               ; mise au point : rapides a 25 %
+N127 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N130 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; au-dessus du tube, tete verticale
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (tube), selon doc
+
+; --- 3. Trous autour du tube ---------------------------------
+N200 FOR NUM = 0 TO NB_TROUS-1
+N210   ANGLE_C1 = ANGLE_DEP + NUM*360/NB_TROUS
+N220   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; 1. degager AVANT de tourner
+N230   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(ANGLE_C1) ; 2. tourner le tube
+N240   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; 3. au-dessus du centre du trou
+N250   TROU_TUBE(D_TROU, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)   ; 4. trou, tete normale
+N260 ENDFOR
+
+; --- 4. Fin ---------------------------------------------------
+N300 G0 X=POS_X Y0 Z=RAYON_TUBE+50 B0 C90
+N320 OVRRAP=100
+
+N500 ELSE
+N510   MSG("TROUS_CERCLE_3D : parametres invalides - aucun trou decoupe")
+N520   M0
+N530 ENDIF
+
+N900 M30

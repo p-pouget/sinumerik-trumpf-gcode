@@ -3,11 +3,13 @@
 ; A valider en simulation, puis a vide (laser eteint, avance
 ; reduite), par une personne habilitee, avant tout usage reel.
 ; ============================================================
-; PROGRAMME : MAIN.MPF
+; PROGRAMME : MAIN_2D.MPF
 ; BUT       : montrer OU inserer l'appel au log de fin de piece
 ;             dans un programme existant
 ; APPELLE   : LOG_PIECE.SPF
-; PREREQUIS : origine piece G54, technologie choisie
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole,
+;             technologie choisie
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
 ; DEPOT     : sinumerik-trumpf-gcode / exemples / 03
 ; ------------------------------------------------------------
 
@@ -15,9 +17,16 @@
 ; SPF.DIR (manuel Siemens, 1.24.3.2).
 EXTERN LOG_PIECE(STRING[32], INT)
 
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
+
 ; --- 1. Etats initiaux ---------------------------------------
 N10 G17 G90 G71 G94
 N20 G40 G54 G64
+N30 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N40 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
 
 ; --- 2. Technologie ------------------------------------------
 ; >>> TRUMPF : selection technologie, selon doc
@@ -25,22 +34,25 @@ N20 G40 G54 G64
 ; --- 3. Usinage de la piece ----------------------------------
 ; Ici : le contenu du programme existant (contours, ou appel
 ; d'un programme FAO). Exemple minimal : un carre 40 x 40.
-N100 G0 X-5 Y0
+N100 G0 X-5.000 Y0.000 Z=HAUT_SECU
+N105 G0 X-5.000 Y0.000 Z=HAUT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
 ; >>> TRUMPF : allumage laser, selon doc
-N110 G41 G1 X0 Y0 F2000
-N120 Y40
-N130 X40
-N140 Y0
-N150 X0
-N160 G40 G1 X-5 Y-5
+N110 G41 G1 X0.000 Y0.000 Z=HAUT_COUPE F2000
+N120 X0.000 Y40.000 Z=HAUT_COUPE
+N130 X40.000 Y40.000 Z=HAUT_COUPE
+N140 X40.000 Y0.000 Z=HAUT_COUPE
+N150 X0.000 Y0.000 Z=HAUT_COUPE
+N160 G40 G1 X-5.000 Y-5.000 Z=HAUT_COUPE
 ; >>> TRUMPF : extinction laser, selon doc
+N170 G0 X-5.000 Y-5.000 Z=HAUT_SECU   ; remonter avant de se deplacer
 
 ; --- 4. Degagement --------------------------------------------
-N800 G0 X-20 Y60             ; position a adapter
+N800 G0 X-20.000 Y60.000 Z=HAUT_SECU   ; position a adapter
 
 ; --- 5. Log de fin de piece : APRES l'extinction et le --------
 ; --- degagement, AVANT M30. Jamais au milieu d'un contour. ----
-N850 LOG_PIECE("MAIN", 0)
+N850 LOG_PIECE("MAIN_2D", 0)
 
 ; --- 6. Fin ---------------------------------------------------
 N900 M30

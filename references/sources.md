@@ -26,7 +26,7 @@ Portail : **Siemens Industry Online Support (SIOS)** — <https://support.indust
 
 ### Éditions utilisées pour les numéros de section (§)
 
-Les références « § » des fiches renvoient à ces deux manuels en anglais, téléchargeables
+Les références « § » des fiches renvoient à ces manuels en anglais, téléchargeables
 librement sur le site Siemens. La version française porte les titres *Notions de base*
 et *Notions complémentaires* ; ⚠️ la numérotation des sections peut différer légèrement
 d'une langue ou d'une édition à l'autre.
@@ -35,6 +35,21 @@ d'une langue ou d'une édition à l'autre.
 |---|---|---|---|
 | *Notions de base* | SINUMERIK 840D sl / 828D — *Fundamentals* — Programming Manual | 03/2013, CNC 4.5 SP2 | [PDF (EN)](https://cache.industry.siemens.com/dl/files/554/74475554/att_56792/v1/PGsl_0313_en_en-US.pdf) |
 | *Notions complémentaires* | SINUMERIK 840D sl / 828D — *Job Planning* — Programming Manual | 03/2013, CNC 4.5 SP2 | [PDF (EN)](https://cache.industry.siemens.com/dl/files/038/70265038/att_80019/v1/PGAsl_0313_en_en-US.pdf) |
+| *Fonctions spéciales* | SINUMERIK 840D sl / 828D — *Special Functions* — Function Manual (régulation de distance `CLC`, chapitre TE1) | 01/2015, CNC 4.7 SP1 (pas d'édition 03/2013 trouvée) | [PDF (EN)](https://cache.industry.siemens.com/dl/files/441/109476441/att_844568/v1/FB3sl_0115_en_en-US.pdf) |
+
+**Pour travailler sur le dépôt** (rédiger ou vérifier une fiche), téléchargez ces deux
+PDF dans le dossier `manuel-siemens/` à la racine du dépôt. Ce dossier est exclu par le
+`.gitignore` : les manuels sont sous droit d'auteur et ne sont jamais publiés ici.
+
+```powershell
+New-Item -ItemType Directory -Force manuel-siemens
+Invoke-WebRequest https://cache.industry.siemens.com/dl/files/554/74475554/att_56792/v1/PGsl_0313_en_en-US.pdf -OutFile manuel-siemens/PGsl_0313_en_en-US.pdf
+Invoke-WebRequest https://cache.industry.siemens.com/dl/files/038/70265038/att_80019/v1/PGAsl_0313_en_en-US.pdf -OutFile manuel-siemens/PGAsl_0313_en_en-US.pdf
+Invoke-WebRequest https://cache.industry.siemens.com/dl/files/441/109476441/att_844568/v1/FB3sl_0115_en_en-US.pdf -OutFile manuel-siemens/FB3sl_0115_en_en-US.pdf
+```
+
+Pour chercher dans le texte, on peut les convertir avec `pdftotext -layout` (fichiers
+`.txt` à côté des PDF, eux aussi exclus du dépôt).
 
 Ces éditions datent de 2013. Une machine récente a une version logicielle plus récente :
 les principes restent valables, mais vérifiez toute limite chiffrée dans l'édition qui

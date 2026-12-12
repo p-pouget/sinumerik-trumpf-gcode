@@ -1,0 +1,29 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; SOUS-PROGRAMME : TROU_ICI.SPF
+; BUT     : decouper un trou rond de diametre DIAM centre sur la
+;           POSITION COURANTE, en cotes relatives IC() : peu importe
+;           comment on y est arrive (cartesien ou polaire)
+; APPEL   : TROU_ICI(DIAM, HT_COUPE, HT_SECU)   ex. TROU_ICI(8, 1.0, 20.0)
+;           (seul dans son bloc)
+;   HT_COUPE : hauteur de coupe (valeur d'exemple de l'appelant)
+;   HT_SECU  : hauteur de deplacement, rejointe en fin de trou
+; VERSION : 2D, tole a plat (la tete arrive au-dessus du centre)
+; ------------------------------------------------------------
+PROC TROU_ICI(REAL DIAM, REAL HT_COUPE, REAL HT_SECU) SAVE
+
+DEF REAL RAYON               ; rayon du trou
+
+N10 RAYON = DIAM / 2
+N15 G0 X=IC(0) Y=IC(0) Z=HT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
+; >>> TRUMPF : allumage laser, selon doc
+N20 G42 G1 X=IC(0) Y=IC(-RAYON) Z=HT_COUPE F1500   ; amorce vers le bas du cercle
+N30 G2 X=IC(0) Y=IC(0) Z=HT_COUPE I0 J=RAYON   ; cercle complet, centre RAYON au-dessus
+N40 G40 G1 X=IC(0) Y=IC(RAYON) Z=HT_COUPE   ; sortie vers le centre
+; >>> TRUMPF : extinction laser, selon doc
+N45 G0 X=IC(0) Y=IC(0) Z=HT_SECU   ; remonter avant de se deplacer
+N50 RET

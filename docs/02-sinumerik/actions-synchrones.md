@@ -40,12 +40,34 @@ opposition à un `IF` dans le programme.
   | `ID=n` | **Modale** : active jusqu'à la fin du programme ou un `CANCEL(n)` |
   | `IDS=n` | **Statique** : reste active hors programme, dans tous les modes |
 
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
   ; marqueur leve quand la vitesse reelle tombe sous 500 (unite a verifier)
-  N10 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1
-  N20 ... contour ...
-  N90 CANCEL(1)                ; desactive l'action synchrone ID=1
+  N05 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N90 CANCEL(1)               ; desactive l'action synchrone ID=1
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  ; marqueur leve quand la vitesse reelle tombe sous 500 (unite a verifier)
+  N05 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N90 CANCEL(1)               ; desactive l'action synchrone ID=1
   ```
 - **Où l'insérer** : **avant le contour** concerné (ou dans le bloc de déplacement
   lui-même pour une action non modale). L'annuler par `CANCEL` à la fin.
@@ -58,6 +80,9 @@ opposition à un `IF` dans le programme.
   - Une action `IDS` survit à la fin du programme : à réserver aux cas maîtrisés.
   - Toutes les variables ne sont pas accessibles en écriture dans une action
     synchrone.
+  - ⚠️ En 3D, les conditions sur des positions ou des vitesses (`$AA_IW`, `$AC_VACTW`)
+    n'ont pas forcément le même sens quand la tête pivote (voir [Variables
+    système](variables-systeme.md)).
 - **Disponibilité** : Siemens standard. ⚠️ Certaines fonctions étendues (nombre
   d'actions, appels de cycles technologiques) peuvent dépendre d'options.
 - **Statut** : ✅ / ⚠️ options et plage d'ID.
@@ -72,9 +97,36 @@ opposition à un `IF` dans le programme.
 - **Rôle** : `CANCEL(n)` supprime l'action `n`. `LOCK(n)` la suspend, `UNLOCK(n)` la
   réactive.
 - **Syntaxe** : `CANCEL(1)`, `LOCK(1)`, `UNLOCK(1)`
-- **Exemple** : voir ci-dessus.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N05 ID=2 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[2]=1
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N90 CANCEL(2)               ; fin de l'action ID=2, et d'elle seule
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N05 ID=2 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[2]=1
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N90 CANCEL(2)               ; fin de l'action ID=2, et d'elle seule
+  ```
 - **Où l'insérer** : à la fin de la zone de programme où l'action doit agir.
-- **Pièges** : un `CANCEL` sans argument supprime **toutes** les actions modales du
+- **Pièges** :
+  - un `CANCEL` sans argument supprime **toutes** les actions modales du
   programme, y compris d'éventuelles actions constructeur. ⚠️
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ effet sur les actions TRUMPF.

@@ -1,0 +1,56 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE (a chaque
+; angle de l'equerre). Risque de collision.
+; ============================================================
+; SOUS-PROGRAMME : PIECE_L_BIS.SPF
+; BUT     : meme equerre en L que PIECE_L.SPF (40 x 40, aile de
+;           10 mm, autour de l'origine locale), coupee en BISEAU :
+;           la tete penche de BIS_ANG vers l'exterieur de la piece
+;           et pivote a chaque angle, sur place
+; APPEL   : PIECE_L_BIS(HT_COUPE, HT_SECU, BIS_ANG, SENS_X)
+;           (le frame de l'appelant place la piece)
+;   HT_COUPE : hauteur de coupe (valeur d'exemple de l'appelant)
+;   HT_SECU  : hauteur de deplacement, rejointe en fin de contour
+;   BIS_ANG  : angle du biseau par rapport a la verticale (deg)
+;   SENS_X   : 1 ou -1. Avec -1, chaque angle C devient 180 - C :
+;              la tete penche de l'autre cote en X. Sert si la
+;              symetrie (MIRROR) ne retourne pas les angles de tete.
+; CONDITIONS D'APPEL : tete verticale a HT_SECU.
+; SENS    : horaire, comme PIECE_L.SPF
+; FORMAT  : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = +X, C90 = +Y).
+; Ecriture C=90+SENS_X*(C_piece_droite-90) : donne C pour SENS_X=1
+; et 180-C pour SENS_X=-1. Sur la machine, la FAO calcule les cotes
+; qui vont avec chaque angle.
+; ------------------------------------------------------------
+PROC PIECE_L_BIS(REAL HT_COUPE, REAL HT_SECU, REAL BIS_ANG, INT SENS_X) SAVE
+
+N40 G90 G0 X-5 Y20 Z=HT_SECU B0 C=90+SENS_X*90    ; amorce hors piece, a gauche
+N50 G0 X-5 Y20 Z=HT_COUPE B0 C=90+SENS_X*90       ; descente (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
+; Pas de G41 : correction de saignee en biseau non confirmee.
+; avance : technologie TRUMPF, F d'exemple
+N60 G1 X0 Y20 Z=HT_COUPE B=BIS_ANG C=90+SENS_X*90 F1000   ; entree, la tete penche vers -X
+N70 G1 X0 Y40 Z=HT_COUPE B=BIS_ANG C=90+SENS_X*90 F1500   ; cote gauche, montee
+N80 G1 X0 Y40 Z=HT_COUPE B=BIS_ANG C90 F1000              ; angle : pivot vers +Y
+N90 G1 X10 Y40 Z=HT_COUPE B=BIS_ANG C90 F1500             ; haut de l'aile verticale
+N100 G1 X10 Y40 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1000 ; angle : pivot vers +X
+N110 G1 X10 Y10 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1500 ; descente interieure
+N120 G1 X10 Y10 Z=HT_COUPE B=BIS_ANG C90 F1000            ; angle rentrant : pivot vers +Y
+N130 G1 X40 Y10 Z=HT_COUPE B=BIS_ANG C90 F1500            ; dessus de l'aile horizontale
+N140 G1 X40 Y10 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1000 ; angle : pivot vers +X
+N150 G1 X40 Y0 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1500  ; descente
+N160 G1 X40 Y0 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*180 F1000 ; angle : pivot vers -Y
+N170 G1 X0 Y0 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*180 F1500  ; bas
+N180 G1 X0 Y0 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*270 F1000  ; angle : pivot vers -X
+N190 G1 X0 Y20 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*270 F1500 ; retour au point d'entree
+N200 G1 X-5 Y20 Z=HT_COUPE B0 C=90-SENS_X*270 F1000       ; sortie, tete de nouveau verticale
+; >>> TRUMPF : extinction laser, selon doc
+N210 G0 X-5 Y20 Z=HT_SECU B0 C=90-SENS_X*270             ; degagement
+N220 RET

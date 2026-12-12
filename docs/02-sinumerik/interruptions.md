@@ -1,6 +1,6 @@
 # Interruptions (SETINT)
 
-[← Actions synchrones](actions-synchrones.md) · Suivant : [5 axes →](5-axes.md)
+[← Actions synchrones](actions-synchrones.md) · Suivant : [Orientation de la tête →](orientation-tete.md)
 
 > ⚠️ **Sécurité** : une routine d'interruption s'exécute **à l'improviste**, au milieu
 > du programme. Sur une machine TRUMPF, les entrées d'interruption peuvent être
@@ -26,11 +26,32 @@
   | `BLSYNC` | Attendre la fin du bloc en cours avant d'interrompre |
   | `LIFTFAST` | Dégagement rapide de l'outil avant la routine (voir `ALF`) |
 
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 SETINT(3) PRIO=1 ARRET_PROPRE    ; entree 3 -> routine ARRET_PROPRE.SPF
-  N20 ... programme ...
-  N900 CLRINT(3)                       ; supprime l'association
+  N05 SETINT(3) PRIO=1 ARRET_PROPRE    ; entree 3 -> routine ARRET_PROPRE.SPF
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N900 CLRINT(3)              ; supprime l'association
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N05 SETINT(3) PRIO=1 ARRET_PROPRE    ; entree 3 -> routine ARRET_PROPRE.SPF
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant : interruption possible ici
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N900 CLRINT(3)              ; supprime l'association
   ```
 - **Où l'insérer** : en début de programme. Supprimer l'association en fin de
   programme.
@@ -38,6 +59,9 @@
   - La routine doit sauvegarder et restaurer ce qu'elle modifie. Le retour au contour
     se fait avec `REPOSA` / `REPOSL`, ou par une fin de programme.
   - ⚠️ Le nombre d'entrées disponibles et leur câblage sont propres à la machine.
+  - ⚠️ En 3D, la routine démarre avec la tête **inclinée** près de la pièce : tout
+    dégagement doit en tenir compte (dégager le long de l'outil, voir `TOFRAME` dans
+    [Frames 3D](frames-3d.md)).
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ syntaxe / ⚠️ usage sur la machine TRUMPF.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.14 (`SETINT` §1.14.3, `DISABLE`/`ENABLE` §1.14.4, `CLRINT` §1.14.5, `LIFTFAST`/`ALF` §1.14.6).
@@ -49,14 +73,36 @@
 - **Rôle** : `DISABLE(n)` neutralise l'interruption `n` temporairement, `ENABLE(n)`
   la réactive, `CLRINT(n)` supprime l'association.
 - **Syntaxe** : `ENABLE(3)`, `DISABLE(3)`, `CLRINT(3)`
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N100 DISABLE(3)          ; pas d'interruption pendant cette phase critique
-  N110 ...
-  N120 ENABLE(3)
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N35 DISABLE(3)              ; pas d'interruption pendant cette coupe
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 ENABLE(3)               ; interruption de nouveau possible
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N35 DISABLE(3)              ; pas d'interruption pendant le pivot
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 ENABLE(3)               ; interruption de nouveau possible
   ```
 - **Où l'insérer** : autour d'une phase qui ne doit pas être interrompue.
-- **Pièges** : oublier de réactiver l'interruption.
+- **Pièges** :
+  - oublier de réactiver l'interruption.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : idem.
@@ -69,9 +115,38 @@
   `REPOSA` revient au début du bloc interrompu, `REPOSL` au point d'interruption, et
   il existe d'autres variantes.
 - **Syntaxe** : `REPOSL`, `REPOSA` (avec options d'approche, voir le manuel).
-- **Pièges** : ⚠️ sur un laser, revenir sur le contour exige de **rallumer le laser
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  ; ARRET_PROPRE.SPF - routine d'interruption (principe)
+  PROC ARRET_PROPRE SAVE
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N10 G0 X=IC(0) Y=IC(0) Z=IC(20)   ; degager (valeur d'exemple)
+  N20 MSG("Controle - Depart cycle pour reprendre")
+  N30 M0
+  ; >>> TRUMPF : reprise du laser (percage, technologie), selon doc
+  N40 REPOSL                  ; retour au point d'interruption
+  ; programme principal : SETINT(3) PRIO=1 ARRET_PROPRE, puis
+  N50 G1 X100.000 Y=IC(0) Z=IC(0) F2000   ; coupe a la hauteur de coupe (Z pilote avant)
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  ; ARRET_PROPRE_3D.SPF - routine d'interruption (principe)
+  PROC ARRET_PROPRE_3D SAVE
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N10 G0 X=IC(0) Y=IC(0) Z=IC(20) B=IC(0) C=IC(0)   ; degager de 20 mm, tete encore inclinee
+  N20 MSG("Controle - la tete reprend son inclinaison au retour")
+  N30 M0
+  ; >>> TRUMPF : reprise du laser (percage, technologie), selon doc
+  N40 REPOSL                  ; retour au point d'interruption (inclinaison : a confirmer)
+  ; programme principal : SETINT(3) PRIO=1 ARRET_PROPRE_3D, puis
+  N50 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ```
+- **Pièges** :
+  - ⚠️ sur un laser, revenir sur le contour exige de **rallumer le laser
   proprement** (perçage, technologie). C'est le travail des cycles TRUMPF : ne pas
   improviser.
+  - ⚠️ En 3D, le retour doit aussi rétablir la position de la tête ; le comportement de
+    `REPOS…` quand la tête pivotait n'est pas décrit dans les sections lues.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ⚠️ options d'approche à vérifier dans le manuel.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, repositionnement sur le contour.

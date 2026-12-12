@@ -1,0 +1,64 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE (normale au
+; tube). VIREUR C1 : LA PIECE TOURNE pendant les positionnements,
+; tete degagee a la hauteur de securite.
+; Simuler avec le tube et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : SERIE_MCALL_3D.MPF
+; BUT       : un trou D8 a chaque position d'une serie sur un TUBE,
+;             en helice : chaque position combine X (le long du
+;             tube) et C1 (angle du vireur). MCALL appelle le trou
+;             apres chaque deplacement ; chaque trou est coupe tete
+;             perpendiculaire a la surface courbe.
+; VERSION   : 3D = 5 axes simultanes (B change pendant la coupe) ; C1 indexe entre deux trous
+; APPELLE   : TROU_TUBE.SPF
+; PREREQUIS : technologie tube choisie
+; AXES      : X, Y, Z, tete B et C, vireur C1
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 20
+; ------------------------------------------------------------
+; HYPOTHESES (a adapter, voir docs/03-trumpf/a-verifier.md) :
+;  - tube pose selon X, C1 tourne autour de l'axe du tube ;
+;  - origine G54 sur l'axe du tube : dessus du tube en Y0 Z=RAYON_TUBE ;
+;  - TROU_TUBE se termine tete verticale, a HAUT_SECU au-dessus du
+;    tube : les rotations de C1 se font donc tete degagee.
+; FORMAT : chaque bloc de deplacement donne X Y Z B C (et C1 quand
+; le tube tourne), comme un programme FAO. Convention des angles
+; de tete : voir TROU_TUBE.SPF (B = inclinaison, C90 = plan YZ).
+; ------------------------------------------------------------
+
+EXTERN TROU_TUBE(REAL, REAL, REAL, REAL, INT)
+
+DEF REAL RAYON_TUBE = 30.0   ; rayon exterieur du tube (mm)
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la surface pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur au-dessus du tube pour se deplacer (mm)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+N65 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N70 G0 X0 Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(0)   ; tete verticale, tube a 0 deg
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (tube), selon doc
+
+; --- 3. Appel modal : un trou apres chaque deplacement -------
+; Les parametres ne sont transmis qu'une fois (1.24.3.4).
+N100 MCALL TROU_TUBE(8, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, 36)
+; X change a CHAQUE bloc : chaque bloc est bien un deplacement sur
+; trajectoire, qui declenche l'appel (Notions complementaires 1.24.3.4)
+N110 G0 X20 Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(0)
+N120 X40 Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(90)
+N130 X60 Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(180)
+N140 X80 Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(270)
+N150 MCALL                   ; FIN de l'appel modal (indispensable)
+
+; --- 4. Fin ---------------------------------------------------
+N900 G0 X80 Y0 Z=RAYON_TUBE+50 B0 C90   ; degagement : plus de trou (MCALL annule)
+N920 OVRRAP=100
+N930 M30

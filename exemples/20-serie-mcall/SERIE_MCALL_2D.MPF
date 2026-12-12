@@ -1,0 +1,48 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : SERIE_MCALL_2D.MPF
+; BUT       : un trou D8 a chaque position d'une serie, sans ecrire
+;             l'appel du sous-programme a chaque position : MCALL
+;             l'appelle automatiquement apres chaque deplacement
+; APPELLE   : TROU_ICI.SPF (trou autour de la position courante)
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole,
+;             plan XY, technologie choisie
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 20
+; ------------------------------------------------------------
+
+; EXTERN obligatoire : sous-programme a parametres du repertoire
+; piece ou de SPF.DIR (Notions complementaires, 1.24.3.2).
+EXTERN TROU_ICI(REAL, REAL, REAL)
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N22 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N24 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 3. Appel modal : TROU_ICI apres chaque deplacement ------
+; Les parametres ne sont transmis qu'une fois (1.24.3.4).
+; Les deplacements se font a HAUT_SECU : le trou descend puis
+; remonte lui-meme.
+N30 MCALL TROU_ICI(8, HAUT_COUPE, HAUT_SECU)
+N40 G0 X20.000 Y20.000 Z=HAUT_SECU   ; deplacement, puis trou
+N50 X50.000 Y20.000 Z=HAUT_SECU   ; deplacement, puis trou
+N60 X80.000 Y35.000 Z=HAUT_SECU   ; deplacement, puis trou
+N70 X110.000 Y20.000 Z=HAUT_SECU   ; deplacement, puis trou
+N80 MCALL                    ; FIN de l'appel modal (indispensable)
+
+; --- 4. Fin ---------------------------------------------------
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU   ; degagement : plus de trou ici (MCALL annule)
+N910 M30

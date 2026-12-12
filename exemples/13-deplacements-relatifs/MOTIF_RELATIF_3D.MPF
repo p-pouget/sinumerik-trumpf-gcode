@@ -1,0 +1,78 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE (a chaque
+; angle de chaque lumiere). Risque de collision tete / piece /
+; montage. Simuler avec la piece et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : MOTIF_RELATIF_3D.MPF
+; BUT       : memes 4 lumieres 20 x 10 que MOTIF_RELATIF_2D.MPF,
+;             decrites en cotes RELATIVES IC(), mais coupees en
+;             BISEAU : la tete penche de BIS_ANG vers l'interieur
+;             de la lumiere (cote chute) et pivote a chaque angle.
+; VERSION   : 3D = 5 axes simultanes (B et C changent pendant la
+;             coupe)
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole ;
+;             technologie biseau choisie
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 13
+; ------------------------------------------------------------
+; Ce que montre la version 3D : IC() s'applique aux cotes X et Y
+; du contour, tandis que les angles de tete B et C restent donnes
+; en absolu dans chaque bloc. On garde donc un contour relatif et
+; on ajoute les angles a cote.
+; Aux angles, un bloc qui ne change que C fait pivoter la tete sur
+; place (laser allume : reglage technologique, voir README).
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = vers +X, C90 =
+; vers +Y). Sur la machine, la FAO calcule les cotes qui vont avec
+; chaque angle (compensation de la tete) : ici, cotes du contour.
+; ------------------------------------------------------------
+
+DEF INT  NUM                 ; numero de la lumiere
+DEF REAL POS_X               ; centre de la lumiere en cours
+DEF REAL BIS_ANG = 15.0      ; angle du biseau / verticale (deg) : VALEUR D'EXEMPLE
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (biseau), selon doc
+
+; --- 3. Lumieres, centres en (30,20) (60,20) (90,20) (120,20)
+; Tete penchee vers l'interieur : cote gauche -> +X (C0), cote
+; haut -> -Y (C-90), cote droit -> -X (C-180), cote bas -> +Y (C-270).
+N95 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N100 FOR NUM = 0 TO 3
+N110   POS_X = 30 + NUM*30
+N120   G0 X=POS_X Y20 Z=HAUT_SECU B0 C0                ; au-dessus du centre (absolu)
+N125   G0 X=POS_X Y20 Z=HAUT_COUPE B0 C0               ; descente (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
+; Pas de G41/G42 : correction de saignee en biseau non confirmee.
+; avance : technologie TRUMPF, F d'exemple
+N130   G1 X=IC(-10) Y=IC(-5) Z=HAUT_COUPE B=BIS_ANG C0 F1000  ; amorce, la tete s'incline
+N140   G1 X=IC(0) Y=IC(10) Z=HAUT_COUPE B=BIS_ANG C0 F1500    ; cote gauche, vers le haut
+N145   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90 F1000   ; angle : pivot sur place
+N150   G1 X=IC(20) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90 F1500  ; cote haut, vers la droite
+N155   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-180 F1000  ; angle : pivot
+N160   G1 X=IC(0) Y=IC(-10) Z=HAUT_COUPE B=BIS_ANG C-180 F1500 ; cote droit, vers le bas
+N165   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-270 F1000  ; angle : pivot
+N170   G1 X=IC(-20) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-270 F1500 ; cote bas, retour au coin
+N180   G1 X=IC(10) Y=IC(5) Z=HAUT_COUPE B0 C-270 F1000       ; sortie vers le centre, tete verticale
+; >>> TRUMPF : extinction laser, selon doc
+N185   G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0                  ; degagement, C revient a 0
+N190 ENDFOR
+
+; --- 4. Fin ---------------------------------------------------
+N900 G0 X0 Y0 Z=HAUT_SECU B0 C0   ; degagement (position a adapter)
+N920 OVRRAP=100
+N930 M30

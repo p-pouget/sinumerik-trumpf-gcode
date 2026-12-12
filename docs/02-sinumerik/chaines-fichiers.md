@@ -19,11 +19,36 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   chaine = "texte" << variable << "texte"
   ```
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF STRING[80] TXT
-  N10 TXT = "Piece n " << NB_PIECES << " terminee"
-  N20 MSG(TXT)
+  DEF INT NB_PIECES=1
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 TXT = "Piece n " << NB_PIECES << " terminee"
+  N70 MSG(TXT)
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF STRING[80] TXT
+  DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B=ANG_B C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 TXT = "Biseau " << ANG_B << " deg termine"
+  N70 MSG(TXT)
   ```
 - **Où l'insérer** : partout où l'on construit un message ou une ligne de fichier.
 - **Pièges** :
@@ -55,12 +80,39 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   Autres codes : `%B` (booléen), `%C` (caractère), `%E` (exponentiel), `%G`, `%X`,
   `%P`. Une largeur `%<m>D` complète avec des **espaces** : il n'y a **pas de zéros
   de remplissage**. Résultat limité à 400 octets (*Notions complémentaires*, §1.9.9).
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 TXT = SPRINT("%D;%.1F", NB_PIECES, $AC_ACT_PROG_NET_TIME)
+  DEF STRING[80] TXT
+  DEF INT NB_PIECES=1
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 TXT = SPRINT("%D;%.1F", NB_PIECES, $AC_ACT_PROG_NET_TIME)
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF STRING[80] TXT
+  DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B=ANG_B C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 TXT = SPRINT("Biseau B=%.1F deg", ANG_B)
+  N70 MSG(TXT)
   ```
 - **Où l'insérer** : avant un `WRITE` ou un `MSG`.
-- **Pièges** : le nombre et le type des valeurs doivent correspondre aux codes du format.
+- **Pièges** :
+  - le nombre et le type des valeurs doivent correspondre aux codes du format.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.9.9 (`SPRINT`).
@@ -80,12 +132,36 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   | `TOUPPER(…)` / `TOLOWER(…)` | Majuscules / minuscules |
   | `NUMBER(chaine)` / `ISNUMBER(chaine)` | Conversion en nombre / test |
 
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF STRING[20] REF = "PIECE_A42"
-  N10 R1 = NUMBER(SUBSTR(REF, 7, 2))     ; R1 = 42
+  N05 R1 = NUMBER(SUBSTR(REF, 7, 2))     ; R1 = 42 : longueur de coupe
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X=R1 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X=R1 Y0.000 Z20.000   ; degagement
   ```
-- **Pièges** : indice à partir de 0. `INDEX` renvoie -1 si le caractère est absent.
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF STRING[20] REF = "BISEAU_B20"
+  DEF REAL ANG_B
+  N05 ANG_B = NUMBER(SUBSTR(REF, 8, 2))  ; ANG_B = 20 : angle tire de la reference
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B=ANG_B C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  ```
+- **Pièges** :
+  - indice à partir de 0. `INDEX` renvoie -1 si le caractère est absent.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.9.2 à §1.9.7.
@@ -108,15 +184,43 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   | `fichier` | chaîne | Nom ou chemin du fichier |
   | `ligne` | chaîne | Texte à ajouter, de longueur limitée |
 
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF INT ERR
   DEF STRING[200] LIGNE
-  N10 LIGNE = SPRINT("%D;%D;%D", $A_YEAR, $A_MONTH, $A_DAY)
-  N20 WRITE(ERR, "LOG_PIECES", LIGNE)
-  N30 IF ERR <> 0
-  N40   MSG("Erreur ecriture log : " << ERR)
-  N50 ENDIF
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 LIGNE = SPRINT("%D;%D;%D", $A_YEAR, $A_MONTH, $A_DAY)
+  N70 WRITE(ERR, "LOG_PIECES", LIGNE)
+  N80 IF ERR <> 0
+  N90   MSG("Erreur ecriture log : " << ERR)
+  N100 ENDIF
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF INT ERR
+  DEF STRING[200] LIGNE
+  DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B=ANG_B C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 LIGNE = SPRINT("%D;%D;%D;%.1F", $A_YEAR, $A_MONTH, $A_DAY, ANG_B)
+  N70 WRITE(ERR, "LOG_PIECES", LIGNE)
+  N80 IF ERR <> 0
+  N90   MSG("Erreur ecriture log : " << ERR)
+  N100 ENDIF
   ```
 - **Où l'insérer** : **en fin de pièce**, laser éteint, hors contour (voir
   [exemple 03](../../exemples/03-log-fin-de-piece/)).
@@ -148,18 +252,48 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
 - **Paramètres** : code d'erreur (`VAR INT`), fichier, première ligne (comptée
   à partir de 1), nombre de lignes, et un tableau `STRING` assez grand pour les
   recevoir.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF INT ERR
   DEF STRING[255] LIGNES[1]
-  N10 READ(ERR, "PARAM_LOT", 1, 1, LIGNES)
-  N20 IF ERR == 0
-  N30   R1 = NUMBER(LIGNES[0])
-  N40 ENDIF
+  N05 READ(ERR, "PARAM_LOT", 1, 1, LIGNES)
+  N06 IF ERR == 0
+  N07   R1 = NUMBER(LIGNES[0])          ; longueur de coupe lue dans le fichier
+  N08 ENDIF
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X=R1 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X=R1 Y0.000 Z20.000   ; degagement
   ```
-- **Pièges** : tester le code d'erreur, par exemple 21 si la ligne demandée n'existe
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF INT ERR
+  DEF STRING[255] LIGNES[1]
+  DEF REAL ANG_B=0
+  N05 READ(ERR, "PARAM_LOT", 1, 1, LIGNES)
+  N06 IF ERR == 0
+  N07   ANG_B = NUMBER(LIGNES[0])       ; angle de biseau lu dans le fichier
+  N08 ENDIF
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B=ANG_B C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  ```
+- **Pièges** :
+  - tester le code d'erreur, par exemple 21 si la ligne demandée n'existe
   pas (*Notions complémentaires*, §1.20). ⚠️ Numérotation exacte des lignes à
   confirmer en simulation.
+  - En 3D, un angle de tête lu dans un fichier doit être contrôlé (bornes) **avant** le
+    mouvement.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ détails.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.20 (`READ`).
@@ -170,16 +304,45 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
 
 - **Rôle** : renvoyer `TRUE` si le fichier existe.
 - **Syntaxe** : `resultat = ISFILE("fichier")`
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
+  DEF INT ERR
   DEF BOOL EXISTE
-  N10 EXISTE = ISFILE("LOG_PIECES")
-  N20 IF NOT EXISTE
-  N30   WRITE(ERR, "LOG_PIECES", "annee;mois;jour;heure;minute;numero")
-  N40 ENDIF
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 EXISTE = ISFILE("LOG_PIECES")
+  N70 IF NOT EXISTE
+  N80   WRITE(ERR, "LOG_PIECES", "annee;mois;jour;heure;minute;numero")
+  N90 ENDIF
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF INT ERR
+  DEF BOOL EXISTE
+  DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B=ANG_B C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 EXISTE = ISFILE("LOG_PIECES")
+  N70 IF NOT EXISTE
+  N80   WRITE(ERR, "LOG_PIECES", "annee;mois;jour;numero;angle_b")
+  N90 ENDIF
   ```
 - **Où l'insérer** : avant le premier `WRITE`, pour écrire un en-tête.
-- **Pièges** : il existe aussi `FILEDATE`, `FILETIME`, `FILESIZE`, `FILESTAT` et
+- **Pièges** :
+  - il existe aussi `FILEDATE`, `FILETIME`, `FILESIZE`, `FILESTAT` et
   `FILEINFO` pour obtenir des informations sur un fichier.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
@@ -191,9 +354,33 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
 
 - **Rôle** : supprimer un fichier de la mémoire CN.
 - **Syntaxe** : `DELETE(erreur, "fichier")`
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 DELETE(ERR, "LOG_PIECES_ANCIEN")
+  DEF INT ERR
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
+  N60 DELETE(ERR, "LOG_PIECES_ANCIEN")
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF INT ERR
+  DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X100.000 Y0.000 Z1.000 B=ANG_B C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 DELETE(ERR, "LOG_PIECES_ANCIEN")
   ```
 - **Où l'insérer** : pour la rotation d'un fichier de log, après l'avoir archivé.
 - **Pièges** :
@@ -211,11 +398,35 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
 
 - **Rôle** : exécuter le contenu d'une chaîne **comme une ligne de programme**.
 - **Syntaxe** : `EXECSTRING(chaine)`
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF STRING[100] BLOC
-  N10 BLOC = "G1 X" << R1 << " F2000"
-  N20 EXECSTRING(BLOC)
+  N05 R1=100
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 BLOC = "G1 X" << R1 << " F2000"
+  N50 EXECSTRING(BLOC)        ; execute G1 X100 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X0.000 Y0.000 Z20.000   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF STRING[100] BLOC
+  N05 R1=100 R3=20
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N35 G1 X50.000 Y0.000 Z1.000 B10.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  N40 BLOC = "G1 X" << R1 << " B" << R3 << " F2000"
+  N50 EXECSTRING(BLOC)        ; execute G1 X100 B20 F2000 : invisible a la lecture
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X50.000 Y0.000 Z20.000 B10.000 C0.000   ; degagement
+  N65 G0 X50.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : cas très particuliers (construction dynamique d'instructions).
 - **Pièges** :
@@ -223,6 +434,8 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
     montre pas toujours. Ne jamais exécuter une chaîne lue dans un fichier modifiable
     par des tiers.
   - Difficile à relire et à déboguer. Préférer les variables dans des blocs normaux.
+  - En 3D, une chaîne qui contient un angle de tête ou un déplacement 5 axes ne se voit
+    pas à la lecture du programme : encore plus dangereux qu'en 2D.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.2.4 (`EXECSTRING`).

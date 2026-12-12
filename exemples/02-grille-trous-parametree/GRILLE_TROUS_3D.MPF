@@ -1,0 +1,88 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE (normale au
+; tube). VIREUR C1 : LA PIECE TOURNE entre deux rangees.
+; Toujours degager la tete AVANT de faire tourner le tube.
+; Simuler avec le tube et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : GRILLE_TROUS_3D.MPF
+; BUT       : grille de trous sur un TUBE : NB_X trous le long du
+;             tube, sur NB_ANG rangees reparties autour. Chaque trou
+;             est coupe tete perpendiculaire a la surface courbe.
+; VERSION   : 3D = 5 axes simultanes (B change pendant la coupe) ;
+;             C1 indexe entre deux rangees
+; APPELLE   : TROU_TUBE.SPF
+; PREREQUIS : technologie tube choisie
+; AXES      : X, Y, Z, tete B et C, vireur C1
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 02
+; ------------------------------------------------------------
+; HYPOTHESES (a adapter, voir docs/03-trumpf/a-verifier.md) :
+;  - tube pose selon X, C1 tourne autour de l'axe du tube ;
+;  - origine G54 sur l'axe du tube : dessus du tube en Y0 Z=RAYON_TUBE ;
+;  - convention des angles de tete : voir TROU_TUBE.SPF.
+; FORMAT : chaque bloc de deplacement donne X Y Z B C (et C1 quand
+; le tube tourne), comme un programme FAO.
+; ------------------------------------------------------------
+
+EXTERN TROU_TUBE(REAL, REAL, REAL, REAL, INT)
+
+; ===== PARAMETRES A MODIFIER =================================
+DEF REAL RAYON_TUBE = 30.0   ; rayon exterieur du tube (mm)
+DEF INT  NB_X       = 5      ; trous le long du tube (2 mini)
+DEF INT  NB_ANG     = 4      ; rangees autour du tube (2 mini)
+DEF REAL PAS_X      = 25.0   ; entraxe le long du tube (mm)
+DEF REAL ORIG_X     = 20.0   ; position du premier trou (mm)
+DEF REAL D_TROU     = 8.0    ; diametre des trous (mm)
+DEF INT  NB_SEG     = 36     ; segments par trou
+; =============================================================
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la surface pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur au-dessus du tube pour se deplacer (mm)
+
+DEF INT  COL, LIG
+DEF REAL POS_X, ANGLE_C1
+DEF BOOL PARAM_OK
+
+; FOR exige depart < fin (Notions complementaires 1.12.3) : 2 mini.
+N10 PARAM_OK = (NB_X >= 2) AND (NB_ANG >= 2) AND (D_TROU > 0)
+N20 IF (PAS_X <= D_TROU) OR (D_TROU >= RAYON_TUBE)
+N30   PARAM_OK = FALSE
+N40 ENDIF
+
+N100 IF PARAM_OK
+
+; --- 1. Etats initiaux ---------------------------------------
+N110 G17 G90 G71 G94
+N120 G40 G54 G64
+N125 OVRRAP=25               ; mise au point : rapides a 25 %
+N127 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N130 G0 X=ORIG_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; au-dessus du tube, tete verticale
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (tube), selon doc
+
+; --- 3. Une rangee par position angulaire --------------------
+N200 FOR LIG = 0 TO NB_ANG-1
+N210   ANGLE_C1 = LIG*360/NB_ANG
+N220   G0 X=ORIG_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; degager AVANT de tourner
+N230   G0 X=ORIG_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(ANGLE_C1) ; rangee suivante
+N240   FOR COL = 0 TO NB_X-1
+N250     POS_X = ORIG_X + COL*PAS_X
+N260     G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; au-dessus du centre du trou
+N270     TROU_TUBE(D_TROU, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
+N280   ENDFOR
+N290 ENDFOR
+
+; --- 4. Fin ---------------------------------------------------
+N300 G0 X=ORIG_X Y0 Z=RAYON_TUBE+50 B0 C90
+N320 OVRRAP=100
+
+N500 ELSE
+N510   MSG("GRILLE_TROUS_3D : parametres invalides - aucun trou decoupe")
+N520   M0
+N530 ENDIF
+
+N900 M30

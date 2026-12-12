@@ -1,0 +1,32 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; SOUS-PROGRAMME : PIECE_L.SPF
+; BUT     : contour exterieur d'une equerre en L de 40 x 40 mm,
+;           aile de 10 mm, decrite autour de l'origine locale (0,0)
+; APPEL   : PIECE_L(HT_COUPE, HT_SECU)   (le frame de l'appelant place la piece)
+;   HT_COUPE : hauteur de coupe (valeur d'exemple de l'appelant)
+;   HT_SECU  : hauteur de deplacement, rejointe en fin de contour
+; VERSION : 2D, tole a plat
+; SENS    : horaire -> G41 (contour exterieur)
+; ------------------------------------------------------------
+PROC PIECE_L(REAL HT_COUPE, REAL HT_SECU) SAVE
+
+N10 G90 G0 X-5.000 Y20.000 Z=IC(0)   ; amorce hors piece, a gauche
+N15 G0 X-5.000 Y20.000 Z=HT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
+; >>> TRUMPF : allumage laser, selon doc
+N20 G41 G1 X0.000 Y20.000 Z=HT_COUPE F2000   ; entree sur le cote gauche
+N30 X0.000 Y40.000 Z=HT_COUPE   ; montee
+N40 X10.000 Y40.000 Z=HT_COUPE   ; haut de l'aile verticale
+N50 X10.000 Y10.000 Z=HT_COUPE   ; descente interieure
+N60 X40.000 Y10.000 Z=HT_COUPE   ; dessus de l'aile horizontale
+N70 X40.000 Y0.000 Z=HT_COUPE   ; descente
+N80 X0.000 Y0.000 Z=HT_COUPE   ; bas
+N90 X0.000 Y20.000 Z=HT_COUPE   ; retour au point d'entree
+N100 G40 G1 X-5.000 Y20.000 Z=HT_COUPE   ; sortie hors piece
+; >>> TRUMPF : extinction laser, selon doc
+N105 G0 X-5.000 Y20.000 Z=HT_SECU   ; remonter avant de se deplacer
+N110 RET

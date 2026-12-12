@@ -1,0 +1,96 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE et fait un
+; tour complet (axe C). Risque de collision
+; tete / piece / montage. Simuler avec la piece et le montage
+; reels, puis a vide.
+; ============================================================
+; PROGRAMME : ELLIPSE_3D.MPF
+; BUT       : meme ellipse calculee que ELLIPSE_2D.MPF, coupee en
+;             BISEAU : la tete reste inclinee de BIS_ANG vers
+;             l'exterieur, perpendiculairement au contour. Le
+;             programme calcule pour chaque point X Y Z B C.
+; VERSION   : 3D = 5 axes simultanes (C change a chaque point)
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole ;
+;             technologie biseau choisie
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 11
+; ------------------------------------------------------------
+; Point de l'ellipse a l'angle t (degres) :
+;   X = CENTRE_X + DEMI_A * COS(t)    Y = CENTRE_Y + DEMI_B * SIN(t)
+; Normale exterieure au contour en ce point (non normee) :
+;   NX = DEMI_B * COS(t)              NY = DEMI_A * SIN(t)
+; Tete penchee de BIS_ANG vers l'exterieur :
+;   B = BIS_ANG    C = direction de la normale = ATAN2(NY, NX)
+;   (ramenee entre 0 et 360 pour que C tourne dans un seul sens)
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = vers +X). Sur la
+; machine, la FAO calcule les cotes qui vont avec chaque angle
+; (compensation de la tete) : ici, cotes du contour seul.
+; ------------------------------------------------------------
+
+; ===== PARAMETRES A MODIFIER =================================
+DEF REAL CENTRE_X = 60.0     ; centre de l'ellipse (mm)
+DEF REAL CENTRE_Y = 40.0
+DEF REAL DEMI_A   = 40.0     ; demi-grand axe, selon X (mm)
+DEF REAL DEMI_B   = 20.0     ; demi-petit axe, selon Y (mm)
+DEF INT  NB_SEG   = 72       ; nombre de segments (72 = un point tous les 5 deg)
+DEF REAL BIS_ANG  = 30.0     ; angle du biseau / verticale (deg) : VALEUR D'EXEMPLE
+; =============================================================
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+DEF INT  NUM                 ; numero du point
+DEF REAL ANGLE               ; angle du point en cours (degres)
+DEF REAL NX, NY             ; normale exterieure
+DEF REAL C_ANG              ; angle C de la tete (deg)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (biseau), selon doc
+
+; --- 3. Amorce : depart au point d'angle 0 (le plus a droite) -
+N95 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N100 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_SECU B0 C0   ; amorce hors piece, tete verticale
+N110 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_COUPE B0 C0  ; descente (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
+; Pas de G41/G42 : la correction de saignee avec tete inclinee
+; n'est pas confirmee (voir README). La tete s'incline pendant
+; l'amorce : en t=0, la normale exterieure est +X (C0).
+; avance : technologie TRUMPF, F d'exemple
+N120 G1 X=CENTRE_X+DEMI_A Y=CENTRE_Y Z=HAUT_COUPE B=BIS_ANG C0 F1000
+
+; --- 4. Contour calcule : X Y Z B C a chaque point -----------
+N200 FOR NUM = 1 TO NB_SEG
+N210   ANGLE = 360 * NUM / NB_SEG
+N220   NX = DEMI_B * COS(ANGLE)
+N230   NY = DEMI_A * SIN(ANGLE)
+N240   C_ANG = ATAN2(NY, NX)
+N242   IF C_ANG < 0
+N244     C_ANG = C_ANG + 360
+N246   ENDIF
+N248   IF NUM == NB_SEG
+N249     C_ANG = 360           ; fin du tour : C a 360, pas 0
+N250   ENDIF
+N255   G1 X=CENTRE_X+DEMI_A*COS(ANGLE) Y=CENTRE_Y+DEMI_B*SIN(ANGLE) Z=HAUT_COUPE B=BIS_ANG C=C_ANG F2000
+N260 ENDFOR
+
+; --- 5. Sortie : la tete revient a la verticale ---------------
+N300 G1 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_COUPE B0 C360 F1000
+; >>> TRUMPF : extinction laser, selon doc
+N310 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_SECU B0 C360
+
+; --- 6. Fin ---------------------------------------------------
+N900 G0 X0 Y0 Z=HAUT_SECU B0 C360   ; degagement (position a adapter) ; modulo de C a verifier
+N920 OVRRAP=100
+N930 M30

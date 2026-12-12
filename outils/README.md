@@ -43,7 +43,11 @@ documentation, **avant** la simulation. C'est une aide à la relecture, pas une 
   l'extinction du laser** (en plein contour) ;
 - caractères non ASCII (accents) ;
 - lignes `; >>> TRUMPF` restées non complétées ;
-- `M30` absent en fin de programme principal, `RET`/`M17` absent en fin de sous-programme.
+- `M30` absent en fin de programme principal, `RET`/`M17` absent en fin de sous-programme ;
+- programme 2D sans `Z` (pas de hauteur de sécurité ni de hauteur de coupe), ou
+  allumage sans descente en `Z` juste avant ;
+- `TRAORI` sans `TRAFOOF` avant `M30` ; orientation (`A3`/`B3`/`C3`) hors
+  transformation active ; rotation de `C1` sans dégagement juste avant.
 
 **Sortie** : liste d'avertissements `fichier:ligne : message`, avec un code retour
 utilisable en CI.
@@ -121,7 +125,10 @@ la machine : **valeur indicative seulement**.
 - éléments marqués ⚠️ dans les fiches mais absents de
   [a-verifier.md](../docs/03-trumpf/a-verifier.md) ;
 - fichiers CN d'exemple sans en-tête de sécurité, ou contenant des caractères non
-  ASCII.
+  ASCII ;
+- fiches des sections 01 et 02 sans **Exemple 2D** ou sans **Exemple 3D** ; `TRAORI`
+  dans un exemple de fiche hors de sa fiche ;
+- version `_2D.MPF` sans `Z`.
 
 ---
 

@@ -1,0 +1,88 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE (normale au
+; tube). VIREUR C1 : LA PIECE TOURNE entre deux lumieres, tete
+; degagee. Simuler avec le tube et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : REPETITION_3D.MPF
+; BUT       : 4 lumieres carrees 10 x 10 reparties tous les 90 deg
+;             autour d'un TUBE : la section est ecrite une fois,
+;             REPEAT la rejoue et C1=IC(90) tourne le tube a chaque
+;             passage. Chaque lumiere est coupee tete perpendiculaire
+;             a la surface courbe.
+; VERSION   : 3D = 5 axes simultanes (B change pendant la coupe) ; C1 indexe entre deux lumieres
+; PREREQUIS : technologie tube choisie
+; AXES      : X, Y, Z, tete B et C, vireur C1
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 23
+; ------------------------------------------------------------
+; HYPOTHESES (a adapter, voir docs/03-trumpf/a-verifier.md) :
+;  - tube pose selon X, C1 tourne autour de l'axe du tube ;
+;  - origine G54 sur l'axe du tube : dessus du tube en Y0 Z=RAYON_TUBE ;
+; FORMAT : chaque bloc de deplacement donne X Y Z B C (et C1 quand
+; le tube tourne), comme un programme FAO. Convention des angles
+; de tete : voir TROU_TUBE.SPF (B = inclinaison, C90 = plan YZ).
+; ------------------------------------------------------------
+; Geometrie de la lumiere, sur le dessus du tube :
+;  - 2 cotes LE LONG du tube (X25 -> X35) : droites, a angle PHI_L
+;    constant autour du tube : G1, orientation constante ;
+;  - 2 cotes AUTOUR du tube (de -PHI_L a +PHI_L) : arcs de cercle
+;    centres sur l'axe du tube, dans un plan X = constante. CIP les
+;    decrit par 3 points (depart, sommet du tube, arrivee) et la
+;    tete pivote en meme temps pour rester normale a la surface
+;    (B dans un bloc CIP : non decrit par le manuel, a confirmer).
+; ------------------------------------------------------------
+
+DEF REAL RAYON_TUBE = 30.0   ; rayon exterieur du tube (mm)
+DEF REAL DEMI_COTE  = 5.0    ; demi-cote de la lumiere (mm)
+DEF REAL CENTRE_X   = 30.0   ; centre de la lumiere le long du tube (mm)
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la surface pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur au-dessus du tube pour se deplacer (mm)
+
+DEF REAL RHO                 ; distance axe du tube - buse pendant la coupe
+DEF REAL PHI_L               ; demi-angle de la lumiere autour du tube (deg)
+DEF REAL X_G, X_D            ; cotes X des cotes gauche et droit
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+N30 RHO = RAYON_TUBE + HAUT_COUPE
+N35 PHI_L = DEMI_COTE / RAYON_TUBE * 180 / $PI   ; longueur d'arc -> angle
+N40 X_G = CENTRE_X - DEMI_COTE
+N45 X_D = CENTRE_X + DEMI_COTE
+N85 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N90 G0 X=CENTRE_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(0)
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (tube), selon doc
+
+; --- 3. Section a repeter : une lumiere, puis rotation -------
+N100 DEBUT: G0 X=CENTRE_X Y0 Z=RHO B0 C90   ; centre de la lumiere, hauteur de coupe
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
+; Amorce vers le coin (X_G, -PHI_L), la tete s'incline en route
+; avance : technologie TRUMPF, F d'exemple
+N110 G1 X=X_G Y=RHO*SIN(-PHI_L) Z=RHO*COS(-PHI_L) B=-PHI_L C90 F1500
+; Cote gauche, autour du tube, par le sommet : la tete pivote
+N120 CIP X=X_G Y=RHO*SIN(PHI_L) Z=RHO*COS(PHI_L) B=PHI_L C90 I1=X_G J1=0 K1=RHO
+; Cote haut, le long du tube : orientation constante
+N130 G1 X=X_D Y=RHO*SIN(PHI_L) Z=RHO*COS(PHI_L) B=PHI_L C90
+; Cote droit, retour autour du tube par le sommet : la tete pivote
+N140 CIP X=X_D Y=RHO*SIN(-PHI_L) Z=RHO*COS(-PHI_L) B=-PHI_L C90 I1=X_D J1=0 K1=RHO
+; Cote bas, le long du tube, retour au coin de depart
+N150 G1 X=X_G Y=RHO*SIN(-PHI_L) Z=RHO*COS(-PHI_L) B=-PHI_L C90
+; Sortie vers le centre, tete de nouveau verticale
+N160 G1 X=CENTRE_X Y0 Z=RHO B0 C90
+; >>> TRUMPF : extinction laser, selon doc
+N170 G0 X=CENTRE_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90          ; degager AVANT de tourner
+N180 G0 X=CENTRE_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=IC(90) ; tube +90 deg (Notions de base 8.3.4)
+N190 REPEAT DEBUT P=3                ; N100 a N180 rejoues 3 fois : 4 lumieres
+
+; --- 4. Fin ---------------------------------------------------
+N900 G0 X=CENTRE_X Y0 Z=RAYON_TUBE+50 B0 C90
+N920 OVRRAP=100
+N930 M30

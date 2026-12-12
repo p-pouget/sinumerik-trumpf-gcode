@@ -1,0 +1,62 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; !!! 5 AXES SIMULTANES : RISQUE DE COLLISION TETE / PIECE !!!
+; La tete pivote PENDANT l'arc. Simuler avec la piece et le
+; montage reels, puis marche a vide avec OVRRAP et OVR reduits.
+; ============================================================
+; PROGRAMME : ARC_ESPACE_3D.MPF
+; BUT       : arc de cercle dans l'espace, hors des plans G17/G18/G19,
+;             defini par 3 points avec CIP ; la tete passe d'une
+;             inclinaison de +30 deg a -30 deg (plan XZ) PENDANT
+;             l'arc, comme pour suivre un bord arrondi de piece
+;             emboutie
+; VERSION   : 3D = 5 axes simultanes (B change pendant l'arc)
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; PREREQUIS : origine piece G54, technologie choisie
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 10
+; ------------------------------------------------------------
+; CIP : le sens de parcours est donne par l'ordre des points
+; depart -> intermediaire -> arrivee (Notions de base, 9.6.6).
+; Les 3 points ne doivent pas etre alignes. Ici en G90 : le point
+; intermediaire I1 J1 K1 est en cotes absolues.
+; ------------------------------------------------------------
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; VALEURS D'EXEMPLE : points de l'arc, hauteurs, angles.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; positive vers +X quand C0 (plan XZ). B dans un bloc CIP : non
+; decrit par le manuel, a confirmer en simulation. Sur la machine,
+; la FAO calcule les cotes qui vont avec chaque angle.
+; ------------------------------------------------------------
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+N26 OVR=50                   ; mise au point : coupe a 50 %
+
+; --- 2. Outil et technologie ---------------------------------
+; >>> TRUMPF : outil et technologie, selon doc
+
+; --- 3. Approche, tete inclinee a +30 deg --------------------
+N55 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N60 G0 X0.000 Y0.000 Z50.000 B30.000 C0.000    ; au-dessus du depart
+N70 G0 X0.000 Y0.000 Z10.000 B30.000 C0.000    ; point de depart de l'arc
+; >>> TRUMPF : regulation de hauteur, selon doc
+
+; --- 4. Arc dans l'espace, la tete passe de +30 a -30 deg ----
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N80 CIP X40.000 Y0.000 Z30.000 B-30.000 C0.000 I1=20.000 J1=15.000 K1=25.000 F1500
+; >>> TRUMPF : extinction laser, selon doc
+
+; --- 5. Degagement, tete verticale ---------------------------
+N90 G0 X40.000 Y0.000 Z60.000 B-30.000 C0.000  ; degager le long de Z, tete encore inclinee
+N100 G0 X40.000 Y0.000 Z60.000 B0.000 C0.000   ; tete verticale, loin de la piece
+N120 OVR=100
+N130 OVRRAP=100
+
+; --- 6. Fin ---------------------------------------------------
+N900 M30

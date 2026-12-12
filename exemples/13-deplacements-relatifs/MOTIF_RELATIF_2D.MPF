@@ -1,0 +1,54 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : MOTIF_RELATIF_2D.MPF
+; BUT       : 4 lumieres rectangulaires 20 x 10 mm, chacune decrite
+;             en cotes RELATIVES avec X=IC(...) Y=IC(...), tout en
+;             restant en G90 (absolu) pour le reste du programme
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole,
+;             plan XY, technologie choisie
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 13
+; ------------------------------------------------------------
+; IC(...) agit sur UN axe et pour UN bloc : pas besoin de repasser
+; en G90 ensuite, contrairement a G91 (Notions de base, 8.3).
+; ------------------------------------------------------------
+
+DEF INT  NUM                 ; numero de la lumiere
+DEF REAL POS_X               ; centre de la lumiere en cours
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N30 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N40 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 3. Lumieres, centres en (30,20) (60,20) (90,20) (120,20)
+N100 FOR NUM = 0 TO 3
+N110   POS_X = 30 + NUM*30
+N120 G0 X=POS_X Y20.000 Z=HAUT_SECU   ; au-dessus du centre (absolu)
+  N125 G0 X=POS_X Y20.000 Z=HAUT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
+; >>> TRUMPF : allumage laser, selon doc
+N130 G42 G1 X=IC(-10) Y=IC(-5) Z=HAUT_COUPE F1500   ; amorce vers le coin bas gauche
+N140 X=IC(0) Y=IC(10) Z=HAUT_COUPE   ; cote gauche, vers le haut
+N150 X=IC(20) Y=IC(0) Z=HAUT_COUPE   ; cote haut, vers la droite
+N160 X=IC(0) Y=IC(-10) Z=HAUT_COUPE   ; cote droit, vers le bas
+N170 X=IC(-20) Y=IC(0) Z=HAUT_COUPE   ; cote bas, retour au coin
+N180 G40 G1 X=IC(10) Y=IC(5) Z=HAUT_COUPE   ; sortie vers le centre
+; >>> TRUMPF : extinction laser, selon doc
+  N185 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; remonter avant de se deplacer
+N190 ENDFOR
+
+; --- 4. Fin : toujours en G90, rien a retablir ----------------
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU   ; degagement (position a adapter)
+N910 M30

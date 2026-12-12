@@ -10,13 +10,31 @@ Chaque dossier contient des fichiers **`.MPF`** (programme principal) et/ou **`.
 (sous-programme) en syntaxe SINUMERIK 840D sl, plus un `README` qui explique le but,
 l'insertion dans un programme, les risques et le statut ✅/⚠️ des instructions.
 
-| # | Exemple | Fichiers | Notions |
-|---|---|---|---|
-| 01 | [Contour simple](01-contour-simple/) | `CONTOUR_SIMPLE.MPF` | ordre d'un programme, `G41`/`G42`, cercle complet, `RND` |
-| 02 | [Grille de trous paramétrée](02-grille-trous-parametree/) | `GRILLE_TROUS.MPF`, `TROU_ROND.SPF` | `DEF`, contrôles `IF`, double `FOR`, `PROC` |
-| 03 | [Log de fin de pièce](03-log-fin-de-piece/) | `MAIN.MPF`, `LOG_PIECE.SPF` | `STOPRE`, date/heure, `WRITE`, `ISFILE`, `SPRINT` |
-| 04 | [Sous-programme PROC](04-sous-programme-proc/) | `PLAQUE_OBLONGS.MPF`, `OBLONG.SPF` | `PROC` à 5 paramètres, `ATRANS`/`AROT`, `$P_PFRAME` |
-| 05 | [Action synchrone](05-action-synchrone-puissance/) | `SURV_VITESSE.MPF` | `WHENEVER … DO`, `$AC_VACTW`, `CANCEL` |
+**Versions** : *tôle à plat* = 2D (`X`, `Y`, `Z`, tête verticale) ; *tête qui pivote en coupant* = 3D, 5 axes simultanés ; *tête qui pivote, tube qui tourne* = 3D, 6 axes avec le vireur `C1`. Programmes : `…_2D.MPF` et `…_3D.MPF`.
+
+> **Refonte de décembre 2026** : toutes les versions 2D pilotent maintenant `Z`, et toutes les
+> versions 3D sont du 5 axes simultané. Les tubes restent **indexés** (`C1` tourné tête
+> dégagée, entre deux découpes) : aucun exemple ne fait tourner `C1` pendant la coupe (6 axes),
+> car la configuration TRUMPF de cette transformation n'est pas connue (⚠️). Aucun programme
+> n'est encore testé en simulation.
+
+| # | Exemple | Version 2D | Version 3D | Fichiers | Notions |
+|---|---|---|---|---|---|
+| 01 | [Contour simple](01-contour-simple/) | ✅ tôle à plat | ✅ tête qui pivote en coupant (biseau) | `CONTOUR_SIMPLE_2D.MPF`, `CONTOUR_SIMPLE_3D.MPF` | ordre d'un programme, hauteur `Z`, `G41`/`G42`, `RND` ; biseau : `X Y Z B C` dans chaque bloc, `C` qui tourne |
+| 02 | [Grille de trous paramétrée](02-grille-trous-parametree/) | ✅ tôle à plat | ✅ tête qui pivote en coupant, sur tube (`C1` indexé) | `GRILLE_TROUS_2D.MPF`, `TROU_ROND.SPF`, `GRILLE_TROUS_3D.MPF`, `TROU_TUBE.SPF` | `DEF`, contrôle des paramètres, double `FOR`, `PROC` ; 3D : trou calculé sur tube (`TROU_TUBE`) |
+| 03 | [Log de fin de pièce](03-log-fin-de-piece/) | ✅ tôle à plat | — (non géométrique) | `MAIN_2D.MPF`, `LOG_PIECE.SPF` | `STOPRE`, date/heure, `WRITE`, `ISFILE`, `SPRINT` |
+| 04 | [Sous-programme PROC](04-sous-programme-proc/) | ✅ tôle à plat | ✅ tête qui pivote en coupant, sur tube (`C1` indexé) | `PLAQUE_OBLONGS_2D.MPF`, `OBLONG.SPF`, `PLAQUE_OBLONGS_3D.MPF`, `OBLONG_TUBE.SPF` | `PROC` à paramètres, `ATRANS`/`AROT` ; 3D : oblong calculé sur tube (`OBLONG_TUBE`) |
+| 05 | [Action synchrone](05-action-synchrone-puissance/) | ✅ tôle à plat | — (non géométrique) | `SURV_VITESSE_2D.MPF` | `WHENEVER … DO`, `$AC_VACTW`, `CANCEL` |
+| 10 | [Arc dans l'espace](10-arc-espace/) | — | ✅ tête qui pivote en coupant (`ARC_ESPACE_3D`) | `ARC_ESPACE_3D.MPF` | `CIP`, la tête pivote pendant l'arc (5 axes simultanés) |
+| 11 | [Contour calculé](11-contour-calcule/) | ✅ tôle à plat | ✅ tête qui pivote en coupant (biseau) | `ELLIPSE_2D.MPF`, `ELLIPSE_3D.MPF` | ellipse par `COS`/`SIN` ; 3D : `X Y Z B C` calculés à chaque point |
+| 13 | [Déplacements relatifs](13-deplacements-relatifs/) | ✅ tôle à plat | ✅ tête qui pivote en coupant (biseau) | `MOTIF_RELATIF_2D.MPF`, `MOTIF_RELATIF_3D.MPF` | `X=IC(…)`, motif répété ; 3D : `IC()` sur les cotes, angles `B`/`C` en absolu, pivot aux angles |
+| 15 | [Transformation TRAORI (biseau)](15-transformation-traori/) | — | ✅ tête qui pivote en coupant | `TRAORI_BISEAU_3D.MPF` | **seul exemple avec `TRAORI`** : pointe et orientation `A3`/`B3`/`C3`, tête qui s'incline en coupant |
+| 17 | [Trous sur un cercle](17-trous-sur-cercle/) | ✅ tôle à plat | ✅ tête qui pivote en coupant, sur tube (`C1` indexé) | `TROUS_CERCLE_2D.MPF`, `TROU_ICI.SPF`, `TROUS_CERCLE_3D.MPF`, `TROU_TUBE.SPF` | coordonnées polaires `G111`, `AP=`, `RP=` ; 3D : trous autour d'un tube |
+| 18 | [Plan incliné](18-plan-incline/) | — | ✅ tête qui pivote en coupant, sur face inclinée (biseau) | `PLAN_INCLINE_3D.MPF` | repère incliné `AROTS` + biseau 5 axes |
+| 19 | [Pièces symétriques](19-pieces-symetriques/) | ✅ tôle à plat | ✅ tête qui pivote en coupant (biseau) | `PIECES_SYMETRIQUES_2D.MPF`, `PIECE_L.SPF`, `PIECES_SYMETRIQUES_3D.MPF`, `PIECE_L_BIS.SPF` | `AMIRROR` ; 3D : biseau et symétrie (⚠️ angles de tête) |
+| 20 | [Série avec `MCALL`](20-serie-mcall/) | ✅ tôle à plat | ✅ tête qui pivote en coupant, sur tube (`C1` indexé) | `SERIE_MCALL_2D.MPF`, `TROU_ICI.SPF`, `SERIE_MCALL_3D.MPF`, `TROU_TUBE.SPF` | appel modal ; 3D : `MCALL` d'un trou sur tube |
+| 23 | [Répétition de section](23-repetition-section/) | ✅ tôle à plat | ✅ tête qui pivote en coupant, sur tube (`C1` indexé) | `REPETITION_2D.MPF`, `REPETITION_3D.MPF` | `REPEAT` ; 3D : `CIP` autour du tube, `C1=IC(90)` |
+| 26 | [Correctif X selon `C1`](26-correctif-x-c1/) | ✅ tube indexé, tête verticale | ✅ tête qui pivote en coupant, sur tube (`C1` indexé) | `CORRECTIF_X_C1_2D.MPF`, `CORRECTIF_X_C1_3D.MPF` | macro calculée `DEFINE`, `$P_EP[C1]`, correctif en cosinus |
 
 ## Conventions communes
 
@@ -26,8 +44,51 @@ l'insertion dans un programme, les risques et le statut ✅/⚠️ des instructi
   TRUMPF. On les retrouve toutes en cherchant `>>> TRUMPF`.
 - **Pas d'accents** dans les fichiers CN (encodage).
 - **Positions de dégagement arbitraires** (`G0 X-20 Y80`…) : à adapter à la machine.
+- **Hauteur `Z` toujours pilotée** : monter à une hauteur de sécurité avant de se
+  déplacer, descendre à la hauteur de coupe au-dessus du point de perçage, remonter
+  après chaque contour. Origine `Z0` sur le dessus de la tôle.
+- **Valeurs d'exemple** : les hauteurs (`HAUT_COUPE`, `HAUT_SECU`), la position
+  verticale de la tête (`B0 C0`) ou un angle de biseau sont déclarés en `DEF` en tête
+  de programme et marqués `VALEUR D'EXEMPLE`. Ils montrent **où** agir, pas la bonne
+  valeur. La hauteur de coupe est aussi suivie d'une ligne
+  `; >>> TRUMPF : regulation de hauteur` : sur la machine, c'est la régulation qui la
+  fixe (⚠️).
 - Les sous-programmes sont appelés **par leur nom**. Il faut les copier dans le même
   répertoire que le programme principal, ou dans `SPF.DIR`.
+- **Noms des programmes** : chaque programme principal se termine par `_2D` ou `_3D`
+  (`NOM_2D.MPF`, `NOM_3D.MPF`), dans le même dossier. Les sous-programmes (`.SPF`)
+  gardent leur nom, car ils servent aux deux versions.
+- **Format des lignes** : en 2D comme en 3D, chaque bloc de déplacement donne tous
+  les axes (`X Y Z` en 2D), comme un programme FAO ; une ligne = un mouvement (jamais
+  de montée ou de descente combinée à un déplacement en `X`/`Y`) ; le premier mouvement
+  monte sur place (`X=IC(0) Y=IC(0)`).
+- **Versions 3D = 5 axes simultanés** : la tête (`B`, `C`) **pivote pendant la
+  coupe**. Les programmes `_3D` sont écrits **comme un programme FAO** : chaque bloc de
+  déplacement donne `X Y Z B C` (et `C1` quand le tube tourne), approche et dégagement
+  compris, sans `G0 Z` ni `G0 B0 C0` séparés. `F` est écrit une fois (modal) : sur la
+  machine, l'avance vient de la technologie TRUMPF. Convention supposée : `B` =
+  inclinaison de la tête, `C` = direction vers laquelle elle penche (⚠️ à vérifier). Les
+  cotes sont celles du contour : sur la machine, la FAO calcule les cotes qui vont avec
+  chaque angle. **Seul l'exemple 15** utilise la transformation `TRAORI`. Avec le vireur `C1` qui tourne en même temps, on parle de 6 axes (⚠️ dépend de
+  la configuration TRUMPF). Axes de la machine de référence :
+  [cinématique](../docs/00-introduction/machine-laser-5-axes.md).
+  - Ne sont **pas** des versions 3D : le 3+2 seul (tête inclinée fixe sur une face
+    inclinée) et le tube par indexation seul (tête verticale, `C1` tourné entre deux
+    découpes). Ces techniques servent d'**étape** dans certains exemples (repère
+    incliné de l'exemple 18, indexation de `C1` sur les tubes), mais la coupe elle-même
+    se fait toujours tête qui pivote.
+  - **Deux familles de versions 3D** : le **biseau** (01, 11, 13, 15, 18, 19 : la tête
+    reste inclinée par rapport au contour et pivote dans les angles ou en continu) et le
+    **tube** (02, 04, 17, 20, 23 : la tête reste perpendiculaire à la surface courbe ;
+    sous-programmes `TROU_TUBE.SPF`, `OBLONG_TUBE.SPF`).
+  - **Pas de `G41`/`G42` en 3D** (sauf le trou droit de l'exemple 01) : la correction de
+    saignée avec une tête inclinée n'est pas établie (⚠️).
+- **Mise au point 3D** : les versions 3D ralentissent les rapides (`OVRRAP=25`) ; à
+  remettre à 100 % une fois le programme validé.
+
+## Voir aussi
+
+- [Index de la documentation](../docs/README.md) · [parcours 5 axes](../docs/parcours-5-axes.md) · [aide-mémoire](../references/aide-memoire.md)
 
 ## Tester sans machine
 

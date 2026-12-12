@@ -26,11 +26,30 @@ raccordement. Elles agissent **dans le plan actif**.
   | `CHR=` | Longueur des **jambes** du chanfrein, mesurée sur les éléments |
   | `FRC=` | (facultatif) Avance spécifique pour le chanfrein |
 
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G1 X0 Y0 F2000
-  N20 X50 CHR=5            ; angle en (50,0) chanfreine de 5 mm de chaque cote
-  N30 Y30
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X50.000 Y0.000 Z1.000 CHR=5 F2000   ; angle en (50,0) chanfreine de 5 mm de chaque cote
+  N50 X50.000 Y30.000 Z1.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X50.000 Y30.000 Z20.000   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X50.000 Y0.000 Z1.000 B20.000 C0.000 CHR=5 F2000   ; la tete pivote jusqu'a l'angle (B change)
+  N50 X50.000 Y30.000 Z1.000 B20.000 C0.000   ; B reste a 20
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X50.000 Y30.000 Z20.000 B20.000 C0.000   ; degagement
+  N95 G0 X50.000 Y30.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : sur le bloc **qui arrive à l'angle** à chanfreiner.
 - **Pièges** :
@@ -40,6 +59,8 @@ raccordement. Elles agissent **dans le plan actif**.
   - Si les éléments sont trop courts, la CN réduit le chanfrein ou émet une alarme.
   - `CHF` et `CHR` ne donnent pas le même résultat : vérifier sur le plan quelle
     cote est donnée.
+  - ⚠️ En 3D, la position de `B`/`C` pendant l'élément que la CN insère n'est pas
+    décrite : si la tête doit pivoter dans l'angle, écrire cet élément explicitement.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions de base*, §9.12 (`CHF`, `CHR`, `RND`, `RNDM`, `FRC`, `FRCM`).
@@ -55,16 +76,38 @@ raccordement. Elles agissent **dans le plan actif**.
   G1 X… Y… RND=rayon
   ```
 - **Paramètres** : `RND=` rayon de l'arrondi ; `FRC=` avance facultative.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G1 X0 Y0 F2000
-  N20 X50 RND=8            ; coin arrondi R8 en (50,0)
-  N30 Y30
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X50.000 Y0.000 Z1.000 RND=8 F2000   ; coin arrondi R8 en (50,0)
+  N50 X50.000 Y30.000 Z1.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X50.000 Y30.000 Z20.000   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X50.000 Y0.000 Z1.000 B20.000 C0.000 RND=8 F2000   ; la tete pivote jusqu'a l'angle (B change)
+  N50 X50.000 Y30.000 Z1.000 B20.000 C0.000   ; B reste a 20
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X50.000 Y30.000 Z20.000 B20.000 C0.000   ; degagement
+  N95 G0 X50.000 Y30.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : sur le bloc qui arrive à l'angle.
-- **Pièges** : mêmes limites que les chanfreins. L'arrondi s'ajoute **avant** la
+- **Pièges** :
+  - mêmes limites que les chanfreins. L'arrondi s'ajoute **avant** la
   correction de saignée : le rayon réellement suivi par le faisceau diffère d'une
   demi-saignée.
+  - ⚠️ En 3D, la position de `B`/`C` pendant l'élément que la CN insère n'est pas
+    décrite : si la tête doit pivoter dans l'angle, écrire cet élément explicitement.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : idem `CHF`.
@@ -80,19 +123,45 @@ raccordement. Elles agissent **dans le plan actif**.
   RNDM=0          ; desactive
   ```
 - **Paramètres** : `RNDM=` rayon ; `FRCM=` avance modale facultative.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G1 X0 Y0 F2000
-  N20 RNDM=3               ; tous les coins suivants en R3
-  N30 X50
-  N40 Y30
-  N50 X0
-  N60 Y0
-  N70 RNDM=0               ; fin des arrondis automatiques
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 RNDM=3                  ; tous les coins suivants en R3
+  N50 G1 X50.000 Y0.000 Z1.000 F2000
+  N60 X50.000 Y30.000 Z1.000
+  N70 X0.000 Y30.000 Z1.000
+  N80 X0.000 Y0.000 Z1.000
+  N85 RNDM=0                  ; fin des arrondis automatiques
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X0.000 Y0.000 Z20.000   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 RNDM=3                  ; tous les coins suivants en R3
+  N50 G1 X50.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  N60 X50.000 Y30.000 Z1.000 B20.000 C0.000   ; B reste a 20 dans les arrondis
+  N70 X0.000 Y30.000 Z1.000 B20.000 C0.000
+  N80 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; la tete revient en coupant
+  N85 RNDM=0                  ; fin des arrondis automatiques
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; degagement
   ```
 - **Où l'insérer** : juste avant le premier angle à arrondir. **Toujours le
   désactiver** à la fin du contour.
-- **Pièges** : oublier `RNDM=0` arrondit aussi les contours suivants.
+- **Pièges** :
+  - oublier `RNDM=0` arrondit aussi les contours suivants.
+  - ⚠️ En 3D, la position de `B`/`C` pendant l'élément que la CN insère n'est pas
+    décrite : si la tête doit pivoter dans l'angle, écrire cet élément explicitement. À
+    éviter sur un contour où la tête pivote à chaque angle.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : idem `CHF`.
@@ -108,10 +177,28 @@ raccordement. Elles agissent **dans le plan actif**.
   G1 X… ANG=angle      ; (ou Y… ANG=…)
   ```
 - **Paramètres** : `ANG=` angle en degrés, mesuré depuis l'abscisse positive du plan.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G1 X0 Y0 F2000
-  N20 X40 ANG=30           ; droite a 30 deg jusqu'a X=40 (Y calcule)
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X40.000 Y0.000 Z1.000 ANG=30 F2000   ; droite a 30 deg jusqu'a X=40 (Y calcule)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X40.000 Y0.000 Z20.000   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X40.000 Y0.000 Z1.000 B20.000 C0.000 ANG=30 F2000   ; droite a 30 deg, la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X40.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
+  N95 G0 X40.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : dans un contour coté par angles (plans de tôlerie).
 - **Pièges** :
@@ -120,6 +207,8 @@ raccordement. Elles agissent **dans le plan actif**.
   - `ANG` sert aussi dans les **définitions de contour** sur plusieurs blocs (droite
     + droite, droite + arc…), où la CN calcule les intersections. ⚠️ Combinaisons
     détaillées à vérifier dans le manuel avant usage.
+  - ⚠️ En 3D, un axe `B`/`C` dans un bloc `ANG=` n'est pas décrit par le manuel : à
+    confirmer en simulation.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ définitions de contour multi-blocs.
 - **Source** : SIEMENS, *840D sl — Notions de base*, §9.9 (définitions de contour).

@@ -1,0 +1,50 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : PIECES_SYMETRIQUES_2D.MPF
+; BUT       : une equerre "droite" et une equerre "gauche" avec un
+;             seul contour : la seconde est obtenue par symetrie
+; APPELLE   : PIECE_L.SPF
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole,
+;             plan XY, technologie choisie
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 19
+; ------------------------------------------------------------
+; Chaque instruction de frame est seule dans son bloc (12.2).
+; MIRROR inverse automatiquement G2/G3 et G41/G42 (12.7).
+; ------------------------------------------------------------
+
+; EXTERN obligatoire : sous-programme a parametres du repertoire
+; piece ou de SPF.DIR (Notions complementaires, 1.24.3.2).
+EXTERN PIECE_L(REAL, REAL)
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N30 TRANS                    ; aucun frame programmable au depart
+N40 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N50 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 3. Piece droite -----------------------------------------
+N100 TRANS X20 Y20           ; origine locale de la piece droite
+N110 PIECE_L(HAUT_COUPE, HAUT_SECU)
+
+; --- 4. Piece gauche (symetrique) ----------------------------
+N200 TRANS X120 Y20          ; origine locale de la piece gauche
+N210 AMIRROR X0              ; symetrie : le sens de X est inverse
+N220 PIECE_L(HAUT_COUPE, HAUT_SECU)   ; meme contour, retourne
+
+; --- 5. Fin ---------------------------------------------------
+N900 TRANS                   ; annule decalage et symetrie
+N910 G0 X0.000 Y0.000 Z=HAUT_SECU   ; degagement (position a adapter)
+N920 M30

@@ -1,0 +1,67 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : ELLIPSE_2D.MPF
+; BUT       : decouper une ellipse, contour qui n'existe pas en G-code
+;             de base : la CN calcule chaque point avec COS et SIN, et
+;             relie les points par de petits segments G1
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole,
+;             plan XY, technologie choisie
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 11
+; ------------------------------------------------------------
+; Point de l'ellipse a l'angle t (degres) :
+;   X = CENTRE_X + DEMI_A * COS(t)
+;   Y = CENTRE_Y + DEMI_B * SIN(t)
+; Les fonctions trigonometriques travaillent en DEGRES (1.3).
+; ------------------------------------------------------------
+
+; ===== PARAMETRES A MODIFIER =================================
+DEF REAL CENTRE_X = 60.0     ; centre de l'ellipse (mm)
+DEF REAL CENTRE_Y = 40.0
+DEF REAL DEMI_A   = 40.0     ; demi-grand axe, selon X (mm)
+DEF REAL DEMI_B   = 20.0     ; demi-petit axe, selon Y (mm)
+DEF INT  NB_SEG   = 72       ; nombre de segments (72 = un point tous les 5 deg)
+; =============================================================
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
+
+DEF INT  NUM                 ; numero du point
+DEF REAL ANGLE               ; angle du point en cours (degres)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N30 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N40 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 3. Amorce : depart au point d'angle 0 (le plus a droite) -
+N100 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_SECU   ; amorce hors piece, a droite
+N105 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
+; >>> TRUMPF : allumage laser, selon doc
+; Angle croissant = sens trigonometrique ; contour exterieur
+; parcouru dans ce sens -> correction a droite : G42.
+N110 G42 G1 X=CENTRE_X+DEMI_A Y=CENTRE_Y Z=HAUT_COUPE F2000
+
+; --- 4. Contour calcule point par point ----------------------
+N200 FOR NUM = 1 TO NB_SEG
+N210   ANGLE = 360 * NUM / NB_SEG
+N220 G1 X=CENTRE_X+DEMI_A*COS(ANGLE) Y=CENTRE_Y+DEMI_B*SIN(ANGLE) Z=HAUT_COUPE
+N230 ENDFOR
+
+; --- 5. Sortie ------------------------------------------------
+N300 G40 G1 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N310 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_SECU   ; remonter avant de se deplacer
+
+; --- 6. Fin ---------------------------------------------------
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU   ; degagement (position a adapter)
+N910 M30

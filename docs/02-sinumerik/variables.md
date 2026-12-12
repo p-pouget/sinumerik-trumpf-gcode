@@ -29,10 +29,31 @@ pas d'une grille…
   X=R1               ; utilisation dans une cote
   ```
 - **Paramètres** : indice de 0 jusqu'au maximum configuré.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 R1=100 R2=50          ; largeur, hauteur
-  N20 G1 X=R1 Y=R2 F2000
+  N10 R1=100 R2=50            ; largeur, hauteur
+  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N30 G0 X0.000 Y0.000 Z20.000
+  N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X=R1 Y0.000 Z1.000 F2000   ; cote largeur
+  N60 X=R1 Y=R2 Z1.000   ; cote hauteur
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X=R1 Y=R2 Z20.000   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 R1=100 R3=20            ; longueur, angle de B (valeurs d'exemple)
+  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X=R1 Y0.000 Z1.000 B=R3 C0.000 F2000   ; la tete pivote jusqu'a B = R3 en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X=R1 Y0.000 Z20.000 B=R3 C0.000   ; degagement
+  N75 G0 X=R1 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : n'importe où dans le programme.
 - **Pièges** :
@@ -66,11 +87,35 @@ pas d'une grille…
   | `AXIS` | nom d'axe | `DEF AXIS AXE_1=X` |
   | `FRAME` | frame complet | `DEF FRAME F_SAUVE` |
 
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  DEF INT NB_X=5, NB_Y=3
-  DEF REAL PAS=20.0
-  DEF STRING[60] LIGNE
+  DEF REAL HAUT_COUPE=1.0     ; hauteur de coupe (valeur d'exemple)
+  DEF REAL HAUT_SECU=20.0     ; hauteur de securite (valeur d'exemple)
+  DEF REAL LARG=100
+  N10 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU
+  N20 G0 X0.000 Y0.000 Z=HAUT_SECU
+  N30 G0 X0.000 Y0.000 Z=HAUT_COUPE
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X=LARG Y0.000 Z=HAUT_COUPE F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X=LARG Y0.000 Z=HAUT_SECU   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF REAL HAUT_COUPE=1.0     ; hauteur de coupe (valeur d'exemple)
+  DEF REAL HAUT_SECU=20.0     ; hauteur de securite (valeur d'exemple)
+  DEF REAL LARG=100
+  DEF REAL ANG_BIS=20         ; angle de biseau (valeur d'exemple)
+  N5 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N30 G0 X0.000 Y0.000 Z=HAUT_COUPE B0.000 C0.000
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X=LARG Y0.000 Z=HAUT_COUPE B=ANG_BIS C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X=LARG Y0.000 Z=HAUT_SECU B=ANG_BIS C0.000   ; degagement
+  N55 G0 X=LARG Y0.000 Z=HAUT_SECU B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : **obligatoirement en tête** du programme ou du sous-programme,
   avant tout bloc exécutable.
@@ -99,11 +144,33 @@ pas d'une grille…
   TAB[0] = REP(0)          ; meme valeur partout a partir de l'indice
   ```
 - **Paramètres** : taille par dimension. **Les indices commencent à 0.**
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  DEF REAL DIAM[4]
-  N10 DIAM[0] = SET(5, 8, 10, 12)
-  N20 R1 = DIAM[2]          ; R1 = 10
+  DEF REAL POS_X[3]
+  N10 POS_X[0] = SET(20, 50, 80)
+  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N30 G0 X=POS_X[1] Y0.000 Z20.000   ; X = 50
+  N40 G0 X=POS_X[1] Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X=POS_X[1] Y30.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X=POS_X[1] Y30.000 Z20.000   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF REAL ANG_B[3]
+  N10 ANG_B[0] = SET(0, 15, 30)   ; angles de B (valeurs d'exemple)
+  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N20 G0 X0.000 Y0.000 Z20.000 B=ANG_B[0] C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N40 G0 X0.000 Y0.000 Z1.000 B=ANG_B[0] C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X50.000 Y0.000 Z1.000 B=ANG_B[1] C0.000 F2000   ; la tete pivote jusqu'a 15 deg en coupant
+  N60 X100.000 Y0.000 Z1.000 B=ANG_B[2] C0.000   ; puis jusqu'a 30 deg
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X100.000 Y0.000 Z20.000 B=ANG_B[2] C0.000   ; degagement
+  N75 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : déclaration en tête, initialisation au début du code.
 - **Pièges** :
@@ -131,12 +198,31 @@ pas d'une grille…
   | Min / max | `MINVAL(a,b)`, `MAXVAL(a,b)`, `BOUND(min,max,val)` |
   | Chaînes | `<<` (concaténation, voir [Chaînes et fichiers](chaines-fichiers.md)) |
 
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  DEF REAL R_TROU=5, ANGLE=30
-  N10 R1 = R_TROU * COS(ANGLE)       ; angles en degres
-  N20 R2 = SQRT(POT(R1) + POT(10))
-  N30 R3 = 17 MOD 5                  ; 2
+  DEF REAL R_CERCLE=30, ANGLE=30
+  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 X=R_CERCLE*COS(ANGLE) Y=R_CERCLE*SIN(ANGLE) Z20.000   ; point a 30 deg
+  N30 G0 X=R_CERCLE*COS(ANGLE) Y=R_CERCLE*SIN(ANGLE) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X=R_CERCLE*COS(ANGLE+20) Y=R_CERCLE*SIN(ANGLE+20) Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X=R_CERCLE*COS(ANGLE+20) Y=R_CERCLE*SIN(ANGLE+20) Z20.000   ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF REAL EP=10, DECAL=3, ANG_B   ; epaisseur, decalage du biseau (valeurs d'exemple)
+  N10 ANG_B = ATAN2(DECAL, EP)     ; angle du biseau en degres (environ 16,7)
+  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
+  N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X100.000 Y0.000 Z1.000 B=ANG_B C0.000 F2000   ; la tete pivote jusqu'a l'angle calcule
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
+  N65 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : partout. Garder les calculs **hors des contours** si possible,
   pour ne pas charger le traitement des blocs.

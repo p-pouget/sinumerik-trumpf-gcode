@@ -14,22 +14,48 @@ Une **machine laser 5 axes TRUMPF** sert à la **découpe 3D** (pièces emboutie
 toute la différence avec une machine de découpe de tôle à plat, où la tête reste
 verticale.
 
+## 2D et 3D dans ce dépôt
+
+Les exemples et les fiches emploient ces deux mots dans un sens précis :
+
+| Terme | Sens dans ce dépôt | Axes |
+|---|---|---|
+| **2D** | **Tôle à plat** : la tête reste verticale ; on pilote `X`, `Y` **et `Z`** (hauteur de sécurité, hauteur de coupe, dégagement) | `X`, `Y`, `Z` |
+| **3D** | **5 axes simultanés** : la tête (`B`, `C`) **pivote pendant la coupe** ; **6 axes** si le vireur `C1` tourne en même temps. La façon de programmer la tête (axes `B`/`C`, transformation `TRAORI`…) dépend du programme | `X`, `Y`, `Z`, `B`, `C` (+ `C1`) |
+
+Ne sont **pas** de la 3D au sens du dépôt : le **3+2** seul (tête inclinée fixe sur une
+face inclinée) et le **tube indexé** seul (tête verticale, tube tourné entre deux
+découpes). Ces techniques servent d'étape dans certains exemples. Voir l'[index des
+exemples](../../exemples/README.md).
+
 ## Cinématique
+
+Noms d'axes de la machine de référence de ce dépôt (🔧 relevés sur machine,
+décembre 2026). Les exemples utilisent ces noms.
 
 | Axe | Type | Rôle |
 |---|---|---|
-| X, Y, Z | Linéaires | Position du point de focalisation dans l'espace |
-| B, C | Rotatifs, sur la tête | Orientation du faisceau par rapport à la pièce |
-| Axes additionnels | Selon les options | Plateau tournant, axe rotatif pour tubes, changeur de palettes… ⚠️ |
+| `X`, `Y`, `Z` | Linéaires | Position du point de focalisation dans l'espace |
+| `B`, `C` | Rotatifs, sur la tête | Orientation du faisceau par rapport à la pièce (5 axes) |
+| `C1` | Rotatif, **vireur** | Rotation de la pièce, par exemple un tube, autour de son axe |
+
+En 5 axes avec le vireur, la machine pilote donc **X, Y, Z, B, C et C1**.
+
+> ⚠️ Siemens distingue les **noms d'axes de canal**, utilisés dans les programmes, et
+> les **noms d'axes machine**, souvent `X1`, `Y1`, `Z1`… dans les manuels. Vérifier
+> que `C1` est bien le nom sous lequel le vireur se programme, et non le nom d'axe
+> machine d'un autre axe.
 
 Pour piloter une tête orientable, la CN doit transformer des coordonnées pièce
 (position + orientation de l'outil) en positions d'axes machine. C'est le rôle de la
-**transformation 5 axes** (`TRAORI`, voir [5 axes](../02-sinumerik/5-axes.md)). Sur
+**transformation 5 axes** (`TRAORI`, voir [Orientation de la tête](../02-sinumerik/orientation-tete.md)). Sur
 une machine TRUMPF, la transformation est configurée par le constructeur, et les
 programmes 3D sont normalement générés par la FAO.
 
-⚠️ Les noms exacts des axes rotatifs et leurs courses sont à relever sur votre
-machine.
+⚠️ Les **courses** et butées des axes rotatifs (`B`, `C`, `C1`) restent à relever. Le
+rôle exact du vireur dans les programmes TRUMPF (axe de positionnement, axe de la
+trajectoire, transformation pour tube) est à confirmer. Sur une autre machine, les noms
+d'axes peuvent différer : ils sont définis par le constructeur.
 
 ## Source laser
 
@@ -59,7 +85,7 @@ optique**. ⚠️ Le type et la puissance de la source de votre machine sont à 
   directement sur la commande. ⚠️ Les fonctions disponibles sur votre machine sont à
   vérifier.
 
-Voir aussi [Spécificités d'une machine 5 axes](../03-trumpf/specificites-5-axes.md).
+Voir aussi [Spécificités d'une machine 5 axes](../03-trumpf/decoupe/specificites-5-axes.md).
 
 ## Ce que ça implique pour la programmation
 
@@ -86,11 +112,12 @@ son étiquetage.
 | Élément | Valeur | Statut |
 |---|---|---|
 | Courses X / Y / Z | à compléter | ⚠️ |
-| Axes rotatifs (noms, courses) | à compléter | ⚠️ |
+| Noms des axes rotatifs | `B`, `C` (tête), `C1` (vireur) | 🔧 |
+| Courses des axes rotatifs | à compléter | ⚠️ |
 | Type et puissance de la source | à compléter | ⚠️ |
 | Version du logiciel CN (SINUMERIK) | à compléter | ⚠️ |
 | Version de la FAO TRUMPF | à compléter | ⚠️ |
-| Options installées (soudage, axe rotatif, capteur…) | à compléter | ⚠️ |
+| Options installées (soudage, capteur…) | à compléter (vireur `C1` : présent 🔧) | ⚠️ |
 
 ---
 

@@ -18,7 +18,13 @@ build/
 Thumbs.db
 .DS_Store
 
+# Fichier local : outils disponibles sur le poste de travail (lu par Claude Code)
+CLAUDE-TOOLS.md
+
 # Sécurité : ne jamais publier de données machine ou client
 prive/
 *.ARC
 *.arc
+
+# Manuels Siemens (sous droit d'auteur) : a telecharger localement, voir references/sources.md
+manuel-siemens/

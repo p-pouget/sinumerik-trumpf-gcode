@@ -2,6 +2,8 @@
 
 [← Exemple 04](../04-sous-programme-proc/) · [Exemples](../README.md)
 
+**Versions** : 2D : tôle à plat · 3D : — (non géométrique) · [légende](../README.md)
+
 > ⚠️ **AVERTISSEMENT** : programme d'exemple **non testé sur machine**. À valider en
 > simulation, puis à vide (laser éteint, avance réduite), par une personne habilitée,
 > avant tout usage réel.
@@ -34,7 +36,7 @@ vitesse  ▲   ___________      ___________
 
 | Fichier | Rôle |
 |---|---|
-| [`SURV_VITESSE.MPF`](SURV_VITESSE.MPF) | Contour rectangulaire + deux actions synchrones de mesure + bilan |
+| [`SURV_VITESSE_2D.MPF`](SURV_VITESSE_2D.MPF) | Contour rectangulaire + deux actions synchrones de mesure + bilan |
 
 ## Ce qu'il illustre
 
@@ -81,6 +83,16 @@ N60 ID=2 WHENEVER $AC_VACTW > $AC_PARAM[2] DO $AC_PARAM[2] = $AC_VACTW
   contour.
 - **Ne pas transformer cet exemple en pilotage réel** (sorties `$A_OUT`/`$A_OUTA`,
   `$AC_OVR`) sur une machine TRUMPF.
+
+## Hauteur `Z` (version 2D)
+
+La version 2D pilote toujours `Z` (tôle à plat, `Z0` sur le dessus de la tôle) : montée à
+`HAUT_SECU` avant tout déplacement, descente à `HAUT_COUPE` au-dessus du point de perçage,
+remontée après chaque contour. Ces deux hauteurs sont des **valeurs d'exemple**
+(`DEF REAL` en tête de programme). Après chaque descente, la ligne
+`; >>> TRUMPF : regulation de hauteur` rappelle que, sur la machine, la hauteur réelle
+vient de la régulation de hauteur ⚠️. `G0 B0 C0` (tête verticale) est aussi une valeur
+d'exemple ⚠️. Voir les [conventions communes](../README.md#conventions-communes).
 
 ## Statut des instructions utilisées
 

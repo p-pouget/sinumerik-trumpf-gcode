@@ -1,0 +1,67 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE. Avec la
+; symetrie, verifier en simulation de QUEL COTE la tete penche
+; sur la piece gauche avant toute marche a vide.
+; ============================================================
+; PROGRAMME : PIECES_SYMETRIQUES_3D.MPF
+; BUT       : equerre droite et equerre gauche (symetrique), coupees
+;             en BISEAU (tete inclinee vers l'exterieur de la piece),
+;             avec un seul contour : PIECE_L_BIS.SPF
+; VERSION   : 3D = 5 axes simultanes (C change pendant la coupe)
+; APPELLE   : PIECE_L_BIS.SPF
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole ;
+;             technologie biseau choisie
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 19
+; ------------------------------------------------------------
+; Chaque instruction de frame est seule dans son bloc (12.2).
+; MIRROR inverse automatiquement G2/G3 et G41/G42 (12.7) et les
+; positions. Le manuel 03/2013 ne dit PAS si les angles de tete
+; (B, C) sont aussi retournes. Le parametre SENS_X de PIECE_L_BIS
+; permet de corriger : a fixer apres simulation.
+; FORMAT : chaque bloc de deplacement donne X Y Z B C (voir
+; PIECE_L_BIS.SPF pour la convention des angles).
+; ------------------------------------------------------------
+
+; EXTERN obligatoire : sous-programme a parametres du repertoire
+; piece ou de SPF.DIR (Notions complementaires, 1.24.3.2).
+EXTERN PIECE_L_BIS(REAL, REAL, REAL, INT)
+
+DEF REAL BIS_ANG    = 20.0   ; angle du biseau / verticale (deg) : VALEUR D'EXEMPLE
+; Sens de la tete sur la piece gauche : A VERIFIER en simulation.
+;  1 : si la CN retourne AUSSI les angles de tete avec MIRROR
+; -1 : si la CN ne retourne que les positions
+DEF INT  SENS_GAUCHE = 1
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+N30 TRANS                    ; aucun frame programmable au depart
+N35 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N40 G0 X0 Y0 Z=HAUT_SECU B0 C0   ; monter, tete verticale
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (biseau), selon doc
+
+; --- 3. Piece droite -----------------------------------------
+N100 TRANS X20 Y20           ; origine locale de la piece droite
+N110 PIECE_L_BIS(HAUT_COUPE, HAUT_SECU, BIS_ANG, 1)
+
+; --- 4. Piece gauche (symetrique) ----------------------------
+N200 TRANS X120 Y20          ; origine locale de la piece gauche
+N210 AMIRROR X0              ; symetrie : le sens de X est inverse
+N220 PIECE_L_BIS(HAUT_COUPE, HAUT_SECU, BIS_ANG, SENS_GAUCHE)
+
+; --- 5. Fin ---------------------------------------------------
+N900 TRANS                   ; annule decalage et symetrie
+N910 G0 X0 Y0 Z=HAUT_SECU B0 C0  ; degagement (position a adapter)
+N930 OVRRAP=100
+N940 M30

@@ -9,11 +9,13 @@
 ; Sur machine TRUMPF, l'adaptation puissance/vitesse est faite
 ; par la technologie et les cycles du constructeur.
 ; ============================================================
-; PROGRAMME : SURV_VITESSE.MPF
+; PROGRAMME : SURV_VITESSE_2D.MPF
 ; BUT       : pendant un contour, mesurer en temps reel :
 ;             - la vitesse maximale atteinte  -> $AC_PARAM[2]
 ;             - si la vitesse est passee sous un seuil -> $AC_MARKER[1]
 ;             puis afficher le bilan a la fin.
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
 ; DEPOT     : sinumerik-trumpf-gcode / exemples / 05
 ; ------------------------------------------------------------
 ; ATTENTION : numeros ID=, $AC_MARKER[] et $AC_PARAM[] peut-etre
@@ -22,10 +24,16 @@
 
 DEF REAL V_MAX               ; bilan : vitesse maxi relevee
 DEF INT  LENT                ; bilan : 1 si passage sous le seuil
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
 
 ; --- 1. Etats initiaux ---------------------------------------
 N10 G17 G90 G71 G94
 N20 G40 G54 G64
+N22 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N24 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
 
 ; --- 2. Remise a zero des variables d'echange ----------------
 N30 $AC_MARKER[1] = 0
@@ -41,15 +49,18 @@ N60 ID=2 WHENEVER $AC_VACTW > $AC_PARAM[2] DO $AC_PARAM[2] = $AC_VACTW
 ; cablage TRUMPF : risque d'actionner un organe de la machine.
 
 ; --- 4. Contour avec angles vifs (la vitesse y chute) --------
-N100 G0 X-5 Y0
+N100 G0 X-5.000 Y0.000 Z=HAUT_SECU
+N105 G0 X-5.000 Y0.000 Z=HAUT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
 ; >>> TRUMPF : allumage laser, selon doc
-N110 G41 G1 X0 Y0 F3000
-N120 Y50
-N130 X80
-N140 Y0
-N150 X0
-N160 G40 G1 X-5 Y-5
+N110 G41 G1 X0.000 Y0.000 Z=HAUT_COUPE F3000
+N120 X0.000 Y50.000 Z=HAUT_COUPE
+N130 X80.000 Y50.000 Z=HAUT_COUPE
+N140 X80.000 Y0.000 Z=HAUT_COUPE
+N150 X0.000 Y0.000 Z=HAUT_COUPE
+N160 G40 G1 X-5.000 Y-5.000 Z=HAUT_COUPE
 ; >>> TRUMPF : extinction laser, selon doc
+N170 G0 X-5.000 Y-5.000 Z=HAUT_SECU   ; remonter avant de se deplacer
 
 ; --- 5. Fin des actions synchrones ---------------------------
 N200 CANCEL(1)
@@ -68,5 +79,5 @@ N380 M0                      ; laisser le temps de lire le message
 N390 MSG()
 
 ; --- 7. Fin ---------------------------------------------------
-N900 G0 X-20 Y70             ; degagement (position a adapter)
+N900 G0 X-20.000 Y70.000 Z=HAUT_SECU   ; degagement (position a adapter)
 N910 M30

@@ -9,7 +9,7 @@ Les autres sont **définies par le constructeur de la machine**.
 > ⚠️ **Fonctions M TRUMPF** : sur une machine TRUMPF, beaucoup de fonctions M ont une
 > signification propre au constructeur. Ce dépôt ne les liste pas : elles ne sont
 > pas publiques et varient selon la machine. En règle générale, on utilise les
-> cycles `TC_…` (voir [Cycles TC_](../03-trumpf/cycles-tc-2d.md)) plutôt que des M
+> cycles `TC_…` (voir [Cycles TC_](../03-trumpf/decoupe/cycles-tc-2d.md)) plutôt que des M
 > codes « en dur ». Les fonctions broche (`M3`/`M4`/`M5`) n'ont pas de sens sur une
 > machine laser.
 
@@ -23,18 +23,31 @@ Les autres sont **définies par le constructeur de la machine**.
   M0
   ```
 - **Paramètres** : aucun.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X=IC(0) Y=IC(0) Z20.000   ; degager (valeur d'exemple)
   N100 MSG("Retourner la piece puis Depart cycle")
-  N110 M0                ; attente de l'operateur
-  N120 MSG()             ; efface le message
+  N110 M0                      ; attente de l'operateur
+  N120 MSG()                   ; efface le message
   ```
-- **Où l'insérer** : entre deux opérations qui demandent une intervention :
-  retourner ou contrôler une pièce, vérifier un réglage. **Jamais au milieu d'un
-  contour laser allumé.**
+- **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  ; extinction laser (cycle TC_)
-  N90  G0 X0 Y0           ; degagement en position sure
+  N80  G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90  G0 X100.000 Y0.000 Z20.000 B20.000 C0.000  ; degager AVANT de remettre la tete droite
+  N100 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale pour l'intervention
+  N110 MSG("Controle du tube - C1 tourne a la reprise")
+  N120 M0                      ; attente de l'operateur
+  N130 MSG()
+  ```
+- **Où l'insérer** : entre deux opérations qui demandent une intervention : retourner
+  ou contrôler une pièce, vérifier un réglage. **Jamais au milieu d'un contour laser
+  allumé.**
+  ```gcode
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X=IC(0) Y=IC(0) Z20.000   ; degager en Z (valeur d'exemple)
+  N95 G0 X0.000 Y0.000 Z20.000   ; position sure
   N100 MSG("Controle visuel")
   N110 M0
   ```
@@ -42,6 +55,9 @@ Les autres sont **définies par le constructeur de la machine**.
   - ⚠️ L'état du laser, du gaz et de la régulation de hauteur pendant un `M0`
     dépend de l'automate TRUMPF. Éteindre et dégager **avant** l'arrêt.
   - Toujours accompagner `M0` d'un message (`MSG`) qui dit à l'opérateur quoi faire.
+  - En 3D, l'opérateur intervient près d'une tête qui peut être inclinée et d'un tube
+    que le vireur `C1` peut faire tourner : avant `M0`, éteindre, dégager, remettre la
+    tête verticale, et dire dans le message ce qui bougera à la reprise.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ comportement laser pendant l'arrêt.
 - **Source** : SIEMENS, *840D sl — Notions de base*, §13.1 (fonctions M).
@@ -57,9 +73,20 @@ Les autres sont **définies par le constructeur de la machine**.
   M1
   ```
 - **Paramètres** : aucun.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N200 M1               ; s'arrete seulement si l'arret facultatif est active
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N190 G0 X=IC(0) Y=IC(0) Z20.000   ; degager (valeur d'exemple)
+  N200 M1                      ; s'arrete seulement si l'arret facultatif est active
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N180 G0 X50.000 Y0.000 Z20.000 B20.000 C0.000   ; angles de tete du contour suivant, laser eteint
+  N190 M1                      ; mise au point : controler la tete AVANT d'allumer
+  N200 G0 X50.000 Y0.000 Z1.000 B20.000 C0.000    ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N210 G1 X100.000 Y0.000 Z1.000 B30.000 C0.000 F2000   ; la tete pivote en coupant (B change)
   ```
 - **Où l'insérer** : aux points de contrôle utiles lors de la **mise au point**
   d'un programme (après le premier contour, après la première pièce). En
@@ -67,6 +94,8 @@ Les autres sont **définies par le constructeur de la machine**.
 - **Pièges** :
   - Si l'opérateur ne sait pas que l'option est active, il peut croire à une panne.
   - Mêmes précautions que pour `M0` concernant l'état du laser.
+  - En mise au point 3D, un `M1` placé avant l'allumage permet de contrôler la position
+    de la tête avant de couper.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions de base*, §13.1 (fonctions M).
@@ -82,10 +111,20 @@ Les autres sont **définies par le constructeur de la machine**.
   M30     ; (ou M2)
   ```
 - **Paramètres** : aucun.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  N900 G0 X0 Y0         ; degagement
-  N910 M30              ; fin du programme principal
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N900 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement en Z (valeur d'exemple)
+  N910 G0 X0.000 Y0.000 Z20.000   ; position de fin
+  N920 M30                     ; fin du programme principal
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N880 G1 X100.000 Y0.000 Z1.000 B0.000 C0.000 F2000   ; fin du contour : B revient a 0 en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N890 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; degager, tete verticale (valeur d'exemple)
+  N920 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000     ; position de fin, etat connu
+  N930 M30                     ; fin du programme principal
   ```
 - **Où l'insérer** : dernier bloc d'un `.MPF`, après l'extinction du laser, le
   dégagement et un éventuel log de fin de pièce (voir
@@ -94,6 +133,9 @@ Les autres sont **définies par le constructeur de la machine**.
   - Sur la 840D sl, `M2` et `M30` ont le même effet par défaut. Le constructeur peut
     leur associer des actions automate différentes. ⚠️ À vérifier sur la machine TRUMPF.
   - Ne pas utiliser `M30` dans un sous-programme : il terminerait tout le programme.
+  - En 3D, avant `M30` : dégager, remettre la tête dans une position connue et annuler
+    tout repère programmable (`TRANS`). Ce que la CN garde ou remet à zéro en fin de
+    programme dépend des paramètres machine (⚠️).
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ actions associées par TRUMPF.
 - **Source** : SIEMENS, *840D sl — Notions de base*, §13.1 (fonctions M).
@@ -108,17 +150,37 @@ Les autres sont **définies par le constructeur de la machine**.
   M17     ; (ou RET, voir Sous-programmes)
   ```
 - **Paramètres** : aucun.
-- **Exemple** :
+- **Exemple 2D** (tôle à plat) :
   ```gcode
-  ; CONTOUR_A.SPF
-  N10 G1 X20 F2000
-  N20 Y20
-  N30 M17               ; retour au programme appelant
+  ; CONTOUR_A.SPF - appele au-dessus du depart, laser eteint
+  N10 G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N20 G1 X20.000 Y=IC(0) Z1.000 F2000
+  N30 X20.000 Y20.000 Z1.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N40 G0 X20.000 Y20.000 Z20.000   ; degager avant de rendre la main
+  N50 M17                      ; retour au programme appelant
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  ; CONTOUR_B.SPF - laser eteint, tete au-dessus du depart
+  N10 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000       ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N20 G1 X20.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  N30 G1 X20.000 Y20.000 Z1.000 B20.000 C90.000       ; la tete pivote en coupant (C change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N40 G0 X20.000 Y20.000 Z20.000 B20.000 C90.000      ; degager
+  N50 G0 X20.000 Y20.000 Z20.000 B0.000 C0.000        ; rendre la main tete verticale
+  N60 M17                      ; retour au programme appelant
   ```
 - **Où l'insérer** : dernier bloc d'un `.SPF`.
 - **Pièges** :
   - `M17` est transmis à l'automate, ce qui peut interrompre le contournage continu.
     `RET` évite ce problème (voir [Sous-programmes](../02-sinumerik/sous-programmes.md)).
+  - En 3D, un sous-programme qui fait pivoter la tête la rend dégagée et dans une
+    position connue : l'appelant peut alors se déplacer ou tourner `C1` sans risque.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions de base* (fonctions M) et

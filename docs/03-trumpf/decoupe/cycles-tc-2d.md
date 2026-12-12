@@ -1,8 +1,8 @@
 # Cycles TRUMPF TC_ (2D et tubes)
 
-[← Surcouches Trumpf](README.md) · Suivant : [Spécificités d'une machine 5 axes →](specificites-5-axes.md)
+[← Surcouches Trumpf](../README.md) · Suivant : [Spécificités d'une machine 5 axes →](specificites-5-axes.md)
 
-> **Règles de cette page** (voir [CLAUDE.md](../../CLAUDE.md)) :
+> **Règles de cette page** (voir [CLAUDE.md](../../../CLAUDE.md)) :
 > - Seuls figurent le **nom** du cycle, un **rôle résumé avec nos propres mots**, et
 >   la **source**.
 > - **Aucun paramètre n'est donné** : ils dépendent de la machine et de la version,
@@ -10,7 +10,7 @@
 > - Les rôles ci-dessous sont **déduits du nom du cycle et de l'usage courant**, sans
 >   avoir été confirmés dans une documentation TRUMPF. Ils sont donc **tous ⚠️**
 >   jusqu'à vérification dans la documentation livrée avec la machine.
-> - Ces cycles sont surtout associés aux machines de **découpe 2D** (TruLaser) et
+> - Ces cycles sont surtout associés aux machines TRUMPF de **découpe 2D** et
 >   **de tubes**. Leur présence sur une **machine laser 5 axes** est elle-même à vérifier.
 
 ## Comment un cycle TC_ s'insère dans un programme
@@ -25,10 +25,12 @@ constructeur (`CMA.DIR`), qu'il ne faut **jamais modifier**.
 ; 2. (automatisation) chargement   -> TC_SHEET_LOAD(...)
 ; 3. (option) mesure de la tole    -> TC_SHEET_MEASURE(...)
 ; 4. pour chaque contour :
-;      positionnement G0
+;      positionnement G0 a la hauteur de securite
+;      descente en Z a la hauteur de coupe (regulation de hauteur : cycle a confirmer)
 ;      allumage                    -> TC_LASER_ON(...)
 ;      contour G1/G2/G3 (+ TC_LASERCORR_ON/OFF autour)
 ;      extinction                  -> TC_LASER_OFF(...)
+;      remontee en Z
 ; 5. fin de programme M30
 ```
 
@@ -38,7 +40,7 @@ pas s'il contient des données client ou de technologie.
 
 ## Fiches
 
-Format réduit, comme prévu dans [CLAUDE.md](../../CLAUDE.md#modèle-de-fiche) pour les
+Format réduit, comme prévu dans [CLAUDE.md](../../../CLAUDE.md#modèle-de-fiche) pour les
 cycles TRUMPF.
 
 ### TC_LASER_ON
@@ -69,7 +71,7 @@ cycles TRUMPF.
 ### TC_LASERCORR_ON / TC_LASERCORR_OFF
 - **Rôle** : activer et désactiver la **correction de saignée** avec la valeur prise
   dans la technologie TRUMPF. Ils s'appuient probablement sur la correction de rayon
-  Siemens (voir [Correction de saignée](../02-sinumerik/correction-saignee.md)).
+  Siemens (voir [Correction de saignée](../../02-sinumerik/correction-saignee.md)).
 - **Où l'insérer** : autour du contour, sur l'amorce et sur la sortie.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.

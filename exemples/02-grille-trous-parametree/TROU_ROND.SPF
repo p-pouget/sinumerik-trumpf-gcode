@@ -5,22 +5,28 @@
 ; ============================================================
 ; SOUS-PROGRAMME : TROU_ROND.SPF
 ; BUT     : decouper un trou rond de diametre DIAM centre en
-;           (POS_X, POS_Y)
-; APPEL   : TROU_ROND(POS_X, POS_Y, DIAM)   ex. TROU_ROND(50, 30, 8)
+;           (POS_X, POS_Y), tole a plat
+; APPEL   : TROU_ROND(POS_X, POS_Y, DIAM, HT_COUPE, HT_SECU)
+;           ex. TROU_ROND(50, 30, 8, 1.0, 20.0)
+;   HT_COUPE : hauteur de coupe (valeur d'exemple de l'appelant)
+;   HT_SECU  : hauteur de deplacement, rejointe en fin de trou
 ;           (appel seul dans son bloc)
 ; SAVE    : les fonctions G modales de l'appelant sont restaurees
 ;           au retour ; le contournage est interrompu a ce moment
 ;           (manuel Siemens, 1.24.2.4) : sans gravite, laser eteint.
 ; ------------------------------------------------------------
-PROC TROU_ROND(REAL POS_X, REAL POS_Y, REAL DIAM) SAVE
+PROC TROU_ROND(REAL POS_X, REAL POS_Y, REAL DIAM, REAL HT_COUPE, REAL HT_SECU) SAVE
 
 DEF REAL RAYON               ; rayon du trou
 
 N10 RAYON = DIAM / 2
-N20 G90 G0 X=POS_X Y=POS_Y   ; percage au centre du trou
+N20 G90 G0 X=POS_X Y=POS_Y Z=IC(0)   ; au-dessus du centre du trou
+N25 G0 X=POS_X Y=POS_Y Z=HT_COUPE   ; descente a la hauteur de coupe
+; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
 ; >>> TRUMPF : allumage laser, selon doc
-N30 G42 G1 X=POS_X Y=POS_Y-RAYON F1500   ; amorce vers le bas du cercle
-N40 G2 X=POS_X Y=POS_Y-RAYON I0 J=RAYON  ; cercle complet sens horaire
-N50 G40 G1 X=POS_X Y=POS_Y               ; sortie vers le centre
+N30 G42 G1 X=POS_X Y=POS_Y-RAYON Z=HT_COUPE F1500   ; amorce vers le bas du cercle
+N40 G2 X=POS_X Y=POS_Y-RAYON Z=HT_COUPE I0 J=RAYON   ; cercle complet sens horaire
+N50 G40 G1 X=POS_X Y=POS_Y Z=HT_COUPE   ; sortie vers le centre
 ; >>> TRUMPF : extinction laser, selon doc
+N55 G0 X=POS_X Y=POS_Y Z=HT_SECU   ; remonter avant le trou suivant
 N60 RET

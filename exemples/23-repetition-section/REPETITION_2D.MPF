@@ -1,0 +1,54 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : REPETITION_2D.MPF
+; BUT       : 4 lumieres carrees de 10 x 10 mm alignees, en ecrivant
+;             le contour UNE seule fois : REPEAT rejoue la section,
+;             et un ATRANS decale l'origine a chaque passage
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole,
+;             plan XY, technologie choisie
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 23
+; ------------------------------------------------------------
+; Etiquettes : 2 a 32 caracteres, 2 premiers = lettres ou "_",
+; placees juste apres le numero de bloc (Notions complementaires, 1.11).
+; ------------------------------------------------------------
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N22 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N24 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
+N30 TRANS X20 Y20            ; origine de la premiere lumiere
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- 3. Section a repeter : une lumiere, puis decalage --------
+N100 DEBUT: G0 X0.000 Y0.000 Z=HAUT_SECU   ; au-dessus du centre
+N105 G0 X0.000 Y0.000 Z=HAUT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
+; >>> TRUMPF : allumage laser, selon doc
+N110 G42 G1 X-5.000 Y-5.000 Z=HAUT_COUPE F1500   ; amorce vers le coin bas gauche
+N120 X-5.000 Y5.000 Z=HAUT_COUPE
+N130 X5.000 Y5.000 Z=HAUT_COUPE
+N140 X5.000 Y-5.000 Z=HAUT_COUPE
+N150 X-5.000 Y-5.000 Z=HAUT_COUPE
+N160 G40 G1 X0.000 Y0.000 Z=HAUT_COUPE   ; sortie vers le centre
+; >>> TRUMPF : extinction laser, selon doc
+N165 G0 X0.000 Y0.000 Z=HAUT_SECU   ; remonter avant de se deplacer
+N170 ATRANS X30                      ; lumiere suivante 30 mm plus loin (seul dans son bloc)
+N180 G0 X0.000 Y0.000 Z=HAUT_SECU   ; deplacement avant REPEAT (recommande, 1.11)
+N190 REPEAT DEBUT P=3                ; rejoue N100 a N180 encore 3 fois
+
+; --- 4. Fin ---------------------------------------------------
+N900 TRANS                           ; annule le frame programmable
+N910 G0 X0.000 Y0.000 Z=HAUT_SECU   ; degagement (position a adapter)
+N920 M30

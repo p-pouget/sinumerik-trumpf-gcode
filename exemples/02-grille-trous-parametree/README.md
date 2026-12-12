@@ -2,6 +2,8 @@
 
 [← Exemple 01](../01-contour-simple/) · [Exemples](../README.md) · Suivant : [Exemple 03 →](../03-log-fin-de-piece/)
 
+**Versions** : 2D : tôle à plat · 3D : tête qui pivote en coupant, sur tube (5 axes, `C1` indexé) · [légende](../README.md)
+
 > ⚠️ **AVERTISSEMENT** : programme d'exemple **non testé sur machine**. À valider en
 > simulation, puis à vide (laser éteint, avance réduite), par une personne habilitée,
 > avant tout usage réel.
@@ -23,8 +25,10 @@ sans toucher au reste.
 
 | Fichier | Rôle |
 |---|---|
-| [`GRILLE_TROUS.MPF`](GRILLE_TROUS.MPF) | Programme principal : paramètres, contrôles, double boucle |
+| [`GRILLE_TROUS_2D.MPF`](GRILLE_TROUS_2D.MPF) | Programme principal : paramètres, contrôles, double boucle |
 | [`TROU_ROND.SPF`](TROU_ROND.SPF) | Sous-programme `PROC` : un trou de centre et de diamètre donnés |
+| [`GRILLE_TROUS_3D.MPF`](GRILLE_TROUS_3D.MPF) | **Version 3D** — grille sur un tube, chaque trou coupé tête normale à la surface (5 axes) |
+| [`TROU_TUBE.SPF`](TROU_TUBE.SPF) | Trou rond sur le dessus d'un tube, tête qui pivote en coupant (aussi dans les exemples 17 et 20) |
 
 ## Ce qu'il illustre
 
@@ -40,11 +44,11 @@ sans toucher au reste.
 
 ```gcode
 ; Parcours en serpentin : on inverse le sens une ligne sur deux
-N220 IF (LIG MOD 2) == 0
-N230   POS_X = ORIG_X + COL*PAS_X
-N240 ELSE
-N250   POS_X = ORIG_X + (NB_X-1-COL)*PAS_X
-N260 ENDIF
+N220     IF (LIG MOD 2) == 0
+N230       POS_X = ORIG_X + COL*PAS_X            ; ligne paire : gauche -> droite
+N240     ELSE
+N250       POS_X = ORIG_X + (NB_X-1-COL)*PAS_X   ; ligne impaire : droite -> gauche
+N260     ENDIF
 ```
 
 ```gcode
@@ -94,8 +98,63 @@ pourrait remplir ces paramètres depuis l'IHM.
 - Les contrôles portent sur les paramètres, **pas sur la taille de la tôle** : une
   grille trop grande sort de la pièce.
 
+## Hauteur `Z` (version 2D)
+
+La version 2D pilote toujours `Z` (tôle à plat, `Z0` sur le dessus de la tôle) : montée à
+`HAUT_SECU` avant tout déplacement, descente à `HAUT_COUPE` au-dessus du point de perçage,
+remontée après chaque contour. Ces deux hauteurs sont des **valeurs d'exemple**
+(`DEF REAL` en tête de programme). Après chaque descente, la ligne
+`; >>> TRUMPF : regulation de hauteur` rappelle que, sur la machine, la hauteur réelle
+vient de la régulation de hauteur ⚠️. `G0 B0 C0` (tête verticale) est aussi une valeur
+d'exemple ⚠️. Voir les [conventions communes](../README.md#conventions-communes).
+
+`TROU_ROND.SPF` reçoit les deux hauteurs en paramètres (`HT_COUPE`, `HT_SECU`) : il descend
+lui-même avant d'allumer et remonte après avoir éteint.
+
+## Version 3D — grille sur un tube, tête qui pivote en coupant (5 axes)
+
+La même grille paramétrée, sur un **tube** : `NB_X` trous le long du tube, sur `NB_ANG`
+rangées réparties autour. Le vireur `C1` amène chaque rangée sur le dessus (indexation),
+puis chaque trou est coupé **tête perpendiculaire à la surface courbe**.
+
+> ⚠️ **5 axes** : la tête pivote pendant la coupe pour rester normale au tube. **Vireur
+> `C1`** : la pièce tourne ; toujours dégager la tête avant de tourner le tube. Simuler
+> avec le tube et le montage réels.
+
+```gcode
+N220   G0 X=ORIG_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; degager AVANT de tourner
+N230   G0 X=ORIG_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(ANGLE_C1) ; rangee suivante
+N260     G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; au-dessus du centre du trou
+N270     TROU_TUBE(D_TROU, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
+```
+
+- **`TROU_TUBE.SPF`** coupe un trou rond sur le dessus du tube, **tête perpendiculaire à
+  la surface courbe** : pour chaque point du contour (calculé avec `SIN`/`COS`), le bloc
+  donne `X Y Z B C` : position de la buse et angle `B=PHI` (convention supposée : `C90`,
+  la tête penche dans le plan YZ ; ⚠️ à vérifier). La tête pivote donc en continu
+  pendant la coupe : c'est du 5 axes simultané. Calcul simplifié : sur la machine, la
+  FAO calcule les cotes qui vont avec chaque angle.
+- **Format FAO** : chaque bloc de déplacement donne tous les axes (`X Y Z B C`, et `C1`
+  quand le tube tourne). `F` n'est écrit qu'une fois (modal, *Notions de base* §7.1).
+- **Le trou est un cercle « enroulé » sur le tube** (longueur d'arc autour du tube =
+  coordonnée `V` du cercle), et non la projection d'un perçage vertical.
+- **`X` en relatif `IC()`** : le sous-programme n'a pas besoin de connaître la position
+  du trou le long du tube, comme `TROU_ICI.SPF` des exemples 17 et 20 en 2D.
+- **Pas de `G41`/`G42`** : la correction de saignée sur surface courbe n'est pas établie
+  (⚠️). La tête perce verticale, s'incline pendant l'amorce, et revient verticale.
+- **`$PI`** : constante π de la CN, utilisée pour convertir les radians en degrés
+  (*Notions de base* 03/2013, exemple du §7.1).
+- **Hypothèses** (⚠️ à adapter) : tube posé selon X, `C1` tourne autour de son axe,
+  origine `G54` sur l'axe du tube (dessus en `Y0 Z=RAYON_TUBE`) (voir
+  [a-verifier](../../docs/03-trumpf/a-verifier.md)).
+
 ## Statut des instructions utilisées
 
 ✅ `DEF` (dont `BOOL`), `IF/ELSE/ENDIF`, `FOR/ENDFOR`, `MOD`, `MSG`, `<<`, `PROC … SAVE`, `RET`, `G0 G1 G2 G40 G42`
 ✅ `EXTERN` (*Notions complémentaires* 03/2013, 1.24.3.2)
 ⚠️ cycles TRUMPF non écrits ; exemple non testé en simulation.
+
+**Version 3D** : ✅ `IC()`, `SIN`/`COS`, `$PI`, `C1=DC(…)`, axes rotatifs dans un `G1`
+(*Notions de base* §7.1, §8.3.2, §8.3.4)
+⚠️ convention des angles `B`/`C` ; cotes réelles calculées par la FAO ; correction de saignée sur tube ;
+hauteurs ; cycles TRUMPF non écrits ; version 3D non testée en simulation.

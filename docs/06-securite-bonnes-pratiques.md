@@ -31,7 +31,11 @@ la façon de désactiver le laser sur la machine TRUMPF sont à relever.
 | Frame non annulé (`TRANS`, `ROT`, `MIRROR`) | Programme suivant décalé ou tourné | `TRANS` sans argument en fin de séquence ([fiche](02-sinumerik/origines-frames.md)) |
 | **`STOPRE` ou lecture `$A…` en plein contour** | Arrêt au milieu de la coupe : brûlure, cratère, défaut | Faire ces lectures **hors contour** ([fiche](02-sinumerik/variables-systeme.md)) |
 | `RNDM`, `MCALL` non désactivés | Arrondis ou appels sur les contours suivants | `RNDM=0`, `MCALL` seul |
-| Orientation 5 axes retouchée à la main | Rotation imprévue de la tête, collision | Ne pas retoucher les orientations FAO ([fiche](02-sinumerik/5-axes.md)) |
+| Déplacement sans remonter en `Z` | La buse traverse la tôle ou un montage | Monter à une hauteur de sécurité avant tout déplacement, remonter après chaque contour ([conventions des exemples](../exemples/README.md#conventions-communes)) |
+| Tête près de la verticale en 5 axes (position singulière) | Grand mouvement imprévu de l'axe `C`, vitesse réduite | Simuler ; surveiller l'axe `C` au passage de la verticale ([Orientation de la tête](02-sinumerik/orientation-tete.md)) |
+| Orientation 5 axes retouchée à la main | Rotation imprévue de la tête, collision | Ne pas retoucher les orientations FAO ([fiche](02-sinumerik/orientation-tete.md)) |
+| Rotation du vireur `C1` tête près de la pièce | Choc de la buse sur une soudure, une bride, un tube ovalisé | **Dégager la tête avant chaque rotation** ([exemple 17](../exemples/17-trous-sur-cercle/)) |
+| Repère incliné non annulé | Le programme suivant travaille dans un plan incliné | `TRAFOOF` puis `TRANS` en fin de programme ([frames 3D](02-sinumerik/frames-3d.md)) |
 | Écriture d'une sortie `$A_OUT` au hasard | Déclenchement d'un organe machine | Uniquement des E/S documentées par TRUMPF |
 | `EXECSTRING` ou `DELETE` sur des données non contrôlées | Exécution ou suppression imprévue | À éviter ([fiche](02-sinumerik/chaines-fichiers.md)) |
 | Fichier de log qui grossit sans limite | Mémoire CN pleine | Rotation, surveillance de la taille |

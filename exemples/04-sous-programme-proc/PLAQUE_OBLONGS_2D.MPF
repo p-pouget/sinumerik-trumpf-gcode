@@ -3,34 +3,43 @@
 ; A valider en simulation, puis a vide (laser eteint, avance
 ; reduite), par une personne habilitee, avant tout usage reel.
 ; ============================================================
-; PROGRAMME : PLAQUE_OBLONGS.MPF
+; PROGRAMME : PLAQUE_OBLONGS_2D.MPF
 ; BUT       : 4 oblongs de tailles et d'orientations differentes,
 ;             avec un seul sous-programme parametre
 ; APPELLE   : OBLONG.SPF
-; PREREQUIS : origine piece G54, plan XY, technologie choisie
+; PREREQUIS : origine piece G54, Z0 sur le DESSUS de la tole,
+;             plan XY, technologie choisie
+; VERSION   : 2D = tole a plat, tete verticale, X Y Z
 ; DEPOT     : sinumerik-trumpf-gcode / exemples / 04
 ; ------------------------------------------------------------
 
 ; EXTERN obligatoire : sous-programme du repertoire piece ou de
 ; SPF.DIR (manuel Siemens, 1.24.3.2).
-EXTERN OBLONG(REAL, REAL, REAL, REAL, REAL)
+EXTERN OBLONG(REAL, REAL, REAL, REAL, REAL, REAL, REAL)
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
 
 ; --- 1. Etats initiaux ---------------------------------------
 N10 G17 G90 G71 G94
 N20 G40 G54 G64
 N30 TRANS                    ; aucun frame programmable au depart
+N40 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N50 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+; >>> TRUMPF : position verticale de la tete (B, C), selon doc
 
 ; --- 2. Technologie ------------------------------------------
 ; >>> TRUMPF : selection technologie, selon doc
 
 ; --- 3. Oblongs ----------------------------------------------
-;        POS_X POS_Y LONG LARG  ANGLE
-N100 OBLONG(30,   30,  40,   10,   0)     ; horizontal
-N110 OBLONG(90,   30,  40,   10,   90)    ; vertical
-N120 OBLONG(30,   80,  50,   12,   45)    ; incline a 45 deg
-N130 OBLONG(90,   80,  30,   8,    -30)   ; incline a -30 deg
+;        POS_X POS_Y LONG LARG ANGLE  hauteurs
+N100 OBLONG(30,   30,  40,   10,  0,   HAUT_COUPE, HAUT_SECU)  ; horizontal
+N110 OBLONG(90,   30,  40,   10,  90,  HAUT_COUPE, HAUT_SECU)  ; vertical
+N120 OBLONG(30,   80,  50,   12,  45,  HAUT_COUPE, HAUT_SECU)  ; incline a 45 deg
+N130 OBLONG(90,   80,  30,   8,   -30, HAUT_COUPE, HAUT_SECU)  ; incline a -30 deg
 
 ; --- 4. Fin ---------------------------------------------------
 N900 TRANS                   ; securite : frame programmable annule
-N910 G0 X0 Y0                ; degagement (position a adapter)
+N910 G0 X0.000 Y0.000 Z=HAUT_SECU   ; degagement (position a adapter)
 N920 M30

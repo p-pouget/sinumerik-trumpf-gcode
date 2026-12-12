@@ -1,0 +1,83 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE pour rester
+; normale a la surface du tube. Risque de collision.
+; ============================================================
+; SOUS-PROGRAMME : TROU_TUBE.SPF
+; BUT     : decouper un trou rond sur le DESSUS d'un tube, la tete
+;           restant perpendiculaire a la surface courbe (5 axes
+;           simultanes). Le trou est un cercle de diametre DIAM
+;           "enroule" sur le tube : son contour est calcule point
+;           par point avec SIN et COS.
+; APPEL   : TROU_TUBE(DIAM, RAYON_T, HT_COUPE, HT_SECU, NB_SEG)
+;           ex. TROU_TUBE(8, 30, 1.0, 20.0, 36)   (seul dans son bloc)
+;   DIAM     : diametre du trou (mm), plus petit que RAYON_T
+;   RAYON_T  : rayon exterieur du tube (mm)
+;   HT_COUPE : hauteur de coupe au-dessus de la surface (valeur
+;              d'exemple de l'appelant)
+;   HT_SECU  : hauteur de deplacement, rejointe en fin de trou
+;   NB_SEG   : nombre de segments du contour (8 mini)
+; CONDITIONS D'APPEL (posees par l'appelant) :
+;   - G90 ; tube pose selon X, axe du tube en Y0 Z0 (origine G54) ;
+;   - vireur C1 deja tourne : le trou est sur le DESSUS du tube ;
+;   - buse au-dessus du centre du trou (X courant), tete verticale.
+; En sortie : buse au-dessus du centre, a HT_SECU, tete verticale.
+; ------------------------------------------------------------
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Point du contour a l'angle THETA (degres) :
+;   U = RAYON*COS(THETA)  le long du tube (X, en relatif)
+;   V = RAYON*SIN(THETA)  autour du tube (longueur d'arc)
+;   PHI = V/RAYON_T en radians, converti en degres (x 180/$PI)
+;   Y = RHO*SIN(PHI)  Z = RHO*COS(PHI)  (RHO = RAYON_T + HT_COUPE)
+;   tete normale a la surface : B = PHI, C = 90
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; signe de B = cote vers lequel elle penche, C90 = penche dans le
+; plan YZ. Calcul simplifie : sur la machine, la FAO calcule les
+; cotes qui vont avec chaque angle (compensation de la tete).
+; X est donne en relatif IC() : le sous-programme n'a pas besoin
+; de connaitre la position du trou le long du tube.
+; ------------------------------------------------------------
+PROC TROU_TUBE(REAL DIAM, REAL RAYON_T, REAL HT_COUPE, REAL HT_SECU, INT NB_SEG) SAVE
+
+DEF REAL RAYON               ; rayon du trou
+DEF REAL RHO                 ; distance axe du tube - buse pendant la coupe
+DEF REAL THETA               ; angle du point sur le contour du trou (deg)
+DEF REAL PHI                 ; angle du point autour du tube (deg)
+DEF REAL U_PT, V_PT          ; point en cours, coordonnees developpees
+DEF REAL U_PREC              ; U du point precedent (pour IC)
+DEF INT  NUM                 ; numero du point
+
+N10 IF (DIAM > 0) AND (DIAM < RAYON_T) AND (NB_SEG >= 8)
+N20   RAYON = DIAM / 2
+N30   RHO = RAYON_T + HT_COUPE
+N40   G90 G0 X=IC(0) Y0 Z=RAYON_T+HT_SECU B0 C90   ; au-dessus du centre, tete verticale
+N50   G0 X=IC(0) Y0 Z=RHO B0 C90                  ; descente (hauteur : valeur d'exemple)
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
+; Amorce : du centre vers le point THETA=-90 (U=0, V=-RAYON) ;
+; la tete s'incline pour devenir normale a la surface.
+N60   PHI = -RAYON / RAYON_T * 180 / $PI
+; avance : technologie TRUMPF, F d'exemple (F modal : ecrit une fois)
+N70   G1 X=IC(0) Y=RHO*SIN(PHI) Z=RHO*COS(PHI) B=PHI C90 F1500
+N80   U_PREC = 0
+; Contour : un tour complet, THETA de -90 a 270 deg
+N90   FOR NUM = 1 TO NB_SEG
+N100    THETA = -90 + 360 * NUM / NB_SEG
+N110    U_PT = RAYON * COS(THETA)
+N120    V_PT = RAYON * SIN(THETA)
+N130    PHI = V_PT / RAYON_T * 180 / $PI
+N140    G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(PHI) Z=RHO*COS(PHI) B=PHI C90
+N150    U_PREC = U_PT
+N160  ENDFOR
+; Sortie vers le centre, tete de nouveau verticale
+N170  G1 X=IC(0) Y0 Z=RHO B0 C90
+; >>> TRUMPF : extinction laser, selon doc
+N180  G0 X=IC(0) Y0 Z=RAYON_T+HT_SECU B0 C90     ; remonter avant de tourner ou de se deplacer
+N190 ELSE
+N200  MSG("TROU_TUBE : parametres invalides - trou non decoupe")
+N210  M0                                         ; rien n'a ete deplace
+N220 ENDIF
+N300 RET

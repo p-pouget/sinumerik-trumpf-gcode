@@ -2,6 +2,8 @@
 
 [← Exemple 02](../02-grille-trous-parametree/) · [Exemples](../README.md) · Suivant : [Exemple 04 →](../04-sous-programme-proc/)
 
+**Versions** : 2D : tôle à plat · 3D : — (non géométrique) · [légende](../README.md)
+
 > ⚠️ **AVERTISSEMENT** : programme d'exemple **non testé sur machine**. À valider en
 > simulation, puis à vide (laser éteint, avance réduite), par une personne habilitée,
 > avant tout usage réel. `LOG_PIECE.SPF` **écrit un fichier** dans la mémoire de la CN.
@@ -17,8 +19,8 @@ Exemple de contenu :
 
 ```
 date;heure;programme;temps_s;statut
-2026-3-7;9:5:12;MAIN;84.2;0
-2026-3-7;9:7:01;MAIN;83.9;0
+2026-3-7;9:5:12;MAIN_2D;84.2;0
+2026-3-7;9:7:01;MAIN_2D;83.9;0
 ```
 
 ## Fichiers
@@ -26,7 +28,7 @@ date;heure;programme;temps_s;statut
 | Fichier | Rôle |
 |---|---|
 | [`LOG_PIECE.SPF`](LOG_PIECE.SPF) | Sous-programme réutilisable qui écrit une ligne de log |
-| [`MAIN.MPF`](MAIN.MPF) | Programme de démonstration qui montre **où** appeler le log |
+| [`MAIN_2D.MPF`](MAIN_2D.MPF) | Programme de démonstration qui montre **où** appeler le log |
 
 ## Ce qu'il illustre
 
@@ -45,7 +47,7 @@ date;heure;programme;temps_s;statut
 ```gcode
 ; ... fin du dernier contour ...
 ; >>> TRUMPF : extinction laser
-N800 G0 X-20 Y60             ; degagement
+N800 G0 X-20.000 Y60.000 Z=HAUT_SECU   ; position a adapter
 N850 LOG_PIECE("REF_PIECE", 0)   ; <-- ICI
 N900 M30
 ```
@@ -81,6 +83,16 @@ vérifier.
 - **Une erreur d'écriture n'arrête pas la production** : c'est un choix. Un message
   avertit l'opérateur. Pour bloquer au contraire, ajouter un `M0` après le `MSG`.
 - Le nom du programme est **passé en paramètre** : la CN ne le devine pas ici.
+
+## Hauteur `Z` (version 2D)
+
+La version 2D pilote toujours `Z` (tôle à plat, `Z0` sur le dessus de la tôle) : montée à
+`HAUT_SECU` avant tout déplacement, descente à `HAUT_COUPE` au-dessus du point de perçage,
+remontée après chaque contour. Ces deux hauteurs sont des **valeurs d'exemple**
+(`DEF REAL` en tête de programme). Après chaque descente, la ligne
+`; >>> TRUMPF : regulation de hauteur` rappelle que, sur la machine, la hauteur réelle
+vient de la régulation de hauteur ⚠️. `G0 B0 C0` (tête verticale) est aussi une valeur
+d'exemple ⚠️. Voir les [conventions communes](../README.md#conventions-communes).
 
 ## Statut des instructions utilisées
 

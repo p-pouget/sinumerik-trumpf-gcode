@@ -1,0 +1,67 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE (normale au
+; tube). VIREUR C1 : LA PIECE TOURNE entre deux oblongs.
+; Toujours degager la tete AVANT de faire tourner le tube.
+; Simuler avec le tube et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : PLAQUE_OBLONGS_3D.MPF
+; BUT       : 4 oblongs sur un TUBE, a 0, 90, 180 et 270 deg, avec
+;             les 4 orientations de la version 2D : le long du tube,
+;             autour du tube, et deux en helice. Un seul
+;             sous-programme a parametres, OBLONG_TUBE.SPF.
+; VERSION   : 3D = 5 axes simultanes (B change pendant la coupe) ;
+;             C1 indexe entre deux oblongs
+; APPELLE   : OBLONG_TUBE.SPF
+; PREREQUIS : technologie tube choisie
+; AXES      : X, Y, Z, tete B et C, vireur C1
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 04
+; ------------------------------------------------------------
+; HYPOTHESES (a adapter, voir docs/03-trumpf/a-verifier.md) :
+;  - tube pose selon X, C1 tourne autour de l'axe du tube ;
+;  - origine G54 sur l'axe du tube : dessus du tube en Y0 Z=RAYON_TUBE ;
+;  - convention des angles de tete : voir OBLONG_TUBE.SPF.
+; FORMAT : chaque bloc de deplacement donne X Y Z B C (et C1 quand
+; le tube tourne), comme un programme FAO.
+; ------------------------------------------------------------
+
+; EXTERN obligatoire : sous-programme a parametres du repertoire
+; piece ou de SPF.DIR (Notions complementaires, 1.24.3.2).
+EXTERN OBLONG_TUBE(REAL, REAL, REAL, REAL, REAL, REAL, INT)
+
+DEF REAL RAYON_TUBE = 30.0   ; rayon exterieur du tube (mm)
+DEF REAL POS_X      = 60.0   ; position des oblongs le long du tube (mm)
+DEF INT  NB_SEG     = 12     ; segments par morceau de contour
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la surface pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur au-dessus du tube pour se deplacer (mm)
+
+; --- 1. Etats initiaux ---------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+N30 TRANS                    ; aucun frame programmable au depart
+
+; --- 2. Technologie ------------------------------------------
+; >>> TRUMPF : selection technologie (tube), selon doc
+
+; --- 3. Un oblong par position angulaire ---------------------
+;                 LONG LARG ANGLE  (ANGLE 0 = le long du tube, 90 = autour)
+N95 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N100 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(0)
+N110 OBLONG_TUBE(40,  10,  0,   RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
+N200 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(90) ; tete degagee, tube tourne
+N210 OBLONG_TUBE(40,  10,  90,  RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
+N300 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(180)
+N310 OBLONG_TUBE(50,  12,  45,  RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
+N400 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(270)
+N410 OBLONG_TUBE(30,  8,   -30, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
+
+; --- 4. Fin ---------------------------------------------------
+N900 G0 X=POS_X Y0 Z=RAYON_TUBE+50 B0 C90
+N920 TRANS
+N930 OVRRAP=100
+N940 M30
