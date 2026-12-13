@@ -10,7 +10,7 @@ Termes classés par ordre alphabétique. Complété au fur et à mesure de la r�
 | **3+2 axes** | Usinage dans un plan incliné fixe : on oriente l'outil, puis on travaille en 2D/3 axes dans ce plan. Ce n'est **pas** une version 3D au sens du dépôt | [Frames 3D](../docs/02-sinumerik/frames-3d.md) |
 | **3D (dans ce dépôt)** | 5 axes simultanés : la tête pivote pendant la coupe ; 6 axes avec le vireur `C1` | [Machine 5 axes](../docs/00-introduction/machine-laser-5-axes.md#2d-et-3d-dans-ce-dépôt) |
 | **Action synchrone** | Règle « si condition alors action » évaluée à chaque cycle d'interpolation | [Actions synchrones](../docs/02-sinumerik/actions-synchrones.md) |
-| **Adresse** | Lettre ou mot-clé d'un mot CN (`X`, `F`, `G`…), suivi d'une valeur | [Structure](../docs/00-introduction/structure-programme.md) |
+| **Adresse** | Lettre ou mot-clé d'un mot CN (`X`, `F`, `G`…), suivi d'une valeur ; avec une extension numérique (`C1`), le `=` est obligatoire ([Adresses](../docs/01-base-iso/adresses-fonctions-h.md)) | [Structure](../docs/00-introduction/structure-programme.md) |
 | **Angle solide** | Angle entre un plan incliné et un plan principal du repère, utilisé par `ROTS` | [Frames 3D](../docs/02-sinumerik/frames-3d.md) |
 | **Arrêt précis** | Mode où les axes s'arrêtent en fin de bloc (`G60`, `G9`) | [Trajectoire](../docs/02-sinumerik/trajectoire-vitesse.md) |
 | **ASUP** | Sous-programme asynchrone lancé par une interruption | [Interruptions](../docs/02-sinumerik/interruptions.md) |
@@ -29,8 +29,13 @@ Termes classés par ordre alphabétique. Complété au fur et à mesure de la r�
 | **Cycle TC_** | Cycle constructeur TRUMPF (allumage laser, technologie, tôle…) | [Cycles TC_](../docs/03-trumpf/decoupe/cycles-tc-2d.md) |
 | **DIN 66025** | Norme allemande du langage de programmation CN, équivalente à l'ISO 6983 | [CN](../docs/00-introduction/qu-est-ce-qu-une-cn.md) |
 | **DRIVE-CLiQ** | Liaison numérique Siemens entre la NCU, les variateurs et les codeurs | [840D sl](../docs/00-introduction/sinumerik-840d-sl.md) |
+| **ESR** | *Extended Stop and Retract* : arrêt et retrait étendus des axes en cas de défaut (option Siemens) | [Interruptions](../docs/02-sinumerik/interruptions.md) |
+| **Palpeur** | Capteur dont le déclenchement fait enregistrer la position des axes (`MEAS`) | [Mesure par palpeur](../docs/02-sinumerik/mesure-palpeur.md) |
+| **Recherche de bloc** | Reprise d'un programme à un bloc choisi, après un parcours rapide sans mouvement | [Recherche de bloc](../docs/02-sinumerik/recherche-bloc.md) |
+| **Zone de protection** | Zone décrite par un contour, dans laquelle la CN interdit à l'outil d'entrer (`CPROT`) | [Zones de travail](../docs/02-sinumerik/zones-travail.md) |
 | **Étiquette (label)** | Repère `NOM:` en début de bloc, cible d'un saut ou d'un `REPEAT` | [Contrôle](../docs/02-sinumerik/structures-controle.md) |
 | **FAO** | Fabrication assistée par ordinateur : logiciel qui génère les programmes CN | [Machine 5 axes](../docs/00-introduction/machine-laser-5-axes.md) |
+| **Fonction H** | Fonction auxiliaire transmise à l'automate, sans effet dans la CN ; sens défini par le constructeur | [Fonctions H](../docs/01-base-iso/adresses-fonctions-h.md) |
 | **Fonction M** | Fonction auxiliaire transmise à l'automate (arrêt, fin de programme, fonctions constructeur) | [Fonctions M](../docs/01-base-iso/fonctions-m.md) |
 | **Frame** | Changement de repère : décalage, rotation, échelle, symétrie | [Origines et frames](../docs/02-sinumerik/origines-frames.md) |
 | **Groupe modal** | Ensemble de fonctions G qui s'excluent mutuellement (ex. `G0`/`G1`/`G2`/`G3`) | [Déplacements](../docs/01-base-iso/deplacements.md) |

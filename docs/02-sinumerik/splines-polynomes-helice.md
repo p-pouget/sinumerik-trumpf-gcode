@@ -198,3 +198,50 @@
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ `B`/`C` dans un bloc hélice.
 - **Source** : SIEMENS, *840D sl — Notions de base*, §9.7.
+
+---
+
+### SPATH / UPATH — Référence de trajectoire
+
+- **Rôle** : pendant une interpolation polynomiale, choisir si les axes hors du groupe d'avance suivent la **longueur de trajectoire** (`SPATH`) ou le **paramètre de la courbe** (`UPATH`).
+- **Syntaxe** :
+  ```gcode
+  SPATH                ; reference = longueur de trajectoire (modal)
+  UPATH                ; reference = parametre de la courbe (modal)
+  ```
+- **Paramètres** : aucun.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 SPATH
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 POLY X=PO(40) Y=PO(20,10) Z=PO(1) PL=1 F2000   ; coefficients d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N90 G1
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 UPATH                    ; B suit le parametre de la courbe
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 POLY X=PO(40) Y=PO(20,10) Z=PO(1) B=PO(20) C=PO(0) PL=1 F2000   ; a confirmer
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N90 G1
+  ```
+- **Où l'insérer** : avant une suite de blocs `POLY` générée par la FAO.
+- **Pièges** :
+  - Sans effet en interpolation linéaire ou circulaire, ni si tous les axes sont dans `FGROUP` (*Notions complémentaires*, §4.6).
+  - ⚠️ Effet sur `B`/`C` programmés directement : à confirmer en simulation.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ effet sur les axes de la tête.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §4.6.

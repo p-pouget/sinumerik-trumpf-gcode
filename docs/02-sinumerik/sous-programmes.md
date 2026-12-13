@@ -360,3 +360,52 @@ en consomment aussi : ⚠️ nombre inconnu.
 **Noms** : les deux premiers caractères sont des lettres, puis des lettres, chiffres ou
 `_`, 31 caractères au plus. Si un `.MPF` et un `.SPF` portent le même nom, il faut
 préciser le suffixe à l'appel (§1.24.1.2).
+
+---
+
+### SBLOF / SBLON — Supprimer le bloc par bloc
+
+- **Rôle** : faire exécuter une portion de programme (ou tout un sous-programme) **d'un seul tenant** quand l'opérateur est en mode bloc par bloc.
+- **Syntaxe** :
+  ```gcode
+  PROC NOM … SBLOF     ; tout le sous-programme d'un seul tenant
+  SBLOF                ; debut de la portion (bloc seul)
+  SBLON                ; fin de la portion
+  ```
+- **Paramètres** : aucun.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 SBLOF                    ; approche d'un seul tenant en bloc par bloc
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 SBLON                    ; la coupe repasse en bloc par bloc
+  N65 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 SBLOF
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 SBLON
+  N65 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  ```
+- **Où l'insérer** : autour d'une séquence qui ne doit pas s'arrêter au milieu (approche, cycle) ; `SBLON` ensuite.
+- **Pièges** :
+  - `SBLOF` doit être **seul dans son bloc** ; la suppression dure jusqu'à `SBLON` ou la fin du sous-programme (*Notions complémentaires*, §1.24.2.5).
+  - Dans la ligne `PROC`, le retour par `M17` s'arrête en fin de sous-programme, le retour par `RET` non (§1.24.2.5).
+  - En mise au point d'un programme 5 axes, le bloc par bloc sert à contrôler chaque pivot : ne pas le supprimer sur les blocs de coupe.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.24.2.5.

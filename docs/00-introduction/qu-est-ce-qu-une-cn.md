@@ -90,7 +90,8 @@ L'« outil » est le faisceau, et le programme doit en plus gérer :
   normalement prise dans des tables du constructeur ;
 - la **régulation de hauteur** de la tête au-dessus de la tôle ;
 - la **saignée** (largeur de matière enlevée), compensée par la
-  [correction de rayon](../02-sinumerik/correction-saignee.md).
+  [correction de rayon](../02-sinumerik/correction-saignee.md) ou directement par la
+  technologie et la FAO (⚠️ selon la machine).
 
 Chez TRUMPF, ces fonctions passent en grande partie par les cycles `TC_…`.
 

@@ -41,7 +41,7 @@ Les constructeurs peuvent la **personnaliser ou l'enrichir**, par exemple avec
 | **Canal** | Unité qui exécute **un** programme à la fois avec ses axes. Une machine peut avoir plusieurs canaux en parallèle. |
 | **BAG / groupe à mode de fonctionnement** | Ensemble de canaux qui changent de mode ensemble |
 | **Modes** | **JOG** (déplacements manuels), **MDA** (saisie et exécution de quelques blocs à la main), **AUTO** (exécution d'un programme) |
-| **Niveaux de protection** | Niveaux d'accès (de 0 à 7) qui limitent qui peut modifier quoi : constructeur, mise en service, utilisateur, opérateur… Voir [sécurité](../06-securite-bonnes-pratiques.md). |
+| **Niveaux de protection** | Niveaux d'accès (de 0 à 7, par mot de passe ou commutateur à clé) qui limitent qui peut modifier quoi : Siemens, constructeur, utilisateur, opérateur… (*Fonctions de base* 06/2019, §11.2.4). Voir [sécurité](../06-securite-bonnes-pratiques.md). |
 | **Paramètres machine** | Réglages de la CN (`$MN_…`, `$MC_…`, `$MA_…`) faits par le constructeur. **Ne jamais les modifier** sans habilitation. Ce dépôt n'en contient aucune valeur. |
 
 ## Système de fichiers CN
@@ -72,11 +72,15 @@ Support** (voir [sources](../../references/sources.md)). Les plus utiles ici :
 - *Manuel de programmation — Notions de base* : G-code, origines, correction de rayon…
 - *Manuel de programmation — Notions complémentaires* (préparation du travail) :
   variables, structures de contrôle, sous-programmes, actions synchrones, 5 axes…
-- *Manuel de listes* : listes des variables système et des paramètres machine.
+- *Manuel de listes* : listes des variables système et des paramètres machine (non
+  consulté pour ce dépôt).
+- *Fonctions de base*, *Actions synchrones*, *Fonctions spéciales* (descriptions
+  fonctionnelles) : recherche de bloc, état au reset, actions synchrones, régulation de
+  distance `CLC`…
 
 ---
 
-**Statut** : ✅ architecture, modes, répertoires CN (documentation Siemens).
+**Statut** : ✅ modes, canaux, niveaux de protection (*Fonctions de base* 06/2019, chapitre 2 « K1 » et §11.2.4), répertoires CN (*Notions complémentaires* 03/2013, §2.1) / ⚠️ détail de l'architecture matérielle (NCU, SINAMICS, DRIVE-CLiQ) : non vérifié dans un manuel du dépôt.
 ⚠️ L'interface opérateur réellement présente sur la machine TRUMPF reste à vérifier.
 **Source** : SIEMENS, *SINUMERIK 840D sl — Manuel de programmation, Notions de base* ;
 *SINUMERIK Operate — Manuel d'utilisation*.

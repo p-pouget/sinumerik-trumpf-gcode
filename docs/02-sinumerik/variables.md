@@ -235,3 +235,56 @@ pas d'une grille…
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.3 à §1.7 et
   §1.23 (`ROUNDUP`).
+
+---
+
+### ISVAR — Tester si une variable existe
+
+- **Rôle** : vérifier qu'une variable (système, utilisateur, paramètre machine) est **connue** de la CN avant de s'en servir.
+- **Syntaxe** :
+  ```gcode
+  resultat = ISVAR("$NOM")         ; variable simple
+  resultat = ISVAR("$NOM[n]")      ; tableau, avec indice
+  ```
+- **Paramètres** : le nom de la variable en chaîne ; résultat `BOOL` (1 connue, 0 inconnue).
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  DEF BOOL EXISTE
+  N05 EXISTE = ISVAR("$AC_MARKER[1]")
+  N06 IF NOT EXISTE
+  N07   SETAL(65002)           ; variable absente : arret avant tout mouvement
+  N08 ENDIF
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF BOOL EXISTE
+  N05 EXISTE = ISVAR("$AC_MARKER[1]")
+  N06 IF NOT EXISTE
+  N07   SETAL(65002)
+  N08 ENDIF
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  ```
+- **Où l'insérer** : en début de programme ou de sous-programme, avant d'utiliser une variable qui dépend de la configuration.
+- **Pièges** :
+  - Le nom se passe **en chaîne de caractères** (*Notions complémentaires*, §1.1.15).
+  - `ISVAR` dit si la variable est **connue**, pas si sa valeur est valable.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.1.15.

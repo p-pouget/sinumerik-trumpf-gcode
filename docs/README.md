@@ -17,8 +17,8 @@ fiche des sections 01 et 02 a un exemple 2D et un exemple 3D de même niveau
 | Section | Contenu |
 |---|---|
 | [00 — Introduction](00-introduction/README.md) | Commande numérique, SINUMERIK 840D sl, machine laser 5 axes (axes `X Y Z B C` + vireur `C1`), structure d'un programme |
-| [01 — Base ISO](01-base-iso/README.md) | `G0`–`G3`, plans, cotation `G90`/`G91`/`IC()`, unités, fonctions M, avance, blocs |
-| [02 — Langage SINUMERIK](02-sinumerik/README.md) | Arcs avancés, frames et frames 3D, correction de saignée, trajectoire et vitesse (`ACC`, `OVR` 🔧), variables, structures de contrôle, sous-programmes, fichiers, variables système, actions synchrones, interruptions, outils, points fixes, orientation de la tête (5 axes), tube et vireur `C1`, régulation de distance `CLC`, splines et hélice, zones de travail, macros, alarmes |
+| [01 — Base ISO](01-base-iso/README.md) | `G0`–`G3`, plans, cotation `G90`/`G91`/`IC()`, unités, fonctions M et H, avance, blocs, adresses |
+| [02 — Langage SINUMERIK](02-sinumerik/README.md) | Arcs avancés, frames et frames 3D, correction de saignée, trajectoire et vitesse (`ACC`, `OVR` 🔧), variables, structures de contrôle, sous-programmes, fichiers, variables système, actions synchrones, interruptions, outils, points fixes, orientation de la tête (5 axes), tube et vireur `C1`, régulation de distance `CLC`, splines et hélice, zones de travail et de protection, macros, alarmes, laser sans cycles constructeur, mesure par palpeur, recherche de bloc, état au reset, données temps réel |
 | [03 — Surcouches Trumpf](03-trumpf/README.md) | Par procédé : [découpe](03-trumpf/decoupe/README.md), [soudage](03-trumpf/soudage/README.md) (à rédiger), [mesure](03-trumpf/mesure/README.md) (à rédiger) ; [points à vérifier](03-trumpf/a-verifier.md) |
 | [04 — Comparaison Fanuc](04-comparaison-fanuc.md) | Équivalences Fanuc / SINUMERIK, mode ISO Dialect |
 | [05 — Sujets avancés](05-avance/README.md) | OPC UA, SINUMERIK Edge, Run MyScreens, Run MyHMI, Run MyCC, Run MyVirtual Machine |

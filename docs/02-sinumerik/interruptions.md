@@ -150,3 +150,117 @@
 - **Disponibilité** : Siemens standard.
 - **Statut** : ⚠️ options d'approche à vérifier dans le manuel.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, repositionnement sur le contour.
+
+---
+
+### SETINT … LIFTFAST — Retrait rapide du contour
+
+- **Rôle** : quand une entrée d'interruption bascule, dégager l'outil du contour par un retrait rapide, puis exécuter la routine (ou s'arrêter avec une alarme s'il n'y en a pas).
+- **Syntaxe** :
+  ```gcode
+  SETINT(n) PRIO=p LIFTFAST            ; retrait rapide, puis arret avec alarme
+  SETINT(n) PRIO=p NOM_ROUTINE LIFTFAST   ; retrait rapide, puis routine
+  ALF=…                                ; sens du retrait (dans un bloc de mouvement)
+  ```
+- **Paramètres** :
+
+| Élément | Signification |
+|---|---|
+| `n` | Entrée d'interruption (1 à 8) |
+| `PRIO=` | Priorité (1 à 128, 1 = la plus haute) |
+| `LIFTFAST` | Retrait rapide avant la routine |
+| `ALF=` | Sens programmable du retrait (codes : *Notions complémentaires*, §1.14.7) |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 SETINT(3) PRIO=1 ARRET_PROPRE LIFTFAST   ; entree 3 : retrait rapide puis routine
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N90 CLRINT(3)
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 SETINT(3) PRIO=1 ARRET_PROPRE LIFTFAST   ; entree 3 : retrait rapide puis routine
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N90 CLRINT(3)
+  ```
+- **Où l'insérer** : en début de programme, avec les autres associations d'interruption.
+- **Pièges** :
+  - Sans routine, la machine s'arrête après le retrait et affiche une alarme (*Notions complémentaires*, §1.14.6).
+  - Avec un frame de **symétrie** actif, la gauche et la droite du sens de retrait peuvent être inversées selon un paramètre machine (MD21202) (§1.14.6).
+  - ⚠️ En 3D, sens du retrait quand la tête est inclinée et entrées disponibles sur la machine : à vérifier.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ entrées et sens du retrait sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.14.6, §1.14.7.
+
+---
+
+### POLF / POLFMASK — Arrêt et retrait étendus (ESR)
+
+- **Rôle** : préparer un **retrait** des axes vers une position donnée, déclenché par la CN en cas de défaut (fonction *ESR*, option).
+- **Syntaxe** :
+  ```gcode
+  POLF(axe)=position          ; position de retrait de l'axe (modal)
+  POLFMASK(axe1, axe2, …)     ; axes concernes par le retrait
+  $AC_ESR_TRIGGER=1           ; declenchement (en action synchrone)
+  ```
+- **Paramètres** :
+
+| Élément | Signification |
+|---|---|
+| `POLF(axe)=` | Position de retrait de l'axe |
+| `POLFMASK(…)` | Axes autorisés à se retirer |
+| `POLFMLIN(…)` | Retrait linéaire coordonné des axes cités |
+| `$AC_ESR_TRIGGER` | Variable qui déclenche le retrait |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 POLF(Z)=50               ; retrait de Z a 50 (valeur d'exemple)
+  N20 POLFMASK(Z)              ; Z autorise a se retirer
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 POLF(Z)=50               ; retrait de Z a 50 (valeur d'exemple)
+  N20 POLFMASK(Z)              ; seul Z se retire, la tete garde son inclinaison
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  ```
+- **Où l'insérer** : en début de programme ; le déclenchement est en général prévu par le constructeur.
+- **Pièges** :
+  - Fonction **ESR** sous option, avec des conditions de départ à remplir (*Notions complémentaires*, §16.11).
+  - Le retrait utilise le retrait rapide (`LIFTFAST`) configuré pour les axes du canal (§16.11.1.1).
+  - ⚠️ Présence de l'ESR et réglage par TRUMPF : à vérifier ; ne pas modifier un retrait réglé par le constructeur.
+- **Disponibilité** : Option Siemens (ESR).
+- **Statut** : ✅ instruction / ⚠️ présence et réglage sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §16.11, §16.11.1.1.

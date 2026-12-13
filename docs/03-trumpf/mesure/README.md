@@ -6,7 +6,7 @@
 > sous SINUMERIK 840D sl. Pour l'instant, le dépôt couvre seulement la
 > [découpe](../decoupe/README.md).
 
-Ce qui y sera documenté, à partir de la documentation TRUMPF et Siemens uniquement :
+Ce qui y sera documenté, à partir de sources publiques et officielles TRUMPF et Siemens uniquement :
 
 - les cycles et fonctions de mesure disponibles sur la machine ;
 - leur place dans un programme ;

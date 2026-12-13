@@ -36,6 +36,8 @@ d'une langue ou d'une édition à l'autre.
 | *Notions de base* | SINUMERIK 840D sl / 828D — *Fundamentals* — Programming Manual | 03/2013, CNC 4.5 SP2 | [PDF (EN)](https://cache.industry.siemens.com/dl/files/554/74475554/att_56792/v1/PGsl_0313_en_en-US.pdf) |
 | *Notions complémentaires* | SINUMERIK 840D sl / 828D — *Job Planning* — Programming Manual | 03/2013, CNC 4.5 SP2 | [PDF (EN)](https://cache.industry.siemens.com/dl/files/038/70265038/att_80019/v1/PGAsl_0313_en_en-US.pdf) |
 | *Fonctions spéciales* | SINUMERIK 840D sl / 828D — *Special Functions* — Function Manual (régulation de distance `CLC`, chapitre TE1) | 01/2015, CNC 4.7 SP1 (pas d'édition 03/2013 trouvée) | [PDF (EN)](https://cache.industry.siemens.com/dl/files/441/109476441/att_844568/v1/FB3sl_0115_en_en-US.pdf) |
+| *Fonctions de base* | SINUMERIK 840D sl — *Basic Functions* — Function Manual (recherche de bloc, état au reset, chapitre K1) | 06/2019, CNC 4.92 (pas d'édition 03/2013 trouvée) | [PDF (EN)](https://cache.industry.siemens.com/dl/files/455/109767455/att_991379/v1/840Dsl_basic_fct_man_0619_en-US.pdf) |
+| *Actions synchrones* | SINUMERIK 840D sl / 828D — *Synchronized Actions* — Function Manual | 01/2015, CNC 4.7 SP1 | [PDF (EN)](https://cache.industry.siemens.com/dl/files/440/109476440/att_844566/v1/FBSYsl_0115_en_en-US.pdf) |
 
 **Pour travailler sur le dépôt** (rédiger ou vérifier une fiche), téléchargez ces deux
 PDF dans le dossier `manuel-siemens/` à la racine du dépôt. Ce dossier est exclu par le
@@ -46,6 +48,8 @@ New-Item -ItemType Directory -Force manuel-siemens
 Invoke-WebRequest https://cache.industry.siemens.com/dl/files/554/74475554/att_56792/v1/PGsl_0313_en_en-US.pdf -OutFile manuel-siemens/PGsl_0313_en_en-US.pdf
 Invoke-WebRequest https://cache.industry.siemens.com/dl/files/038/70265038/att_80019/v1/PGAsl_0313_en_en-US.pdf -OutFile manuel-siemens/PGAsl_0313_en_en-US.pdf
 Invoke-WebRequest https://cache.industry.siemens.com/dl/files/441/109476441/att_844568/v1/FB3sl_0115_en_en-US.pdf -OutFile manuel-siemens/FB3sl_0115_en_en-US.pdf
+Invoke-WebRequest https://cache.industry.siemens.com/dl/files/455/109767455/att_991379/v1/840Dsl_basic_fct_man_0619_en-US.pdf -OutFile manuel-siemens/840Dsl_basic_fct_man_0619_en-US.pdf
+Invoke-WebRequest https://cache.industry.siemens.com/dl/files/440/109476440/att_844566/v1/FBSYsl_0115_en_en-US.pdf -OutFile manuel-siemens/FBSYsl_0115_en_en-US.pdf
 ```
 
 Pour chercher dans le texte, on peut les convertir avec `pdftotext -layout` (fichiers
@@ -56,8 +60,8 @@ les principes restent valables, mais vérifiez toute limite chiffrée dans l'éd
 correspond à **votre** version.
 
 Le manuel *Job Planning* 03/2013 ne détaille pas les **actions synchrones** (chapitre 12) :
-il renvoie à la *Description fonctionnelle, Actions synchrones*, qui n'a pas encore été
-consultée pour ce dépôt.
+il renvoie à la *Description fonctionnelle, Actions synchrones*, consultée en édition
+01/2015 (décembre 2026).
 
 ## TRUMPF
 
@@ -69,6 +73,11 @@ consultée pour ce dépôt.
 
 La documentation TRUMPF est en général réservée aux clients. Elle est protégée par
 le droit d'auteur : **ne jamais en copier d'extrait dans ce dépôt**.
+
+**Pour ce dépôt (décembre 2026)** : aucune documentation TRUMPF n'est disponible, et
+aucun programme de la machine. On ne travaille qu'avec des **sources publiques et
+officielles** trouvées sur Internet (pages publiques TRUMPF, manuels Siemens, normes),
+citées ici avec leur lien. Les points TRUMPF qui n'y figurent pas restent ⚠️.
 
 ## Normes
 

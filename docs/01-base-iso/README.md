@@ -12,6 +12,7 @@ programme.
 | [Plans, cotation, unités](plans-cotes-unites.md) | `G17`/`G18`/`G19`, `G90`/`G91`, `AC()`/`IC()`, `G70`/`G71`, `G700`/`G710` |
 | [Fonctions M](fonctions-m.md) | `M0`, `M1`, `M2`/`M30`, `M17` |
 | [Avance, blocs, commentaires](avance-blocs-commentaires.md) | `F` (`G93`/`G94`/`G95`), `N`, `;`, `/`, `MSG` |
+| [Adresses et fonctions H](adresses-fonctions-h.md) | Écriture `X10` / `X=…` / `C1=…` / `FA[C1]=…`, fonctions `H` |
 
 ## En-tête type à retenir
 

@@ -46,11 +46,16 @@ En 5 axes avec le vireur, la machine pilote donc **X, Y, Z, B, C et C1**.
 > que `C1` est bien le nom sous lequel le vireur se programme, et non le nom d'axe
 > machine d'un autre axe.
 
-Pour piloter une tête orientable, la CN doit transformer des coordonnées pièce
-(position + orientation de l'outil) en positions d'axes machine. C'est le rôle de la
-**transformation 5 axes** (`TRAORI`, voir [Orientation de la tête](../02-sinumerik/orientation-tete.md)). Sur
-une machine TRUMPF, la transformation est configurée par le constructeur, et les
-programmes 3D sont normalement générés par la FAO.
+Pour piloter une tête orientable, il y a deux façons de faire :
+
+- le programme donne directement les angles `B`, `C` et les cotes qui vont avec, que la
+  **FAO** a calculés (c'est le format des exemples 3D du dépôt) ;
+- ou la CN calcule elle-même les axes à partir de la position de la pointe et de
+  l'orientation de l'outil, avec une **transformation 5 axes** (`TRAORI`, voir
+  [Orientation de la tête](../02-sinumerik/orientation-tete.md) et l'exemple 15).
+
+⚠️ La façon dont la machine TRUMPF et sa FAO pilotent la tête est à vérifier : ne pas
+supposer `TRAORI`. Les programmes 3D sont normalement générés par la FAO.
 
 ⚠️ Les **courses** et butées des axes rotatifs (`B`, `C`, `C1`) restent à relever. Le
 rôle exact du vireur dans les programmes TRUMPF (axe de positionnement, axe de la
@@ -59,8 +64,8 @@ d'axes peuvent différer : ils sont définis par le constructeur.
 
 ## Source laser
 
-Ce type de machine utilise une **source laser à solide** (gamme TRUMPF TruDisk ou
-TruFiber selon la configuration). Le faisceau arrive à la tête par une **fibre
+Ce type de machine utilise une **source laser à solide** (laser à disque ou à fibre,
+selon la configuration). Le faisceau arrive à la tête par une **fibre
 optique**. ⚠️ Le type et la puissance de la source de votre machine sont à relever.
 
 ## Chaîne de programmation

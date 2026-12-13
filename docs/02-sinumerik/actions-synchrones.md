@@ -150,3 +150,74 @@ chute et le laser doit baisser pour ne pas brûler) est l'usage typique des acti
 synchrones sur un laser. **Sur une machine TRUMPF, cette fonction est assurée par la
 technologie et les cycles constructeur.** L'[exemple 05](../../exemples/05-action-synchrone-puissance/)
 illustre le **principe** avec une variable d'échange, **sans piloter la puissance réelle**.
+
+Pour une sortie qui suit vraiment la vitesse, voir `FCTDEF` / `SYNFCT` dans
+[Piloter un laser sans cycles constructeur](laser-sans-cycles.md).
+
+---
+
+### $AC_MARKER / $AC_PARAM / $AC_TIMER — Variables des actions synchrones
+
+- **Rôle** : disposer, dans les actions synchrones, de **compteurs et marqueurs**
+  (`$AC_MARKER`, entiers), de **mémoires de calcul** (`$AC_PARAM`, réels) et de
+  **chronomètres** (`$AC_TIMER`, en secondes), lus et écrits pendant le mouvement.
+- **Syntaxe** :
+  ```gcode
+  $AC_MARKER[i]        ; entier, compteur ou marqueur
+  $AC_PARAM[i]         ; reel, memoire de calcul
+  $AC_TIMER[i]=0       ; demarre le chronometre i (valeur >= 0)
+  $AC_TIMER[i]=-1      ; l'arrete (valeur < 0)
+  ```
+- **Paramètres** :
+
+  | Variable | Type | Remarque |
+  |---|---|---|
+  | `$AC_MARKER[i]` | `INT` | Nombre par canal fixé par paramètre machine (MD28256) |
+  | `$AC_PARAM[i]` | `REAL` | Nombre par canal fixé par paramètre machine (MD28254) |
+  | `$AC_TIMER[i]` | `REAL`, secondes | Augmente à chaque cycle d'interpolation tant qu'il est démarré |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 $AC_MARKER[1]=0                           ; compteur a zero
+  N20 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=$AC_MARKER[1]+1   ; cycles a vitesse basse (unite a verifier)
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N80 CANCEL(1)
+  N90 MSG("Cycles a vitesse basse : " << $AC_MARKER[1])
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 $AC_TIMER[1]=0                            ; chronometre demarre
+  N20 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N70 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N80 $AC_PARAM[1]=$AC_TIMER[1]                 ; duree du contour (s)
+  N90 $AC_TIMER[1]=-1                           ; chronometre arrete
+  ```
+- **Où l'insérer** : initialiser avant le contour, lire après (ou dans une action
+  synchrone pendant le contour).
+- **Pièges** :
+  - Dans les actions synchrones, les variables sont lues et écrites **pendant le
+    mouvement**, sauf les variables utilisateur (`DEF`), les paramètres `R`, les
+    paramètres machine et les données de réglage, lus dès le **prétraitement** : une
+    condition sur `R1` est figée (*Actions synchrones* 01/2015, §3.3.1).
+  - Le nombre de variables et leur zone de mémoire (dynamique ou statique) sont réglés
+    par paramètres machine (MD28254 à MD28258) (§3.3.4, §3.3.5, §3.3.8).
+  - ⚠️ Numéros déjà utilisés par les cycles TRUMPF : à vérifier avant d'en choisir.
+- **Disponibilité** : Siemens (actions synchrones).
+- **Statut** : ✅ / ⚠️ numéros libres sur la machine.
+- **Source** : SIEMENS, *840D sl — Actions synchrones*, Function Manual 01/2015, §3.3.1,
+  §3.3.4, §3.3.5, §3.3.8.

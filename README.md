@@ -67,6 +67,7 @@ Chaque fiche des sections 01 et 02 a un **Exemple 2D** (tôle à plat, avec `Z`)
 - [Plans, cotation et unités — G17…G19, G90/G91, G70/G71](docs/01-base-iso/plans-cotes-unites.md)
 - [Fonctions M de déroulement — M0, M1, M30…](docs/01-base-iso/fonctions-m.md)
 - [Avance F, numéros de bloc N, commentaires](docs/01-base-iso/avance-blocs-commentaires.md)
+- [Adresses (`=`, `C1=`) et fonctions H](docs/01-base-iso/adresses-fonctions-h.md)
 
 ### 02 — Langage SINUMERIK
 - [Arcs avancés — CR=, AR=, CIP, CT, coordonnées polaires](docs/02-sinumerik/arcs-avances.md)
@@ -91,6 +92,11 @@ Chaque fiche des sections 01 et 02 a un **Exemple 2D** (tôle à plat, avec `Z`)
 - [Zones de travail — G25/G26, WALIMON, WALCS](docs/02-sinumerik/zones-travail.md)
 - [Macros — DEFINE … AS](docs/02-sinumerik/macros.md)
 - [Alarmes et messages — SETAL, méthode de diagnostic](docs/02-sinumerik/alarmes-messages.md)
+- [Piloter un laser sans cycles constructeur — principes, FCTDEF, SYNFCT](docs/02-sinumerik/laser-sans-cycles.md)
+- [Mesure par palpeur — MEAS, MEAW](docs/02-sinumerik/mesure-palpeur.md)
+- [Recherche de bloc — reprise en cours de programme](docs/02-sinumerik/recherche-bloc.md)
+- [État au démarrage et au reset](docs/02-sinumerik/etat-demarrage-reset.md)
+- [Analyse des données en temps réel](docs/02-sinumerik/donnees-temps-reel.md)
 
 ### 03 — Surcouches Trumpf
 - [Index TRUMPF](docs/03-trumpf/README.md), organisé par procédé :

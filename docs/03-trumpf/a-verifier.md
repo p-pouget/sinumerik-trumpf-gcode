@@ -9,8 +9,9 @@ Chaque fiche marquée ⚠️ ailleurs dans `docs/` ou `exemples/` **doit** avoir
 
 ## Comment vérifier
 
-1. Chercher l'instruction dans la documentation livrée avec la machine
-   (manuels Siemens et Trumpf, aide en ligne de la commande).
+1. Chercher l'instruction dans une source **publique et officielle** : manuels Siemens,
+   pages publiques TRUMPF, aide en ligne de la commande. La documentation TRUMPF de la
+   machine n'est pas disponible pour ce dépôt (voir [sources](../../references/sources.md)).
 2. Tester en **simulation** (simulation HMI ou équivalent), jamais directement en production.
 3. Si besoin, tester **à vide** (laser éteint, pièce absente, avance réduite).
 4. Mettre à jour la fiche concernée (statut ✅ + source) puis déplacer la ligne
@@ -27,7 +28,11 @@ et *Job Planning* (= *Notions complémentaires*), édition 03/2013, CNC 4.5 SP2.
 | Interface opérateur TRUMPF | [sinumerik-840d-sl.md](../00-introduction/sinumerik-840d-sl.md) | Quelle IHM est réellement utilisée (TRUMPF, SINUMERIK Operate, les deux) ? | Observation sur la machine |
 | Courses et butées des axes rotatifs | [machine-laser-5-axes.md](../00-introduction/machine-laser-5-axes.md), [plans-cotes-unites.md](../01-base-iso/plans-cotes-unites.md), [01 CONTOUR_SIMPLE_3D.MPF](../../exemples/01-contour-simple/CONTOUR_SIMPLE_3D.MPF) | Courses de `B`, `C`, `C1` ; `C1` en axe modulo ? `C` peut-il faire un tour complet pendant un contour ? | Fiche technique, IHM |
 | Rôle du vireur `C1` dans les programmes | [machine-laser-5-axes.md](../00-introduction/machine-laser-5-axes.md) | Axe de positionnement, axe de la trajectoire, ou transformation tube (`TRACYL`, cycles `TC_TUBE_*`) ? Autres options (plateau, palettes) ? | Programme FAO TRUMPF, doc TRUMPF |
-| Source laser | [machine-laser-5-axes.md](../00-introduction/machine-laser-5-axes.md) | Type (TruDisk / TruFiber) et puissance | Plaque signalétique de la source, fiche technique |
+| Source laser | [machine-laser-5-axes.md](../00-introduction/machine-laser-5-axes.md) | Type (disque / fibre) et puissance | Plaque signalétique de la source, fiche technique |
+| Pilotage de la tête en 3D | [machine-laser-5-axes.md](../00-introduction/machine-laser-5-axes.md) | Les programmes FAO donnent-ils `B`/`C` directement, ou la machine utilise-t-elle une transformation (`TRAORI`) ? | Observation d'un programme FAO, IHM |
+| Fonctions H sur la machine | [adresses-fonctions-h.md](../01-base-iso/adresses-fonctions-h.md) | Des fonctions H ont-elles un rôle (technologie, gaz…) ? Lesquelles ne pas utiliser ? | Sources publiques TRUMPF, observation |
+| Compensation de saignée | [qu-est-ce-qu-une-cn.md](../00-introduction/qu-est-ce-qu-une-cn.md) | Saignée compensée par `G41`/`G42` ou par la technologie et la FAO ? | Observation d'un programme FAO |
+| Architecture matérielle | [sinumerik-840d-sl.md](../00-introduction/sinumerik-840d-sl.md) | NCU, SINAMICS, DRIVE-CLiQ : non vérifiés dans un manuel du dépôt | Manuel Siemens de mise en service |
 | Courses X / Y / Z | [machine-laser-5-axes.md](../00-introduction/machine-laser-5-axes.md) | Valeurs réelles | Fiche technique |
 | Versions logicielles | [machine-laser-5-axes.md](../00-introduction/machine-laser-5-axes.md) | Version SINUMERIK et de la FAO TRUMPF | Écran de diagnostic / informations de version |
 | Teach-in et retouches sur la machine | [machine-laser-5-axes.md](../00-introduction/machine-laser-5-axes.md) | Fonctions de programmation disponibles sur la commande | Manuel d'utilisation TRUMPF |
@@ -109,6 +114,15 @@ et *Job Planning* (= *Notions complémentaires*), édition 03/2013, CNC 4.5 SP2.
 | Alarmes utilisateur `SETAL` | [alarmes-messages.md](../02-sinumerik/alarmes-messages.md) | Numéros libres dans 65000-69999, textes configurés, réaction (catégorie) | Interface opérateur, doc TRUMPF |
 | `CUT3DC` sur un laser | [correction-saignee.md](../02-sinumerik/correction-saignee.md) | Utile pour la saignée en 5 axes, ou trajectoire déjà compensée par la FAO ? | Programme FAO 5 axes TRUMPF |
 | `$P_EP` : définition complète | [variables-systeme.md](../02-sinumerik/variables-systeme.md), [exemple 26](../../exemples/26-correctif-x-c1/) | Repère (pièce ou machine), comportement avec un axe modulo | Manuel de listes Siemens |
+| Sortie analogique et puissance laser | [laser-sans-cycles.md](../02-sinumerik/laser-sans-cycles.md) | Sorties `$A_OUTA` utilisées par TRUMPF ; ne pas écrire de sortie sans plan de câblage | Plan de câblage (non disponible) |
+| Recherche de bloc sur un laser | [recherche-bloc.md](../02-sinumerik/recherche-bloc.md) | Types disponibles, reprise laser après une recherche | Essai à vide |
+| Réglages au RESET | [etat-demarrage-reset.md](../02-sinumerik/etat-demarrage-reset.md) | Contenu de MD20110, MD20112, MD20150, MD20152 et `PROG_EVENT` sur la machine | Écran des paramètres machine (lecture seule) |
+| `C1` en axe de positionnement | [tube-vireur.md](../02-sinumerik/tube-vireur.md) | `POS`/`POSA`/`FA` utilisables sur `C1` ? | Simulation |
+| Tolérances, précision, profils | [trajectoire-vitesse.md](../02-sinumerik/trajectoire-vitesse.md) | `CTOL`/`OTOL` réglés par TRUMPF, effet de `CPRECON`, `G62`, `JERKLIM`/`VELOLIM` sur `B`/`C` | Simulation |
+| Palpeur de mesure | [mesure-palpeur.md](../02-sinumerik/mesure-palpeur.md) | Palpeur disponible sur la machine laser ? Cycles de mesure TRUMPF | Machine |
+| Zones de protection | [zones-travail.md](../02-sinumerik/zones-travail.md) | Zones déjà définies par TRUMPF (tête, montages) | Machine |
+| Retrait rapide et ESR | [interruptions.md](../02-sinumerik/interruptions.md) | Entrées `SETINT`, sens `ALF` tête inclinée, option ESR et réglages | Machine |
+| `ORIRESET`, `PTP` | [orientation-tete.md](../02-sinumerik/orientation-tete.md) | Ordre des axes d'orientation, disponibilité de `PTP` | Simulation |
 | `MCALL` et déplacement de `C1` seul | [20 SERIE_MCALL_3D.MPF](../../exemples/20-serie-mcall/SERIE_MCALL_3D.MPF) | Un bloc avec seulement `C1` déclenche-t-il l'appel ? | Simulation |
 | Exemples 3D : `B`/`C` programmés directement, format FAO | [01](../01-base-iso/README.md), [02](../02-sinumerik/README.md) (Exemple 3D de chaque fiche), programmes `_3D` des [exemples](../../exemples/README.md) sauf 15 | Angles et cotes = valeurs d'exemple. Rôle exact de `B` et `C` (lequel incline, lequel tourne) ; sans transformation, la buse se déplace quand la tête pivote : comment la FAO TRUMPF écrit-elle ces blocs ? | Programme FAO 5 axes TRUMPF, simulation |
 | `B`/`C` dans un arc ou un élément de contour | [deplacements.md](../01-base-iso/deplacements.md), [arcs-avances.md](../02-sinumerik/arcs-avances.md), [elements-contour.md](../02-sinumerik/elements-contour.md) | Dans `G2`/`G3`, `CR=`, `AR=`, `CIP`, `CT`, `AP=`/`RP=`, `ANG=`, `CHF`/`RND`/`RNDM`, les axes de la tête changent-ils comme dans un `G1` ? (le manuel montre un axe linéaire ajouté à un arc, *Notions de base* §9.7) | Simulation |

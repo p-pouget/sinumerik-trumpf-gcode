@@ -520,3 +520,335 @@
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions de base*, §14.7 (`G4`, seul dans son bloc, temps en secondes sous `F`).
+
+---
+
+### CTOL / OTOL / ATOL — Tolérances programmées
+
+- **Rôle** : adapter, dans le programme, les tolérances de contour, d'orientation et d'axe utilisées par le compresseur et les arrondis.
+- **Syntaxe** :
+  ```gcode
+  CTOL=valeur          ; tolerance de contour (mm)
+  OTOL=valeur          ; tolerance d'orientation (degres)
+  ATOL[axe]=valeur     ; tolerance d'un axe
+  CTOL=-1              ; valeur negative : retour aux parametres machine
+  ```
+- **Paramètres** :
+
+| Instruction | Agit sur |
+|---|---|
+| `CTOL=` | Le compresseur (`COMPON`, `COMPCURV`, `COMPCAD`) et les arrondis, sauf `G641` et `G644` |
+| `OTOL=` | La tolérance d'orientation (compresseur, arrondis, `ORISON`) |
+| `ATOL[axe]=` | La tolérance d'un axe |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G642 COMPCAD             ; arrondi avec tolerance + compresseur
+  N20 CTOL=0.02                ; tolerance de contour (valeur d'exemple)
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N90 CTOL=-1                  ; retour aux parametres machine
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G642 COMPCAD             ; arrondi avec tolerance + compresseur
+  N20 CTOL=0.02 OTOL=0.5       ; contour et orientation (valeurs d'exemple)
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N90 CTOL=-1 OTOL=-1          ; retour aux parametres machine
+  ```
+- **Où l'insérer** : avant la portion de contour concernée, avec le mode d'arrondi et le compresseur.
+- **Pièges** :
+  - Les valeurs restent actives jusqu'à une nouvelle valeur ou une valeur **négative** ; elles sont aussi effacées en fin de programme, au RESET du canal et à la remise sous tension (*Notions complémentaires*, §10.11).
+  - `CTOL` n'agit pas sur `G641` ni `G644` (§10.11).
+  - Les valeurs programmées se lisent sans arrêt du prétraitement avec `$P_CTOL`, `$P_OTOL`, `$PA_ATOL` (−1 si rien n'est programmé) (§10.11).
+  - ⚠️ Tolérances réglées par TRUMPF dans la technologie : vérifier avant de les changer.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ réglages TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §10.11.
+
+---
+
+### CPRECON / CPRECOF — Précision de contour programmable
+
+- **Rôle** : réduire automatiquement la vitesse dans les courbes pour tenir une précision de contour donnée.
+- **Syntaxe** :
+  ```gcode
+  CPRECON              ; precision de contour active (modal)
+  CPRECOF              ; desactivee
+  ```
+- **Paramètres** : aucun ; la précision à tenir vient d'une donnée de réglage ou de `CTOL`, selon la configuration (MD20470).
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 CPRECON                  ; la vitesse baisse dans les courbes si besoin
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X50.000 Y0.000 Z1.000 F2000 G64
+  N65 G3 X50.000 Y20.000 Z1.000 I0 J10   ; demi-cercle : vitesse limitee automatiquement
+  N70 G1 X100.000 Y20.000 Z1.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N90 CPRECOF
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 CPRECON
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X50.000 Y0.000 Z1.000 B10.000 C0.000 F2000 G64   ; la tete pivote en coupant
+  N65 G3 X50.000 Y20.000 Z1.000 B20.000 C0.000 I0 J10
+  N70 G1 X100.000 Y20.000 Z1.000 B20.000 C0.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N90 CPRECOF
+  ```
+- **Où l'insérer** : avant les contours courbes à vitesse élevée ; `CPRECOF` ensuite.
+- **Pièges** :
+  - Ne tient compte que des **axes géométriques** de la trajectoire, pas des axes de positionnement (*Notions complémentaires*, §10.5) ; ⚠️ effet sur `B`/`C` à vérifier.
+  - Une vitesse minimale peut être fixée par la donnée de réglage `$SC_MINFEED` (§10.5).
+  - Plus la précision demandée est petite, plus la vitesse baisse dans les courbes (§10.5) : effet sur la qualité de coupe à vérifier avec la technologie (⚠️).
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ effet sur la technologie TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §10.5.
+
+---
+
+### FENDNORM / G62 / G621 — Réduction d'avance aux angles
+
+- **Rôle** : ralentir automatiquement avant un angle quand la correction de rayon est active.
+- **Syntaxe** :
+  ```gcode
+  FENDNORM             ; reduction automatique coupee (reglage de base)
+  G62                  ; reduction aux angles interieurs
+  G621                 ; reduction a tous les angles
+  ```
+- **Paramètres** : aucun ; début, fin et importance de la réduction sont des données de réglage.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G62                      ; ralentir aux angles interieurs
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G41 G1 X50.000 Y0.000 Z1.000 F2000 G64
+  N65 X50.000 Y30.000 Z1.000                    ; angle : vitesse reduite avant le changement de direction
+  N70 G40 G1 X55.000 Y35.000 Z1.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N90 FENDNORM
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G62
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G41 G1 X50.000 Y0.000 Z1.000 B0.000 C0.000 F2000 G64
+  N65 X50.000 Y30.000 Z1.000 B20.000 C0.000     ; la tete pivote en coupant
+  N70 G40 G1 X55.000 Y35.000 Z1.000 B20.000 C0.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N90 FENDNORM
+  ```
+- **Où l'insérer** : avec l'activation de la correction de rayon, sur un contour à angles vifs.
+- **Pièges** :
+  - `G62` n'agit qu'aux angles **intérieurs**, avec correction de rayon (`G41`/`G42`) et contournage continu (`G64`, `G641`) actifs (*Notions complémentaires*, §4.10).
+  - La vitesse à l'angle vaut l'avance × la correction de réduction × la correction de l'opérateur (§4.10).
+  - Sur un laser, la technologie TRUMPF gère souvent déjà la puissance aux angles (⚠️).
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ interaction avec la technologie TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §4.10.
+
+---
+
+### FNORM / FLIN / FCUB — Profil d'avance
+
+- **Rôle** : choisir comment l'avance passe d'une valeur à l'autre : par paliers (réglage de base), linéairement sur le bloc, ou en courbe lisse sur plusieurs blocs.
+- **Syntaxe** :
+  ```gcode
+  F… FNORM             ; avance constante sur le bloc (reglage de base)
+  F… FLIN              ; avance qui varie lineairement sur le bloc
+  F… FCUB              ; avances reliees par une courbe lisse
+  ```
+- **Paramètres** :
+
+| Instruction | L'avance… |
+|---|---|
+| `FNORM` | vaut `F` sur tout le bloc |
+| `FLIN` | passe linéairement de l'avance du début à `F` en fin de bloc |
+| `FCUB` | suit une courbe lisse reliant les `F` programmés en fin de bloc |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X50.000 Y0.000 Z1.000 F1000 FLIN      ; l'avance monte vers 1000 sur le bloc
+  N70 G1 X100.000 Y0.000 Z1.000 F2000          ; puis vers 2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N90 FNORM
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X50.000 Y0.000 Z1.000 B10.000 C0.000 F1000 FLIN   ; la tete pivote, l'avance monte
+  N70 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N90 FNORM
+  ```
+- **Où l'insérer** : sur une portion où l'avance doit changer progressivement ; revenir à `FNORM` ensuite.
+- **Pièges** :
+  - Le profil d'avance est **absolu**, quel que soit `G90`/`G91` (*Notions complémentaires*, §10.2).
+  - `FLIN` et `FCUB` agissent avec `G93` et `G94`, pas avec `G95` (§10.2).
+  - Sur un laser, l'avance vient de la technologie TRUMPF (⚠️) : ces profils servent surtout à lire des programmes FAO.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ interaction avec la technologie TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §10.2.
+
+---
+
+### JERKLIM / VELOLIM — Limites d'à-coup et de vitesse
+
+- **Rôle** : réduire (ou augmenter) en pourcentage l'à-coup maximal (`JERKLIM`) ou la vitesse maximale (`VELOLIM`) d'un axe sur un passage critique.
+- **Syntaxe** :
+  ```gcode
+  JERKLIM[axe]=pourcentage   ; a-coup maximal, 1 a 200 %
+  VELOLIM[axe]=pourcentage   ; vitesse maximale
+  ```
+- **Paramètres** :
+
+| Instruction | Agit sur | Remarque |
+|---|---|---|
+| `JERKLIM[axe]=` | l'à-coup maximal de l'axe sur la trajectoire | demande `SOFT` ; 100 = sans effet |
+| `VELOLIM[axe]=` | la vitesse maximale de l'axe | axes de trajectoire et de positionnement |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 SOFT                     ; JERKLIM demande SOFT
+  N20 JERKLIM[X]=50 VELOLIM[X]=80   ; passage doux (valeurs d'exemple)
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N90 JERKLIM[X]=100 VELOLIM[X]=100
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 SOFT
+  N20 JERKLIM[B]=50 VELOLIM[B]=50   ; pivots de la tete adoucis (valeurs d'exemple)
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N90 JERKLIM[B]=100 VELOLIM[B]=100
+  ```
+- **Où l'insérer** : avant le passage critique ; revenir à 100 % ensuite.
+- **Pièges** :
+  - `JERKLIM` n'agit qu'avec `SOFT`, en mode automatique, sur les axes de trajectoire (*Notions complémentaires*, §10.10.1).
+  - Le maintien des valeurs après `M30` ou un RESET est réglé par paramètre machine (MD32320) (§10.10.1).
+  - Pour les axes **asservis** à un autre (couplages), il existe `VELOLIMA`, `ACCLIMA`, `JERKLIMA` (§10.3.2) : sans objet sans couplage.
+  - ⚠️ Sur les axes de la tête (`B`, `C`) : non testé sur la machine.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ axes de la tête sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §10.10.1, §10.10.2, §10.3.2.
+
+---
+
+### BRISKA / SOFTA / DRIVE / DRIVEA — Profil d'accélération par axe
+
+- **Rôle** : choisir le profil d'accélération des axes déplacés seuls (`…A`) ou un profil `DRIVE` (accélération maximale jusqu'à une vitesse limite, puis réduite).
+- **Syntaxe** :
+  ```gcode
+  BRISKA(axe)          ; axe seul : acceleration sans limite d'a-coup
+  SOFTA(axe)           ; axe seul : acceleration avec limite d'a-coup
+  DRIVE                ; axes de trajectoire : profil DRIVE
+  DRIVEA(axe)          ; axe seul : profil DRIVE
+  ```
+- **Paramètres** :
+
+| Instruction | Profil |
+|---|---|
+| `BRISK` / `BRISKA` | Accélération maximale jusqu'à l'avance, sans limite d'à-coup |
+| `SOFT` / `SOFTA` | Accélération limitée en à-coup (ménage la mécanique) |
+| `DRIVE` / `DRIVEA` | Accélération maximale jusqu'à une vitesse limite (paramètre machine), puis réduite |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 SOFTA(C1)                ; vireur : acceleration douce
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 SOFT SOFTA(C1)           ; trajectoire et vireur en profil doux
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  ```
+- **Où l'insérer** : en tête de programme ou avant un mouvement d'axe seul (vireur).
+- **Pièges** :
+  - Le profil `DRIVE` dépend de paramètres machine (vitesse limite, réduction) (*Notions complémentaires*, §10.3.1) : réglage constructeur.
+  - ⚠️ Profil par défaut et profils autorisés sur la machine TRUMPF : à vérifier.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ réglages TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §10.3.1.

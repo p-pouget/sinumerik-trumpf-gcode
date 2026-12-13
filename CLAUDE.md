@@ -187,13 +187,26 @@ commande ou d'installer quoi que ce soit : il liste les outils déjà disponible
 poste (Python, extraction PDF, qualité de code, Context7…) et leurs règles d'usage.
 Ce fichier est **local** : il est exclu du dépôt par le `.gitignore` et peut être absent.
 
+## Sources disponibles (décembre 2026)
+
+- **Pas de documentation TRUMPF ni de matière de l'utilisateur** : l'utilisateur ne peut
+  pas sortir de documentation TRUMPF (manuels, cycles `TC_…`, tables de technologie) ni
+  de programmes de sa machine. Ne pas les lui demander.
+- **Sources utilisables** : uniquement des sources **publiques et officielles** trouvées
+  sur Internet : manuels Siemens (site Siemens), pages publiques de TRUMPF, normes.
+  Jamais de copie non autorisée d'un manuel TRUMPF trouvée en ligne. Citer chaque source
+  (titre, édition, lien) dans `references/sources.md` et dans la fiche.
+- Ce qu'on ne trouve pas dans une source publique reste ⚠️ (et une ligne dans
+  `docs/03-trumpf/a-verifier.md`) ; les essais que l'utilisateur fait lui-même sur la
+  machine et confirme restent notés 🔧 avec le mois.
+
 ## Méthode de travail
 
 1. Arborescence, README, CLAUDE.md, licences. ✅ fait. `LICENSE` = MIT (code,
    texte seul pour que GitHub la détecte), `LICENSE-DOCS` = CC BY 4.0 (documentation).
 2. Remplir `docs/` dossier par dossier, dans l'ordre (00 → 06). ✅ fait (première
    version, à relire par l'utilisateur)
-3. Exemples ✅ : 01–05, 10, 11, 13, 15, 17–20, 23, refondus en décembre 2026 selon les
+3. Exemples ✅ : 01–05, 10, 11, 13, 15, 17–20, 23, 26 (26 ajouté en décembre 2026), refondus en décembre 2026 selon les
    définitions ci-dessus (2D avec `Z` ; 3D = 5 axes simultanés, au format FAO `X Y Z B C`
    sans `TRAORI`, sauf l'exemple 15 : biseau pour 01, 11, 13, 15, 18, 19 ; tube, tête
    normale à la surface, pour 02, 04, 17, 20, 23 avec `C1` indexé). Aucun exemple ne fait tourner `C1` pendant la coupe (6 axes) tant que la
@@ -206,12 +219,19 @@ Ce fichier est **local** : il est exclu du dépôt par le `.gitignore` et peut �
    `IF`/`FOR` : leur validité n'est pas confirmée.
 4. Passe de vérification finale : liens internes, cohérence des fiches, liste ⚠️ à jour.
 5. Toute nouvelle fiche est **vérifiée dans le manuel avant d'être écrite** (section citée).
-   Ce qui n'est pas dans le manuel reste ⚠️. Le reste à faire est dans `feuille-de-route.md`.
+   Ce qui n'est pas dans le manuel reste ⚠️. Le reste à faire est dans `feuille-de-route.md`,
+   qui ne liste **que ce qui reste à faire** : une tâche finie en sort (elle est alors
+   visible dans les index `docs/README.md` et `exemples/README.md`).
    Les manuels Siemens se rangent dans `manuel-siemens/` à la racine (exclu du dépôt) ;
    la procédure de téléchargement est dans `references/sources.md`.
 6. Fiches des sections 01 et 02 : **Exemple 2D** et **Exemple 3D** au même niveau
    (décembre 2026), à la place de l'ancien champ « En 3D », supprimé. `TRAORI` n'apparaît
    dans les exemples que dans sa fiche ([Orientation de la tête](docs/02-sinumerik/orientation-tete.md)).
+7. **Chantier de décembre 2026** ✅ : fiches D1–D5 (*Description fonctionnelle* Siemens :
+   *Fonctions de base* 06/2019, *Actions synchrones* 01/2015) et M1–M18 (manuels
+   03/2013) faites, doc vérifiée (README, index, CLAUDE.md). **Étape suivante : les
+   exemples** prévus dans `feuille-de-route.md`. Format des exemples des fiches : on garde les petits programmes complets
+   (décision de l'utilisateur, décembre 2026).
 
 ## Cohérence 2D / 3D et contrôle avant de dire « fini »
 
@@ -237,15 +257,21 @@ ont déjà obligé à refaire tous les exemples et toute la doc (décembre 2026)
   complémentaires* : les numéros se recoupent).
 - **Avant d'annoncer une tâche terminée** :
   1. compter ce qui est fait par rapport à ce qui était demandé (par exemple « 15 fiches
-     sur 96 ») et le dire tel quel dans le bilan ; une tâche partielle reste 🚧 dans
-     `feuille-de-route.md`, jamais ✅ ;
+     sur 96 ») et le dire tel quel dans le bilan ; une tâche partielle reste dans
+     `feuille-de-route.md` (🚧, avec ce qui manque), seule une tâche finie en sort ;
   2. lancer les contrôles automatiques : ASCII et en-tête de sécurité des fichiers CN,
      `IF`/`ENDIF` et `FOR`/`ENDFOR` équilibrés, `TRAORI`/`TRAFOOF` appariés, arguments
      conformes aux `EXTERN`, chaque `_2D.MPF` pilote `Z`, chaque `_3D.MPF` fait pivoter
      `B`/`C` pendant une coupe, `TRAORI` seulement dans l'exemple 15, chaque fiche des
      sections 01 et 02 a un Exemple 2D et un Exemple 3D, chaque bloc de déplacement d'un
      Exemple 3D donne `X Y Z B C`, aucun `TRAORI` dans les exemples des fiches hors de
-     sa fiche, aucun lien interne cassé ;
+     sa fiche, **aucun `G0` qui change `Z` en même temps que `X`/`Y`** (pas de descente
+     ou de montée en diagonale ; en coupe 3D, `Z` peut changer avec `X`/`Y`), **en `G91`
+     un axe immobile vaut `0`** (jamais une cote absolue recopiée), aucun lien interne
+     cassé ;
+  2 bis. après toute **conversion automatique** (script qui réécrit des blocs), relire le
+     résultat : un script peut abîmer un `MSG(...)`, prendre `C1` pour l'axe `C`, ou
+     recopier une cote absolue dans un bloc `G91` (erreurs déjà commises, décembre 2026) ;
   3. relire le **contenu** (pas seulement les liens) des README touchés, dont celui de
      la racine, des index (`docs/README.md`, `exemples/README.md`) et de
      `parcours-5-axes.md` ;

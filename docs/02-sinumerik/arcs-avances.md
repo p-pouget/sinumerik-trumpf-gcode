@@ -92,7 +92,7 @@ plus pratiques de définir un arc.
   N40 G0 X30.000 Y20.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N50 G3 I-10 J0 AR=90 F1500  ; quart de cercle autour de (20,20)
+  N50 G3 I-10 J0 AR=90 Z1.000 F1500   ; quart de cercle autour de (20,20)
   ; extinction laser : cycle TC_, selon doc Trumpf
   N60 G0 X30.000 Y20.000 Z20.000   ; degagement
   ```
@@ -257,14 +257,14 @@ plus pratiques de définir un arc.
   ```gcode
   N10 G17 G90 G111 X50 Y50    ; pole au centre (50,50)
   N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
-  N30 G0 AP=0 RP=30           ; point a 0 deg, rayon 30 -> (80,50)
+  N30 G0 AP=0 RP=30 Z20.000   ; point a 0 deg, rayon 30 -> (80,50)
   N40 G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N50 G3 AP=90 F1500          ; arc autour du pole jusqu'a 90 deg -> (50,80)
+  N50 G3 AP=90 Z1.000 F1500   ; arc autour du pole jusqu'a 90 deg -> (50,80)
   ; extinction laser : cycle TC_, selon doc Trumpf
   N60 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement
-  N70 G0 AP=180               ; meme rayon, 180 deg (AP/RP modaux)
+  N70 G0 AP=180 Z20.000       ; meme rayon, 180 deg (AP/RP modaux)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode

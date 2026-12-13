@@ -267,3 +267,67 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
 - **Disponibilité** : option, transformation configurée par le constructeur.
 - **Statut** : ✅ instruction / ⚠️ présence sur la machine.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §6.8.2 (`TRACYL`).
+
+---
+
+### POS / POSA / FA / WAITP — Axe de positionnement
+
+- **Rôle** : déplacer un axe **indépendamment de la trajectoire**, à sa propre avance,
+  par exemple le vireur `C1` pendant que la tête se déplace tête dégagée.
+- **Syntaxe** :
+  ```gcode
+  POS[C1]=position     ; le bloc suivant attend que C1 soit arrive
+  POSA[C1]=position    ; le programme continue sans attendre
+  FA[C1]=avance        ; avance propre de l'axe (mm/min ou deg/min)
+  WAITP(C1)            ; attendre la fin d'un POSA (bloc seul)
+  ```
+- **Paramètres** :
+
+  | Élément | Signification |
+  |---|---|
+  | `POS[axe]=` | Position à atteindre ; le bloc suivant n'est exécuté qu'une fois l'axe arrivé |
+  | `POSA[axe]=` | Même chose, mais le programme continue pendant le déplacement |
+  | `FA[axe]=` | Avance de l'axe de positionnement |
+  | `WAITP(axe)` | Attend que l'axe programmé en `POSA` soit arrivé |
+
+- **Exemple 2D** (tube indexé, tête verticale) :
+  ```gcode
+  N10 FA[C1]=3000              ; avance du vireur (valeur d'exemple)
+  N20 G0 X=IC(0) Y=IC(0) Z50.000                ; monter sur place (valeur d'exemple)
+  N30 G0 X40.000 Y0.000 Z50.000 POS[C1]=90      ; la tete se place, le tube tourne ; on attend C1
+  N40 G0 X40.000 Y0.000 Z31.000                 ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N50 G1 X60.000 Y0.000 Z31.000 F2000           ; fente sur le dessus
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X60.000 Y0.000 Z50.000                 ; degager AVANT de tourner
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 FA[C1]=3000              ; avance du vireur (valeur d'exemple)
+  N20 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 X40.000 Y0.000 Z50.000 B0.000 C90.000 POSA[C1]=90   ; le tube tourne pendant l'approche
+  N35 WAITP(C1)                ; attendre C1 AVANT de descendre
+  N40 G0 X40.000 Y0.000 Z31.000 B0.000 C90.000      ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X60.000 Y0.000 Z31.000 B15.000 C90.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X60.000 Y0.000 Z50.000 B15.000 C90.000     ; degager
+  N70 G0 X60.000 Y0.000 Z50.000 B0.000 C90.000      ; tete verticale
+  ```
+- **Où l'insérer** : sur les blocs où `C1` doit tourner pendant que la tête se déplace
+  au-dessus de la pièce ; `WAITP` avant tout bloc qui suppose `C1` arrivé.
+- **Pièges** :
+  - `POSA` : si un bloc suivant provoque un **arrêt du prétraitement** (lecture d'une
+    variable `$A…`, par exemple), il n'est exécuté qu'après tous les blocs déjà prêts, et
+    le bloc précédent s'arrête en arrêt précis (*Notions de base*, §7.2).
+  - Après `WAITP`, l'axe n'appartient plus au programme jusqu'à sa prochaine
+    programmation (§7.2).
+  - Toujours **attendre `C1`** (`POS` ou `WAITP`) avant de descendre à la hauteur de
+    coupe : un tube qui tourne sous la buse peut l'accrocher.
+  - ⚠️ `C1` déplacé comme axe de positionnement sur la machine TRUMPF : à vérifier.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ usage de `C1` en axe de positionnement sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions de base*, §7.2.

@@ -514,3 +514,101 @@ modulo, sont à relever sur la machine.
 Le compresseur (`COMPON`, `COMPCURV`, `COMPCAD`, voir [Conduite de trajectoire](trajectoire-vitesse.md))
 peut aussi lisser l'orientation, avec une tolérance d'orientation réglable
 (*Notions complémentaires*, §6.6).
+
+---
+
+### ORIRESET — Orientation initiale
+
+- **Rôle** : ramener les axes d'orientation à une position initiale donnée, en mouvement linéaire et synchrone, quelle que soit la cinématique.
+- **Syntaxe** :
+  ```gcode
+  ORIRESET(a, b, c)    ; positions initiales des axes d'orientation (facultatives)
+  ```
+- **Paramètres** : jusqu'à 3 valeurs, attribuées aux axes rotatifs dans l'ordre défini par la transformation.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  ; transformation 5 axes active (voir TRAORI)
+  N10 ORIRESET(0, 0)           ; axes d'orientation a 0 (tete verticale supposee)
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  ; transformation 5 axes active (voir TRAORI)
+  N10 ORIRESET(0, 0)           ; axes d'orientation a 0 avant de pivoter
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  ```
+- **Où l'insérer** : au début d'un contour 5 axes, tête dégagée, pour partir d'une orientation connue.
+- **Pièges** :
+  - N'agit qu'avec une transformation d'orientation active (*Notions complémentaires*, §6.1, §6.2.3).
+  - L'ordre des valeurs suit l'ordre des axes d'orientation de la transformation : ⚠️ à vérifier sur la machine.
+  - Les axes bougent en ligne droite et en même temps : **dégager** avant (risque de collision).
+- **Disponibilité** : Avec la transformation 5 axes (option).
+- **Statut** : ✅ / ⚠️ ordre des axes sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §6.1, §6.2.3.
+
+---
+
+### PTP / CP — Déplacement point à point cartésien
+
+- **Rôle** : programmer une position en coordonnées cartésiennes mais laisser la machine s'y rendre **axe par axe** (`PTP`), par exemple pour traverser une position singulière ; `CP` revient à la trajectoire normale.
+- **Syntaxe** :
+  ```gcode
+  PTP                  ; point a point (avec G0 ou G1)
+  CP                   ; retour a la trajectoire cartesienne
+  ```
+- **Paramètres** : aucun ; options `STAT=` et `TU=` pour la position articulaire (voir le manuel).
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  ; transformation 5 axes active (voir TRAORI)
+  N10 PTP                      ; approche point a point
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N55 CP                       ; trajectoire normale pour couper
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  ; transformation 5 axes active (voir TRAORI)
+  N10 PTP                      ; approche point a point (passage pres de la verticale)
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N55 CP                       ; trajectoire normale pour couper
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  ```
+- **Où l'insérer** : pour une approche ou un dégagement qui passe près d'une position singulière (tête verticale) ; `CP` avant de couper.
+- **Pièges** :
+  - N'a de sens qu'avec une transformation active ; seulement avec `G0` et `G1` (*Notions complémentaires*, §6.9).
+  - Avec `PTP` : pas de correction de rayon, pas d'approche en douceur, chanfreins et arrondis ignorés, compresseur désactivé (§6.9).
+  - La trajectoire entre deux points n'est **pas une droite** : risque de collision, simuler.
+  - ⚠️ Disponibilité sur la machine : à vérifier.
+- **Disponibilité** : Avec la transformation 5 axes (option).
+- **Statut** : ✅ / ⚠️ disponibilité sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §6.9.

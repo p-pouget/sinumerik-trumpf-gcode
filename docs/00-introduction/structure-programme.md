@@ -55,7 +55,9 @@ Un programme bien structuré suit toujours le même ordre :
 5. **Sélection de la technologie** : cycles TRUMPF (`TC_…`).
 6. **Contours** : approche en rapide **à une hauteur de sécurité**, descente à la
    hauteur de coupe (régulation de hauteur TRUMPF), allumage du laser, découpe,
-   extinction, remontée. Souvent un sous-programme par contour. En 3D (5 axes), un
+   extinction, remontée. Le premier mouvement du programme **monte sur place**
+   (`G0 X=IC(0) Y=IC(0) Z…`), et **une ligne = un mouvement** : on ne descend ni ne
+   remonte jamais en même temps qu'on se déplace en `X`/`Y`. Souvent un sous-programme par contour. En 3D (5 axes), un
    programme FAO donne `X Y Z B C` dans chaque bloc ; la façon de piloter la tête
    (axes directs ou transformation, voir [Orientation de la tête](../02-sinumerik/orientation-tete.md))
    est à vérifier sur la machine (⚠️).

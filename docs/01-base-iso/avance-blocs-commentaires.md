@@ -1,6 +1,6 @@
 # Avance F, numéros de bloc, commentaires et messages
 
-[← Fonctions M](fonctions-m.md) · Suivant : [02 — Langage SINUMERIK →](../02-sinumerik/README.md)
+[← Fonctions M](fonctions-m.md) · Suivant : [Adresses et fonctions H →](adresses-fonctions-h.md)
 
 > ⚠️ **Sécurité** : les extraits ci-dessous déplacent des axes. Ce sont des exemples
 > pédagogiques **non testés sur machine**. Validez-les en simulation, puis à vide.

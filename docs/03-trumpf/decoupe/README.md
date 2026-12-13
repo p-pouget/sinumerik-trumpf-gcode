@@ -5,9 +5,10 @@
 Programmation de la **découpe laser** sur machine TRUMPF sous SINUMERIK 840D sl :
 cycles `TC_…` et spécificités de la découpe 3D en 5 axes.
 
-> **Tous les rôles de cycles sont ⚠️** tant qu'ils ne sont pas confirmés dans la
-> documentation TRUMPF livrée avec la machine. Aucun paramètre de cycle n'est inventé
-> (règles du [CLAUDE.md](../../../CLAUDE.md)).
+> **Tous les rôles de cycles sont ⚠️** tant qu'ils ne sont pas confirmés par une source
+> officielle. La documentation TRUMPF de la machine n'est pas disponible pour ce dépôt :
+> on ne s'appuie que sur des sources publiques ([sources](../../../references/sources.md)).
+> Aucun paramètre de cycle n'est inventé (règles du [CLAUDE.md](../../../CLAUDE.md)).
 
 ## Fiches
 
@@ -19,8 +20,8 @@ cycles `TC_…` et spécificités de la découpe 3D en 5 axes.
 
 ## À venir
 
-Prévu dans la [feuille de route](../../../feuille-de-route.md), à partir de la
-documentation TRUMPF :
+Prévu dans la [feuille de route](../../../feuille-de-route.md), à rechercher dans les
+sources publiques TRUMPF (pas de documentation TRUMPF disponible) :
 
 - Gaz de coupe : comment il est commandé
 - Recul à l'approche : origine et moyens de le limiter

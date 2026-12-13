@@ -135,3 +135,81 @@
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ usage sur la machine.
 - **Source** : SIEMENS, *840D sl — Notions de base*, §14.3.2.
+
+---
+
+### CPROTDEF / NPROTDEF / CPROT / NPROT — Zones de protection
+
+- **Rôle** : définir une zone (par exemple un montage) décrite par un contour, puis l'activer : la CN interdit à l'outil d'y entrer.
+- **Syntaxe** :
+  ```gcode
+  CPROTDEF(n, t, limite3D, plus, moins)   ; debut de definition (zone du canal)
+  G0/G1 X… Y…                          ; contour de la zone (non execute)
+  EXECUTE(VAR_ERR)                      ; fin de definition
+  CPROT(n, etat, dx, dy, dz)            ; activation (NPROT : zone machine)
+  ```
+- **Paramètres** :
+
+| Paramètre | Signification |
+|---|---|
+| `n` | Numéro de la zone |
+| `t` | `TRUE` : zone liée à l'outil ; `FALSE` : zone liée à la pièce |
+| `limite3D`, `plus`, `moins` | Limite dans la 3e dimension : 0 aucune, 1 en plus, 2 en moins, 3 les deux, et ses valeurs |
+| `etat` | 0 désactivée, 1 préactivée (par l'automate), 2 activée, 3 préactivée avec arrêt conditionnel |
+| `dx`, `dy`, `dz` | Décalage de la zone à l'activation |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  DEF INT ERR_ZONE
+  N05 G17
+  N06 CPROTDEF(1, FALSE, 3, 80, -10)          ; zone piece : montage (valeurs d'exemple)
+  N07 G0 X200 Y0                              ; contour de la zone, non execute
+  N08 G1 X260 Y0
+  N09 G1 X260 Y60
+  N11 G1 X200 Y60
+  N12 G1 X200 Y0
+  N13 EXECUTE(ERR_ZONE)
+  N14 CPROT(1, 2, 0, 0, 0)                    ; zone active
+  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 X0.000 Y0.000 Z20.000
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X100.000 Y0.000 Z1.000 F2000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF INT ERR_ZONE
+  N05 G17
+  N06 CPROTDEF(1, FALSE, 3, 80, -10)          ; zone piece : montage (valeurs d'exemple)
+  N07 G0 X200 Y0
+  N08 G1 X260 Y0
+  N09 G1 X260 Y60
+  N11 G1 X200 Y60
+  N12 G1 X200 Y0
+  N13 EXECUTE(ERR_ZONE)
+  N14 CPROT(1, 2, 0, 0, 0)                    ; zone active : la tete ne peut pas y entrer
+  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  ```
+- **Où l'insérer** : en début de programme, avant les mouvements ; la définition avant toute correction, transformation ou frame.
+- **Pièges** :
+  - Pendant la **définition** : pas de correction de rayon, **pas de transformation**, pas de frame actifs ; pas de `G74`, `G75`, arrêt du prétraitement ni fin de programme (*Notions complémentaires*, §3.1).
+  - Les déplacements écrits entre `CPROTDEF` et `EXECUTE` **ne sont pas exécutés** : ils décrivent seulement la zone (§3.1).
+  - Entre `CPROTDEF` et `EXECUTE`, ne pas programmer l'axe perpendiculaire au plan (`Z` en `G17`) : le contour se donne en `X Y` seulement (§3.1).
+  - Le dernier point du contour doit rejoindre le premier ; un cercle complet se décrit en deux demi-cercles (§3.1).
+  - Une zone liée à l'outil doit être **convexe** (§3.1).
+  - ⚠️ Zones de protection déjà définies par TRUMPF (tête, montages) : à vérifier avant d'en ajouter.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ zones déjà réglées sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §3.1, §3.2.

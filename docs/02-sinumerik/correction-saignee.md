@@ -276,3 +276,114 @@ d'outil vaut la demi-saignée.
 - **Disponibilité** : Siemens, avec la transformation 5 axes (option).
 - **Statut** : ✅ instruction / ⚠️ intérêt et usage sur un laser TRUMPF.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §9.5.1 et §9.5.4.
+
+---
+
+### NORM / KONT / KONTC / KONTT — Approche et sortie du contour
+
+- **Rôle** : choisir comment l'outil **entre** sur le contour et **en sort** quand la
+  correction de rayon (`G41`/`G42`) s'active ou se coupe.
+- **Syntaxe** :
+  ```gcode
+  G41/G42 NORM/KONT/KONTC/KONTT X… Y… Z…
+  G40 X… Y… Z…
+  ```
+- **Paramètres** :
+
+  | Instruction | Approche / sortie |
+  |---|---|
+  | `NORM` | En droite, outil perpendiculaire au point du contour |
+  | `KONT` | En contournant le point de départ ou de fin, selon `G450`/`G451` |
+  | `KONTC` | Avec courbure continue (option « interpolation polynomiale ») |
+  | `KONTT` | Avec tangente continue (même option) |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N20 G0 X-5.000 Y0.000 Z20.000                 ; amorce hors piece
+  N30 G0 X-5.000 Y0.000 Z1.000                  ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G41 NORM G1 X0.000 Y0.000 Z1.000 F2000    ; entree en droite, perpendiculaire
+  N50 X0.000 Y50.000 Z1.000
+  N60 G40 G1 X-5.000 Y55.000 Z1.000             ; sortie
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X-5.000 Y55.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N20 G0 X-5.000 Y0.000 Z20.000 B0.000 C0.000
+  N30 G0 X-5.000 Y0.000 Z1.000 B0.000 C0.000        ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G41 NORM G1 X0.000 Y0.000 Z1.000 B0.000 C0.000 F2000   ; entree, tete verticale
+  N50 X0.000 Y50.000 Z1.000 B20.000 C180.000    ; la tete pivote en coupant (correction : a confirmer)
+  N60 G40 G1 X-5.000 Y55.000 Z1.000 B0.000 C180.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X-5.000 Y55.000 Z20.000 B0.000 C180.000    ; degagement
+  ```
+- **Où l'insérer** : dans le bloc qui active la correction (`G41`/`G42`), en général
+  le bloc d'amorce.
+- **Pièges** :
+  - `KONTC` et `KONTT` demandent l'option « interpolation polynomiale » et n'acceptent
+    que des blocs `G1` d'approche et de sortie (*Notions de base*, §10.2).
+  - Avec une correction 3D (`CUT3DC`…), `KONTC`/`KONTT` sont remplacés par `NORM` sans
+    message d'erreur (§10.2).
+  - ⚠️ Sur un laser, l'amorce est une opération technologique (perçage, entrée) gérée par
+    la FAO ou les cycles TRUMPF : vérifier avant de changer le mode d'approche.
+- **Disponibilité** : Siemens standard (`KONTC`/`KONTT` : option).
+- **Statut** : ✅ / ⚠️ usage avec la technologie TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions de base*, §10.2.
+
+---
+
+### G460 / G461 / G462 — Retrait étendu
+
+- **Rôle** : choisir ce que fait la correction de rayon à l'activation et à la
+  désactivation quand la géométrie empêche une intersection normale (contour qui
+  risquerait de ne pas être découpé jusqu'au bout).
+- **Syntaxe** :
+  ```gcode
+  G460                 ; detection de collision sur les blocs d'approche et de retrait
+  G461                 ; arc auxiliaire autour du point de fin du contour
+  G462                 ; prolongement par la tangente de fin (reglage par defaut)
+  ```
+- **Paramètres** : aucun.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G462                     ; prolongement par la tangente (reglage par defaut)
+  N20 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 X-5.000 Y0.000 Z20.000
+  N40 G0 X-5.000 Y0.000 Z1.000                  ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G41 G1 X0.000 Y0.000 Z1.000 F2000
+  N60 X0.000 Y50.000 Z1.000
+  N70 G40 G1 X-5.000 Y55.000 Z1.000             ; retrait selon G462
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X-5.000 Y55.000 Z20.000                ; degagement
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G461                     ; arc auxiliaire autour du point de fin
+  N20 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 X-5.000 Y0.000 Z20.000 B0.000 C0.000
+  N40 G0 X-5.000 Y0.000 Z1.000 B0.000 C0.000        ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G41 G1 X0.000 Y0.000 Z1.000 B0.000 C0.000 F2000
+  N60 X0.000 Y50.000 Z1.000 B20.000 C180.000    ; la tete pivote en coupant (correction : a confirmer)
+  N70 G40 G1 X-5.000 Y55.000 Z1.000 B0.000 C180.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X-5.000 Y55.000 Z20.000 B0.000 C180.000    ; degagement
+  ```
+- **Où l'insérer** : avant l'activation de la correction, avec les états initiaux.
+- **Pièges** :
+  - Le comportement à l'approche est **symétrique** de celui au retrait (*Notions de
+    base*, §10.4.2).
+  - `G462` est le réglage par défaut indiqué par le manuel (§10.4.2) ; ⚠️ réglage réel de
+    la machine à vérifier.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ réglage par défaut sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions de base*, §10.4.2.
