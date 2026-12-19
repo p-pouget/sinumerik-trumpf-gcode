@@ -56,15 +56,15 @@ X50), continue à 45° jusqu'à X100, puis remet l'outil vertical, pointe immobi
 ```gcode
 N40 TRAORI
 N50 ORIWKS                   ; orientation dans le repere piece
-N130 G1 X50 A3=-1 B3=0 C3=1 F1500
-N140 G1 X100
-N160 G1 A3=0 B3=0 C3=1 F1000       ; outil de nouveau vertical
+N130 G1 X50.000 Y0.000 Z=HAUT_COUPE A3=-1 B3=0 C3=1 F1500
+N140 G1 X100.000 Y0.000 Z=HAUT_COUPE A3=-1 B3=0 C3=1
+N160 G1 X100.000 Y0.000 Z=HAUT_COUPE A3=0 B3=0 C3=1 F1000   ; outil de nouveau vertical
 ```
 
 - **Le vecteur n'a pas besoin d'être normé** : `A3=-1 C3=1` donne 45° dans le plan XZ.
 - **N130 porte position et orientation** : la CN fait pivoter la tête pendant le
   déplacement de la pointe, c'est le 5 axes simultané.
-- **N160 ne contient aucune cote X/Y/Z** : la pointe reste au même point et la CN
+- **N160 répète les mêmes cotes** : seule l'orientation change. La pointe reste au même point et la CN
   déplace les axes linéaires pour compenser la rotation de la tête (*Notions
   complémentaires* 03/2013, §6.2.2).
 - **`ORIWKS` est le réglage de base** recommandé par le manuel pour un programme

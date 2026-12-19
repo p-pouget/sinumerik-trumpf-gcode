@@ -18,12 +18,12 @@ PROC TROU_ICI(REAL DIAM, REAL HT_COUPE, REAL HT_SECU) SAVE
 DEF REAL RAYON               ; rayon du trou
 
 N10 RAYON = DIAM / 2
-N15 G0 X=IC(0) Y=IC(0) Z=HT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
+N15 G0 Z=HT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
 ; >>> TRUMPF : allumage laser, selon doc
 N20 G42 G1 X=IC(0) Y=IC(-RAYON) Z=HT_COUPE F1500   ; amorce vers le bas du cercle
 N30 G2 X=IC(0) Y=IC(0) Z=HT_COUPE I0 J=RAYON   ; cercle complet, centre RAYON au-dessus
 N40 G40 G1 X=IC(0) Y=IC(RAYON) Z=HT_COUPE   ; sortie vers le centre
 ; >>> TRUMPF : extinction laser, selon doc
-N45 G0 X=IC(0) Y=IC(0) Z=HT_SECU   ; remonter avant de se deplacer
+N45 G0 Z=HT_SECU   ; remonter avant de se deplacer
 N50 RET

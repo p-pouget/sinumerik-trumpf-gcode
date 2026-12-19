@@ -26,7 +26,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF BOOL AVEC_TROU=TRUE
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X50.000 Y25.000 Z20.000
   IF AVEC_TROU
     N30 G0 X50.000 Y25.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
@@ -44,7 +44,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
   IF BISEAU
     ANG_B = 20                ; angle de biseau (valeur d'exemple)
   ENDIF
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -79,7 +79,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF INT NUM
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   FOR NUM = 0 TO 4
     G0 X=10+NUM*20 Y10.000 Z20.000   ; au-dessus du trou suivant
     G0 X=10+NUM*20 Y10.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
@@ -93,7 +93,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   DEF INT NUM
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -116,7 +116,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
     est arrondi à l'entier.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
-- **Source** : idem.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.12.3 (`FOR`).
 
 ---
 
@@ -133,7 +133,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF REAL POS=0
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   WHILE POS < 100
     POS = POS + 25
     G0 X=POS Y10.000 Z20.000   ; au-dessus du trou suivant
@@ -147,15 +147,15 @@ et non en temps réel. Pour réagir en temps réel, voir les
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  DEF REAL ANG=0
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  DEF REAL ANG_B=0
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000      ; approche (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000       ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  WHILE ANG < 20
-    ANG = ANG + 5
-    G1 X=IC(10) Y0.000 Z1.000 B=ANG C0.000 F2000  ; la tete pivote par pas de 5 deg en coupant
+  WHILE ANG_B < 20
+    ANG_B = ANG_B + 5
+    G1 X=IC(10) Y0.000 Z1.000 B=ANG_B C0.000 F2000  ; la tete pivote par pas de 5 deg en coupant
   ENDWHILE
   ; extinction laser : cycle TC_, selon doc Trumpf
   N90 G0 X40.000 Y0.000 Z20.000 B20.000 C0.000    ; degagement
@@ -166,7 +166,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
   - **boucle infinie** si la condition ne devient jamais fausse.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
-- **Source** : idem.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.12.4 (`WHILE`).
 
 ---
 
@@ -183,7 +183,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF REAL POS=0
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   REPEAT
     POS = POS + 25
     G0 X=POS Y10.000 Z20.000   ; au-dessus du trou suivant
@@ -197,25 +197,27 @@ et non en temps réel. Pour réagir en temps réel, voir les
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  DEF REAL ANG=0
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  DEF REAL ANG_B=0
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000      ; approche (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000       ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   REPEAT
-    ANG = ANG + 5
-    G1 X=IC(10) Y0.000 Z1.000 B=ANG C0.000 F2000  ; la tete pivote par pas de 5 deg en coupant
-  UNTIL ANG >= 20
+    ANG_B = ANG_B + 5
+    G1 X=IC(10) Y0.000 Z1.000 B=ANG_B C0.000 F2000  ; la tete pivote par pas de 5 deg en coupant
+  UNTIL ANG_B >= 20
   ; extinction laser : cycle TC_, selon doc Trumpf
   N90 G0 X40.000 Y0.000 Z20.000 B20.000 C0.000    ; degagement
   N95 G0 X40.000 Y0.000 Z20.000 B0.000 C0.000     ; tete verticale
   ```
+- **Où l'insérer** : autour d'une suite de découpes dont le nombre dépend d'un calcul. Préparer la
+  variable de la condition **avant** la boucle et la faire évoluer dedans.
 - **Pièges** :
   - même risque de boucle infinie que `WHILE`.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
-- **Source** : idem.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.12.5 (`REPEAT … UNTIL`).
 
 ---
 
@@ -235,7 +237,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
     IF $A_IN[1] == 1 GOTOF COUPE   ; entree configuree par la machine (exemple)
   ENDLOOP
   COUPE:
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -250,7 +252,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
     IF $A_IN[1] == 1 GOTOF COUPE   ; entree configuree par la machine (exemple)
   ENDLOOP
   COUPE:
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -260,13 +262,15 @@ et non en temps réel. Pour réagir en temps réel, voir les
   N90 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
   N95 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
+- **Où l'insérer** : laser éteint, hors de tout contour, par exemple pour attendre une pièce. Pour un
+  nombre de pièces connu, préférer `FOR`.
 - **Pièges** :
   - à n'utiliser qu'avec une sortie claire. ⚠️ La lecture d'une entrée
   (`$A_IN`) provoque un arrêt du prétraitement (voir
   [Variables système](variables-systeme.md)).
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
-- **Source** : idem.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires*, §1.12.2 (`LOOP`).
 
 ---
 
@@ -279,7 +283,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
   ```
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N05 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N05 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   CASE (R1) OF 1 GOTOF PIECE_A 2 GOTOF PIECE_B DEFAULT GOTOF ERREUR
   PIECE_A:
     CONTOUR_A                 ; descente, coupe, remontee dans le sous-programme
@@ -307,7 +311,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
     M0
     GOTOF FIN
   COUPE:
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -344,7 +348,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   R1 = 0
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   DEBUT:
     R1 = R1 + 1
     G0 X=R1*20 Y10.000 Z20.000   ; au-dessus du trou suivant
@@ -359,7 +363,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   R1 = 0
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -402,11 +406,11 @@ et non en temps réel. Pour réagir en temps réel, voir les
   |---|---|
   | `ETIQ:` | Étiquette de 2 à 32 caractères, les deux premiers étant des lettres ou `_`, suivie de `:` |
   | `ENDLABEL:` | Marque de fin d'une section ; utilisable plusieurs fois dans le programme |
-  | `P=n` | Nombre de répétitions (entier). Sans `P`, la section est répétée **une fois** |
+  | `P=n` | Nombre de répétitions (entier), **en plus** du premier passage : pour 5 découpes en tout, écrire `P=4`. Sans `P`, la section est répétée **une fois** |
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N05 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N05 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N10 DEBUT: G0 X10.000 Y10.000 Z20.000
   N15 G0 X10.000 Y10.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -420,7 +424,7 @@ et non en temps réel. Pour réagir en temps réel, voir les
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N1 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N1 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N05 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000    ; approche (valeurs d'exemple)
   N10 DEBUT: G0 X10.000 Y10.000 Z20.000 B0.000 C0.000
   N15 G0 X10.000 Y10.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
@@ -463,3 +467,74 @@ et non en temps réel. Pour réagir en temps réel, voir les
 - Une structure doit commencer et finir **dans le même programme**.
 - Les structures de contrôle ralentissent le traitement des blocs quand elles se
   trouvent au milieu d'un contour à grande vitesse. Préparer les calculs avant.
+
+---
+
+### GOTOS — Retour au début du programme
+
+- **Rôle** : revenir au début du programme principal ou du sous-programme pour le
+  répéter, si l'automate l'autorise.
+- **Syntaxe** :
+  ```gcode
+  GOTOS
+  ```
+- **Paramètres** : aucun.
+
+  Le saut dépend d'un signal de l'automate (interface NC/PLC) : à `1`, le programme
+  repart au début ; à `0`, l'exécution continue au bloc qui suit `GOTOS`. Un paramètre
+  machine peut remettre le temps de programme à 0 et ajouter 1 au compteur de pièces à
+  chaque retour (*Notions complémentaires* §1.10.1).
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X50.000 Y0.000 Z1.000 F2000            ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X50.000 Y0.000 Z20.000                 ; degager
+  N60 GOTOS                                     ; recommencer si l'automate le demande
+  N70 M30                                       ; sinon, fin du programme
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G0 Z20.000   ; monter sur place
+  N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X50.000 Y0.000 Z1.000 B20.000 C0.000 F1500   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X50.000 Y0.000 Z20.000 B20.000 C0.000  ; degager, angles repetes
+  N60 G0 X50.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale AVANT de recommencer
+  N70 GOTOS
+  N80 M30
+  ```
+- **Où l'insérer** : à la fin du programme, après le dégagement et le retour à une
+  position sûre, avant `M30` :
+  ```gcode
+  N10 G0 Z20.000                ; valeur d'exemple
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000                   ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X50.000 Y0.000 Z1.000 F2000            ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X50.000 Y0.000 Z20.000
+  N60 GOTOS
+  N70 M30
+  ```
+- **Pièges** :
+  - **Le saut dépend de l'automate** : sans le signal à `1`, `GOTOS` ne fait rien et le
+    programme continue. ⚠️ Usage de ce signal par l'automate TRUMPF : à vérifier. Pour
+    répéter un nombre de fois connu, une boucle (`FOR`, `REPEAT`) est plus sûre.
+  - `GOTOS` provoque un arrêt du prétraitement (`STOPRE`).
+  - Dans un sous-programme avec variables locales, le saut revient **après** les `DEF` :
+    les variables gardent leur valeur au lieu d'être réinitialisées.
+  - Pas dans une action synchrone ni un cycle technologique.
+  - En 3D, le début du programme suppose souvent la tête droite : la remettre droite et
+    dégagée avant `GOTOS`.
+- **Disponibilité** : Siemens standard (le saut dépend de l'automate).
+- **Statut** : ✅ / ⚠️ signal de l'automate TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, §1.10.1.

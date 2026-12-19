@@ -35,10 +35,10 @@ ensuite un contour 2D « à plat » dans le plan incliné.
 - **Exemple 2D** (face inclinée, tête fixe) :
   ```gcode
   N10 G17 G54
-  N20 G0 X=IC(0) Y=IC(0) Z50.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z50.000   ; hauteur de securite (valeur d'exemple)
   N30 TRANS X50 Y0 Z20        ; origine sur l'arete de la face inclinee
   N40 AROTS X0 Y30            ; plan G17 incline (angles a adapter)
-  N45 G0 X=IC(0) Y=IC(0) Z=IC(0) B30.000 C0.000   ; tete inclinee fixe, sur place (valeurs d'exemple)
+  N45 G0 B30.000 C-90.000   ; tete perpendiculaire a la face : elle penche de 30 deg vers -Y
   N50 G0 X10.000 Y10.000 Z50.000   ; au-dessus du depart, dans le repere incline
   N60 G0 X10.000 Y10.000 Z1.000   ; hauteur de coupe au-dessus de la face (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -51,18 +51,18 @@ ensuite un contour 2D « à plat » dans le plan incliné.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G54
-  N15 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
-  N20 G0 X50.000 Y0.000 Z50.000 B0.000 C90.000    ; hauteur de securite (valeur d'exemple)
+  N15 G0 Z50.000   ; monter sur place AVANT tout autre mouvement
+  N20 G0 X50.000 Y0.000 Z50.000 B0.000 C-90.000   ; hauteur de securite (valeur d'exemple)
   N30 TRANS X50 Y0 Z20        ; origine sur l'arete de la face inclinee
-  N40 AROTS X30 Y0            ; plan G17 incline (angles a adapter)
-  N50 G0 X10.000 Y10.000 Z50.000 B30.000 C90.000  ; au-dessus du depart, tete perpendiculaire a la face
-  N60 G0 X10.000 Y10.000 Z1.000 B30.000 C90.000   ; hauteur de coupe (valeur d'exemple)
+  N40 AROTS X0 Y30            ; plan G17 incline (angles a adapter)
+  N50 G0 X10.000 Y10.000 Z50.000 B30.000 C-90.000  ; au-dessus du depart, tete perpendiculaire a la face
+  N60 G0 X10.000 Y10.000 Z1.000 B30.000 C-90.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N70 G1 X40.000 Y10.000 Z1.000 B45.000 C90.000 F2000   ; biseau sur la face : la tete pivote en coupant
+  N70 G1 X40.000 Y10.000 Z1.000 B45.000 C-90.000 F2000   ; biseau sur la face : la tete pivote en coupant
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N80 G0 X40.000 Y10.000 Z20.000 B45.000 C90.000  ; degagement
-  N85 G0 X40.000 Y10.000 Z20.000 B0.000 C90.000   ; tete verticale
+  N80 G0 X40.000 Y10.000 Z20.000 B45.000 C-90.000  ; degagement
+  N85 G0 X40.000 Y10.000 Z20.000 B0.000 C-90.000   ; tete verticale
   N90 TRANS                   ; annule decalage et rotation
   ```
 - **Où l'insérer** : après le décalage qui place l'origine sur le plan incliné, avant
@@ -105,7 +105,7 @@ ensuite un contour 2D « à plat » dans le plan incliné.
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -120,7 +120,7 @@ ensuite un contour 2D « à plat » dans le plan incliné.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -131,7 +131,7 @@ ensuite un contour 2D « à plat » dans le plan incliné.
   N110 G91 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; en G91 : recul de 20 mm le long de l'outil (sens a confirmer)
   N120 G90
   N130 TOROTOF                ; fin de l'alignement
-  N140 G0 X=IC(0) Y=IC(0) Z=IC(0) B0.000 C0.000   ; tete verticale sur place, une fois degagee
+  N140 G0 B0.000 C0.000   ; tete verticale sur place, une fois degagee
   ```
 - **Où l'insérer** : là où il faut dégager ou travailler dans l'axe de l'outil, par
   exemple après un arrêt en plein programme 5 axes.
@@ -164,7 +164,7 @@ ensuite un contour 2D « à plat » dans le plan incliné.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 PAROT                   ; repere aligne sur la piece
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -177,7 +177,7 @@ ensuite un contour 2D « à plat » dans le plan incliné.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 PAROT                   ; repere aligne sur la piece
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc

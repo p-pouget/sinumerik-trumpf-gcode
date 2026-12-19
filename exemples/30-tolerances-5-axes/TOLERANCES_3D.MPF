@@ -1,0 +1,69 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE.
+; Risque de collision tete / piece / montage. Simuler avec la
+; piece et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : TOLERANCES_3D.MPF
+; BUT       : contour fait de petits blocs (comme une sortie FAO) : lissage
+;             G642, compresseur COMPCAD, tolerances CTOL/OTOL
+;             et memoire de pretraitement geree par FIFOCTRL.
+; VERSION   : 3D = 5 axes simultanes (B et C changent pendant la coupe)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 30
+; ------------------------------------------------------------
+; Tolerances : VALEURS D'EXEMPLE. Le compresseur est une option.
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = vers +X, C90 =
+; vers +Y). Sur la machine, la FAO calcule les cotes qui vont avec
+; chaque angle : ici, cotes du contour.
+; ------------------------------------------------------------
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Reglages de trajectoire --------------------------------------
+N30 G642 COMPCAD               ; lissage avec tolerance + compresseur
+N40 CTOL=0.05 OTOL=0.5   ; tolerance de contour (mm) et d'orientation (deg)
+N50 STOLF=1.0                  ; G0 avec la tolerance de coupe (pas d'arrondi en rapide)
+
+; --- Contour en petits blocs ---------------------------------------
+N95 G0 Z=HAUT_SECU   ; monter sur place
+N100 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000 G9   ; arret precis avant la descente
+N110 G0 X0.000 Y0.000 Z=HAUT_COUPE B0.000 C0.000   ; descente verticale
+N120 FIFOCTRL                  ; memoire geree, AVANT l'allumage (arret de remplissage laser eteint)
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N130 G1 X2.000 Y0.500 Z=HAUT_COUPE B5.000 C0.000 F1500   ; la tete pivote un peu a chaque bloc
+N140 G1 X4.000 Y1.200 Z=HAUT_COUPE B6.000 C4.000
+N150 G1 X6.000 Y1.800 Z=HAUT_COUPE B7.000 C8.000
+N160 G1 X8.000 Y2.200 Z=HAUT_COUPE B8.000 C12.000
+N170 G1 X10.000 Y2.400 Z=HAUT_COUPE B9.000 C16.000
+N180 G1 X12.000 Y2.200 Z=HAUT_COUPE B10.000 C20.000
+N190 G1 X14.000 Y1.800 Z=HAUT_COUPE B11.000 C24.000
+N200 G1 X16.000 Y1.200 Z=HAUT_COUPE B12.000 C28.000
+N210 G1 X18.000 Y0.500 Z=HAUT_COUPE B13.000 C32.000
+N220 G1 X20.000 Y0.000 Z=HAUT_COUPE B14.000 C36.000
+; >>> TRUMPF : extinction laser, selon doc
+N230 G0 X20.000 Y0.000 Z=HAUT_SECU B14.000 C36.000   ; degager, angles repetes
+N235 G0 X20.000 Y0.000 Z=HAUT_SECU B0.000 C0.000   ; tete droite
+
+; --- Retour aux reglages par defaut --------------------------------
+N800 COMPOF
+N810 CTOL=-1 OTOL=-1   ; retour aux parametres machine
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000   ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30

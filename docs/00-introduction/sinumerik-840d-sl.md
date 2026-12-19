@@ -8,7 +8,7 @@ La **SINUMERIK 840D sl** est la CN haut de gamme de Siemens pour les machines
 complexes : multi-axes, multi-canaux, 5 axes, machines spéciales. *sl* signifie
 *solution line*, la génération qui a succédé à la 840D « powerline ». Son
 successeur est la **SINUMERIK ONE**. Le langage de programmation est en très grande
-partie commun aux deux, mais ce dépôt cible la 840D sl.
+partie commun aux deux, mais ce dépôt s'appuie sur la documentation du 840D sl.
 
 ## Architecture matérielle
 
@@ -32,7 +32,7 @@ Les constructeurs peuvent la **personnaliser ou l'enrichir**, par exemple avec
 > ⚠️ Sur les machines TRUMPF, l'opérateur travaille en général dans une interface
 > propre à TRUMPF, qui fonctionne par-dessus ou à côté de SINUMERIK Operate. Ce que
 > vous voyez à l'écran peut donc différer des manuels Siemens. Voir
-> [a-verifier.md](../03-trumpf/a-verifier.md).
+> [état des vérifications](../../etat-des-verifications.md).
 
 ## Notions d'organisation
 

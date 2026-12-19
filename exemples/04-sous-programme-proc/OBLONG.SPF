@@ -38,7 +38,7 @@ N90 ATRANS X=POS_X Y=POS_Y   ; origine locale au centre de l'oblong
 N100 AROT RPL=ANGLE          ; rotation du grand axe
 
 ; --- Contour (sens horaire, interieur -> G42) ----------------
-N110 G90 G0 X0.000 Y0.000 Z=IC(0)   ; au-dessus du centre
+N110 G90 G0 X0.000 Y0.000 Z=HT_SECU   ; au-dessus du centre
 N115 G0 X0.000 Y0.000 Z=HT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
 ; >>> TRUMPF : allumage laser, selon doc

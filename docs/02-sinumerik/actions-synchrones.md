@@ -36,15 +36,21 @@ opposition à un `IF` dans le programme.
 
   | Portée | Signification |
   |---|---|
-  | sans `ID` | **Non modale** : active seulement pendant le bloc de déplacement qui suit |
-  | `ID=n` | **Modale** : active jusqu'à la fin du programme ou un `CANCEL(n)` |
-  | `IDS=n` | **Statique** : reste active hors programme, dans tous les modes |
+  | sans `ID` | **Non modale** : active seulement pendant le bloc de déplacement qui suit, en mode AUTOMATIQUE |
+  | `ID=n` | **Modale** : active jusqu'à la fin du programme ou un `CANCEL(n)`, en mode AUTOMATIQUE |
+  | `IDS=n` | **Statique** : active dans tous les modes, sans limite de durée |
+
+  | Plage d'`ID` / `IDS` | Réservée à (*Actions synchrones* §3.2.1) |
+  |---|---|
+  | 1 à 999 | Utilisateur final |
+  | 1000 à 1199 | Constructeur de la machine |
+  | 1200 à 1399 | Siemens |
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; marqueur leve quand la vitesse reelle tombe sous 500 (unite a verifier)
   N05 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -58,7 +64,7 @@ opposition à un `IF` dans le programme.
   ```gcode
   ; marqueur leve quand la vitesse reelle tombe sous 500 (unite a verifier)
   N05 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -72,65 +78,118 @@ opposition à un `IF` dans le programme.
 - **Où l'insérer** : **avant le contour** concerné (ou dans le bloc de déplacement
   lui-même pour une action non modale). L'annuler par `CANCEL` à la fin.
 - **Pièges** :
-  - La **condition doit porter sur des variables temps réel** (`$A…`, `$AA…`,
-    `$AC…`). Les variables du programme (`R`, `DEF`) sont figées au moment de la
-    déclaration.
-  - Les numéros `ID` / `IDS` peuvent **entrer en conflit** avec ceux des cycles
-    TRUMPF. ⚠️ Plage de numéros libres à vérifier.
+  - Les variables utilisateur (`DEF`), les paramètres `R` écrits sans `$` et les
+    paramètres machine sont lus **au prétraitement**, donc figés au moment où le bloc
+    est préparé. Dans une condition, utiliser des variables temps réel (`$A…`, `$AA…`,
+    `$AC…`) ou `$R[n]` (§3.3.1, §3.3.6).
+  - Rester dans la plage **1 à 999** : 1000 à 1199 est réservé au constructeur (ici
+    TRUMPF). Deux actions de même numéro se **remplacent** : un `ID` déjà pris par une
+    autre action du programme l'écrase (§3.2.1).
+  - Les actions modales et statiques s'exécutent dans l'ordre de leur numéro, puis les
+    actions non modales dans l'ordre d'écriture (§3.2.1).
+  - ⚠️ L'automate peut bloquer les actions `ID` 1 à 64 (§3.11) : à vérifier sur la
+    machine TRUMPF.
   - Une action `IDS` survit à la fin du programme : à réserver aux cas maîtrisés.
   - Toutes les variables ne sont pas accessibles en écriture dans une action
     synchrone.
   - ⚠️ En 3D, les conditions sur des positions ou des vitesses (`$AA_IW`, `$AC_VACTW`)
     n'ont pas forcément le même sens quand la tête pivote (voir [Variables
     système](variables-systeme.md)).
-- **Disponibilité** : Siemens standard. ⚠️ Certaines fonctions étendues (nombre
-  d'actions, appels de cycles technologiques) peuvent dépendre d'options.
-- **Statut** : ✅ / ⚠️ options et plage d'ID.
-- **Source** : SIEMENS, *840D sl — Description fonctionnelle, Actions synchrones*
-  (FBSY). Dans l'édition 03/2013 du manuel *Notions complémentaires*, le chapitre 12
-  renvoie seulement vers ce manuel, qui n'a pas encore été consulté pour ce dépôt.
+- **Disponibilité** : Siemens standard. Le nombre d'actions possibles dépend d'un
+  paramètre machine (MD28250, §3.12).
+- **Statut** : ✅ mots-clés, portée, plages d'`ID` / ⚠️ blocage par l'automate TRUMPF,
+  sens des positions et vitesses quand la tête pivote.
+- **Source** : SIEMENS, *SINUMERIK 840D sl — Actions synchrones*, Description
+  fonctionnelle 01/2015, §3.2.1 (portée, numéros), §3.2.2 (fréquence), §3.2.4
+  (condition), §3.3.1 et §3.3.6 (lecture des variables), §3.11 (automate).
 
 ---
 
-### CANCEL / LOCK / UNLOCK — Gestion des actions modales
+### CANCEL / LOCK / UNLOCK / RESET — Gérer les actions modales
 
-- **Rôle** : `CANCEL(n)` supprime l'action `n`. `LOCK(n)` la suspend, `UNLOCK(n)` la
-  réactive.
-- **Syntaxe** : `CANCEL(1)`, `LOCK(1)`, `UNLOCK(1)`
+- **Rôle** : `CANCEL(n)` supprime l'action `n` depuis le programme ; `LOCK(n)`,
+  `UNLOCK(n)` et `RESET(n)` la suspendent, la reprennent ou la relancent **depuis une
+  autre action synchrone**.
+- **Syntaxe** :
+  ```gcode
+  CANCEL(<n>)                  ; dans le programme
+  ID=<m> <condition> DO LOCK(<n>)     ; dans une action synchrone
+  ID=<m> <condition> DO UNLOCK(<n>)
+  ID=<m> <condition> DO RESET(<n>)
+  ```
+- **Paramètres** :
+
+  | Instruction | Effet (*Actions synchrones* §3.10) | Où l'écrire |
+  |---|---|---|
+  | `CANCEL(n)` | Supprime l'action `n` ; un positionnement en cours est terminé | Programme seulement |
+  | `LOCK(n)` | Suspend l'action `n` ; un positionnement en cours est interrompu | Action synchrone seulement |
+  | `UNLOCK(n)` | Reprend l'action suspendue ; le positionnement interrompu continue | Action synchrone seulement |
+  | `RESET(n)` | Relance l'action `n` (un cycle technologique repart de son 1er bloc) ; une action `WHEN` déjà exécutée ne l'est plus | Action synchrone seulement |
+
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N05 ID=2 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[2]=1
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N05 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=$AC_MARKER[1]+1   ; compte les cycles lents
+  N06 ID=2 WHEN $AA_IW[X] > 50 DO LOCK(1)    ; apres X50, l'action 1 est suspendue
+  N10 G0 Z20.000             ; monter sur place (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
-  N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
+  N30 G0 X0.000 Y0.000 Z1.000                ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N40 G1 X100.000 Y0.000 Z1.000 F2000
+  N40 G1 X100.000 Y0.000 Z1.000 F2000        ; avance : technologie TRUMPF, F d'exemple
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N50 G0 X100.000 Y0.000 Z20.000   ; degagement
-  N90 CANCEL(2)               ; fin de l'action ID=2, et d'elle seule
+  N50 G0 X100.000 Y0.000 Z20.000             ; degagement
+  N90 CANCEL(1)                              ; suppression depuis le programme
+  N95 CANCEL(2)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N05 ID=2 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[2]=1
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
-  N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
-  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  N05 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=$AC_MARKER[1]+1
+  N06 ID=2 WHEN $AA_IW[X] > 50 DO LOCK(1)    ; suspendre l'action 1 a mi-contour
+  N10 G0 Z20.000   ; monter sur place
+  N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000  ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  N40 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
-  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
-  N90 CANCEL(2)               ; fin de l'action ID=2, et d'elle seule
+  N50 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degager, angles repetes
+  N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000    ; tete verticale
+  N90 CANCEL(1)
+  N95 CANCEL(2)
   ```
-- **Où l'insérer** : à la fin de la zone de programme où l'action doit agir.
+- **Où l'insérer** : `CANCEL` dans le programme, après le dernier contour où l'action
+  doit agir ; `LOCK` / `UNLOCK` / `RESET` dans la partie `DO` d'une autre action :
+  ```gcode
+  N10 G0 Z20.000             ; valeur d'exemple
+  N15 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=1   ; avant le contour
+  N20 G0 X10.000 Y10.000 Z20.000
+  N30 G0 X10.000 Y10.000 Z1.000              ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X60.000 Y10.000 Z1.000 F2000        ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N50 G0 X60.000 Y10.000 Z20.000
+  N60 CANCEL(1)                              ; apres le contour
+  N70 M30
+  ```
 - **Pièges** :
-  - un `CANCEL` sans argument supprime **toutes** les actions modales du
-  programme, y compris d'éventuelles actions constructeur. ⚠️
+  - **`LOCK(1)` seul dans le programme n'est pas permis** : `LOCK`, `UNLOCK` et
+    `RESET` ne s'écrivent que dans une action synchrone ; à l'inverse, `CANCEL` ne
+    s'écrit que dans le programme (*Notions complémentaires*, liste des instructions,
+    colonnes « programme » / « action synchrone »).
+  - Le manuel ne décrit que la forme `CANCEL(<n>)` : ⚠️ ne pas compter sur un `CANCEL`
+    sans numéro.
+  - Le constructeur peut **protéger** ses actions (MD11500 / MD21240, §3.9) : elles ne
+    peuvent alors être ni écrasées, ni supprimées, ni suspendues. Ne jamais viser un
+    numéro de la plage constructeur (1000 à 1199).
+  - En 3D, suspendre une action au milieu d'un contour qui pivote change son effet en
+    cours de trajectoire : la condition (`$AA_IW[X] > 50`) porte sur un axe, pas sur
+    l'orientation de la tête.
 - **Disponibilité** : Siemens standard.
-- **Statut** : ✅ / ⚠️ effet sur les actions TRUMPF.
-- **Source** : idem.
+- **Statut** : ✅ instructions et lieu d'écriture / ⚠️ actions protégées par TRUMPF.
+- **Source** : SIEMENS, *SINUMERIK 840D sl — Actions synchrones*, Description
+  fonctionnelle 01/2015, §3.9 (actions protégées), §3.10 (`LOCK`, `UNLOCK`, `RESET`,
+  `CANCEL`) ; *Notions complémentaires* 03/2013, liste des instructions.
 
 ---
 
@@ -180,7 +239,7 @@ Pour une sortie qui suit vraiment la vitesse, voir `FCTDEF` / `SYNFCT` dans
   ```gcode
   N10 $AC_MARKER[1]=0                           ; compteur a zero
   N20 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1]=$AC_MARKER[1]+1   ; cycles a vitesse basse (unite a verifier)
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -195,7 +254,7 @@ Pour une sortie qui suit vraiment la vitesse, voir `FCTDEF` / `SYNFCT` dans
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 $AC_TIMER[1]=0                            ; chronometre demarre
-  N20 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N20 G0 Z20.000    ; monter sur place
   N30 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc

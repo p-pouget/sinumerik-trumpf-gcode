@@ -28,7 +28,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   DEFINE COUPE AS G1 G94 F2000                  ; macro en tete de programme
-  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -40,7 +40,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   DEFINE COUPE AS G1 G94 F2000                  ; macro en tete de programme
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z20.000    ; monter sur place
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -72,7 +72,7 @@
 
 ## Cas pratique : correctif en `X` calculé selon l'angle de `C1`
 
-Statut : 🔧 technique testée sur machine par l'utilisateur (décembre 2026). Les valeurs
+Statut : 🔧 technique testée sur machine par l'auteur (décembre 2026). Les valeurs
 ci-dessous sont des **valeurs d'exemple** : les écarts réels se mesurent sur chaque
 machine et ne sont pas publiés ici.
 
@@ -102,7 +102,7 @@ avec `K` = la moitié de l'écart maximal. Exemple avec `K = 0.1` (valeur d'exem
 
 ```gcode
 DEFINE CORR_X AS (-0.1*(1+COS($P_EP[C1])))   ; K = 0.1 : VALEUR D'EXEMPLE
-N10 G0 X=IC(0) Y=IC(0) Z50.000               ; monter sur place (valeur d'exemple)
+N10 G0 Z50.000               ; monter sur place (valeur d'exemple)
 N20 G0 X40.000 Y0.000 Z50.000 C1=DC(90)      ; C1 programme AVANT d'utiliser CORR_X
 N30 G0 X=40+CORR_X Y0.000 Z50.000            ; X corrige pour C1 = 90
 ```

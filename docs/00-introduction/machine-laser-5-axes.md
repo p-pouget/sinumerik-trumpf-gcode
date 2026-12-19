@@ -90,7 +90,7 @@ optique**. ⚠️ Le type et la puissance de la source de votre machine sont à 
   directement sur la commande. ⚠️ Les fonctions disponibles sur votre machine sont à
   vérifier.
 
-Voir aussi [Spécificités d'une machine 5 axes](../03-trumpf/decoupe/specificites-5-axes.md).
+Voir aussi [Spécificités d'une machine 5 axes](../03-trumpf/decoupe/1-sources-publiques/specificites-5-axes.md).
 
 ## Ce que ça implique pour la programmation
 

@@ -1,32 +1,35 @@
-# Run MyVirtual Machine
+# Run MyVirtual Machine et SinuTrain
 
-[← Run MyCC](run-mycc.md) · Suivant : [06 — Sécurité →](../06-securite-bonnes-pratiques.md)
+[← Run MyCC](run-mycc.md) · Suivant : [SINUMERIK Operate →](sinumerik-operate.md)
 
-## À quoi ça sert
+## Run MyVirtual Machine
 
-**Run MyVirtual Machine** fait partie de l'offre de **jumeau numérique** de Siemens.
-Une **CN virtuelle**, qui reproduit le comportement de la commande réelle, tourne sur
-un PC. Selon la variante, elle s'accompagne d'un modèle 3D de la machine pour
-détecter les collisions. On y teste les programmes **hors ligne**, sans
-immobiliser la machine.
+Plateforme de **jumeau numérique** pour les commandes SINUMERIK : elle fait tourner, sur
+un PC de bureau, une machine-outil virtuelle fondée sur le **logiciel CN et automate
+d'origine** de Siemens, avec une **simulation 3D** de la cinématique et de l'enlèvement de
+matière. Usages annoncés : préparer des programmes hors machine, **détecter des
+collisions**, former les opérateurs sur l'interface d'origine, calculer des temps de cycle.
 
-Pour être fidèle, la CN virtuelle doit être configurée avec les **données de la
-machine réelle** (archive de mise en service).
+- Prix et licences : sur demande commerciale (pas de prix public).
+- ⚠️ Pour représenter **votre** machine, le jumeau a besoin de son modèle (cinématique,
+  configuration) : cela dépend du constructeur, ici TRUMPF.
 
-## Alternative pour apprendre : SinuTrain
+## SinuTrain
 
-**SinuTrain for SINUMERIK Operate** est un logiciel de formation Siemens, qui existe
-en version gratuite limitée. Il permet de **tester la syntaxe des programmes de ce
-dépôt** (variables, boucles, sous-programmes, fichiers) sur un PC. ⚠️ Il ne contient
-**ni les cycles TRUMPF, ni la cinématique de la machine**. Il ne remplace donc pas
-une simulation sur la machine.
+**SinuTrain for SINUMERIK Operate** est la version **formation** : la commande d'origine
+sur PC, pour apprendre à utiliser et programmer une SINUMERIK. Le site Siemens propose en
+téléchargement plusieurs versions (V4.95 Ed.2, V4.93, V4.8 Ed.2) ; des paquets formation
+et des versions complètes commerciales sont vendus par un revendeur. La gratuité et les
+limites de la version téléchargeable ne sont pas précisées sur la page consultée.
 
-## Points d'attention
+## Pour ce dépôt
 
-- ⚠️ Produits sous licence (sauf SinuTrain en version limitée).
-- L'archive de la machine contient des **paramètres machine et des données TRUMPF
-  confidentiels** : elle ne doit jamais être publiée.
-- La simulation ne vaut que si le modèle est fidèle (cycles constructeur, montages).
+Ces outils servent à tester la **syntaxe** d'un programme. Ils ne valident pas un
+programme pour la machine TRUMPF sans sa configuration (cinématique, vireur `C1`, cycles
+`TC_`) : voir la note de l'[index des exemples](../../exemples/README.md).
 
-**Statut** : ⚠️
-**Source** : SIEMENS, documentation *Run MyVirtual Machine* et *SinuTrain* (site Siemens).
+**Statut** : ✅ description et usages (pages produit Siemens) / ⚠️ modèle de la machine
+TRUMPF, licences, limites de SinuTrain.
+**Source** : SIEMENS, page [Run MyVirtual Machine](https://www.siemens.com/en-gb/products/sinumerik/run-my-virtual-machine/), fiche
+[SinuTrain / Run MyVirtual Machine](https://resources.sw.siemens.com/en-US/fact-sheet-sinutrain-run-myvirtual-machine/), page [CNC4you](https://www.siemens.com/global/en/products/automation/topic-areas/solutions-for-machine-tools/cnc4you.html) (consultées en décembre
+2026).

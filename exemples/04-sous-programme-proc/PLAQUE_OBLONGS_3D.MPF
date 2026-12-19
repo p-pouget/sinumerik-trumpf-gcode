@@ -20,7 +20,7 @@
 ; AXES      : X, Y, Z, tete B et C, vireur C1
 ; DEPOT     : sinumerik-trumpf-gcode / exemples / 04
 ; ------------------------------------------------------------
-; HYPOTHESES (a adapter, voir docs/03-trumpf/a-verifier.md) :
+; HYPOTHESES (a adapter, voir etat-des-verifications.md) :
 ;  - tube pose selon X, C1 tourne autour de l'axe du tube ;
 ;  - origine G54 sur l'axe du tube : dessus du tube en Y0 Z=RAYON_TUBE ;
 ;  - convention des angles de tete : voir OBLONG_TUBE.SPF.
@@ -50,18 +50,18 @@ N30 TRANS                    ; aucun frame programmable au depart
 
 ; --- 3. Un oblong par position angulaire ---------------------
 ;                 LONG LARG ANGLE  (ANGLE 0 = le long du tube, 90 = autour)
-N95 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
-N100 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(0)
+N95 G0 Z=RAYON_TUBE+HAUT_SECU   ; monter sur place AVANT tout autre mouvement
+N100 G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(0)
 N110 OBLONG_TUBE(40,  10,  0,   RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
-N200 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(90) ; tete degagee, tube tourne
+N200 G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(90) ; tete degagee, tube tourne
 N210 OBLONG_TUBE(40,  10,  90,  RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
-N300 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(180)
+N300 G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(180)
 N310 OBLONG_TUBE(50,  12,  45,  RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
-N400 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(270)
+N400 G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(270)
 N410 OBLONG_TUBE(30,  8,   -30, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
 
 ; --- 4. Fin ---------------------------------------------------
-N900 G0 X=POS_X Y0 Z=RAYON_TUBE+50 B0 C90
+N900 G0 X=POS_X Y0.000 Z=RAYON_TUBE+50 B0.000 C90.000
 N920 TRANS
 N930 OVRRAP=100
 N940 M30

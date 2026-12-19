@@ -1,0 +1,77 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : CONTROLES_2D.MPF
+; BUT       : verifier, avant de couper, l'origine active et les
+;             parametres du programme ; s'arreter avec une alarme
+;             claire si quelque chose ne va pas.
+; VERSION   : 2D = tole a plat (X Y Z, tete verticale)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z (tete verticale). Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 07
+; ------------------------------------------------------------
+; Alarmes utilisateur 65000 a 65004 : numeros d'exemple, textes a
+; configurer sur la commande (voir README).
+; ------------------------------------------------------------
+
+DEF REAL LARGEUR   = 80.0    ; largeur de la piece : VALEUR D'EXEMPLE
+DEF REAL LARG_MAX  = 500.0   ; largeur maximale admise : VALEUR D'EXEMPLE
+DEF BOOL OK        = TRUE    ; reste vrai si tous les controles passent
+DEF BOOL EXISTE
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G64                  ; PAS de G54 ici : on controle l'origine active
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Controles (avant tout mouvement) -------------------------
+N30 IF $P_UIFRNUM <> 1            ; 1 = G54 (0 = G500, 2 = G55...)
+N40   MSG("Origine active differente de G54")
+N50   SETAL(65000)
+N55   OK = FALSE
+N60 ENDIF
+N62 IF ($P_UIFR[1,X,TR] == 0) AND ($P_UIFR[1,Y,TR] == 0)   ; G54 jamais reglee ?
+N64   SETAL(65004)
+N66   OK = FALSE
+N68 ENDIF
+N70 IF (LARGEUR <= 0) OR (LARGEUR > LARG_MAX)
+N80   SETAL(65001)                ; largeur hors limites
+N85   OK = FALSE
+N90 ENDIF
+N100 IF (HAUT_COUPE < 0.3) OR (HAUT_COUPE > 5)   ; bornes d'exemple
+N110   SETAL(65002)               ; hauteur de coupe incoherente
+N115   OK = FALSE
+N120 ENDIF
+N130 EXISTE = ISVAR("$AC_MARKER[1]")   ; la variable existe-t-elle sur cette commande ?
+N140 IF EXISTE == FALSE
+N150   SETAL(65003)
+N155   OK = FALSE
+N160 ENDIF
+
+; --- Decoupe seulement si tout est bon ------------------------
+N200 IF OK == TRUE
+N210   MSG("Controles OK")
+N220   G0 Z=HAUT_SECU    ; monter sur place
+N230   G0 X0.000 Y0.000 Z=HAUT_SECU
+N240   G0 X0.000 Y0.000 Z=HAUT_COUPE             ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N250   G1 X=LARGEUR Y0.000 Z=HAUT_COUPE F2000
+N260   G1 X=LARGEUR Y40.000 Z=HAUT_COUPE
+N270   G1 X0.000 Y40.000 Z=HAUT_COUPE
+N280   G1 X0.000 Y0.000 Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N290   G0 X0.000 Y0.000 Z=HAUT_SECU              ; remontee verticale
+N300 ENDIF
+
+; --- Fin ------------------------------------------------------
+N900 MSG()
+N920 OVRRAP=100
+N930 M30

@@ -1,0 +1,67 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : RELEVE_2D.MPF
+; BUT       : relever pendant un contour la duree de coupe, le nombre de
+;             cycles sous un seuil de vitesse et la vitesse maxi, avec des
+;             actions synchrones ; afficher le bilan a la fin.
+; VERSION   : 2D = tole a plat (X Y Z, tete verticale)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z (tete verticale). Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 16
+; ------------------------------------------------------------
+; Suite de l'exemple 05. Variables d'echange 1 a 3 : verifier
+; qu'elles ne servent pas deja a un cycle TRUMPF.
+; ------------------------------------------------------------
+
+DEF REAL DUREE, V_MAX
+DEF INT  NB_LENT
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Mise a zero et actions synchrones -----------------------
+N30 $AC_MARKER[1] = 0             ; compteur de cycles lents
+N40 $AC_PARAM[1]  = 0             ; vitesse maxi
+
+; --- Contour ---------------------------------------------------
+N95 G0 Z=HAUT_SECU    ; monter sur place AVANT tout autre mouvement
+N100 G0 X0.000 Y0.000 Z=HAUT_SECU
+N110 G0 X0.000 Y0.000 Z=HAUT_COUPE        ; descente verticale
+N115 $AC_TIMER[1] = 0             ; chronometre demarre
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N120 G1 X80.000 Y0.000 Z=HAUT_COUPE F3000
+; mesure a partir d'ici : ni les rapides, ni le demarrage
+N122 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1] = $AC_MARKER[1] + 1
+N124 ID=2 WHENEVER $AC_VACTW > $AC_PARAM[1] DO $AC_PARAM[1] = $AC_VACTW
+N130 G1 X80.000 Y50.000 Z=HAUT_COUPE
+N140 G1 X0.000 Y50.000 Z=HAUT_COUPE
+N142 CANCEL(1)
+N144 CANCEL(2)
+N150 G1 X0.000 Y0.000 Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N155 $AC_TIMER[1] = -1            ; chronometre arrete
+N160 G0 X0.000 Y0.000 Z=HAUT_SECU         ; remontee verticale
+
+; --- Bilan -----------------------------------------------------
+N300 STOPRE                       ; lire les valeurs apres la fin du mouvement
+N310 DUREE   = $AC_TIMER[1]
+N320 NB_LENT = $AC_MARKER[1]
+N330 V_MAX   = $AC_PARAM[1]
+N340 MSG("Coupe " << DUREE << " s, vitesse maxi " << V_MAX << ", cycles lents " << NB_LENT)
+N350 M0                           ; laisser le temps de lire
+N360 MSG()
+
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU         ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30

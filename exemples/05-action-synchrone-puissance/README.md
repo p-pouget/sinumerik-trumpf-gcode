@@ -42,17 +42,17 @@ vitesse  ▲   ___________      ___________
 
 | Notion | Où | Fiche |
 |---|---|---|
-| `ID=n WHENEVER … DO …` (action modale) | N50–N60 | [Actions synchrones](../../docs/02-sinumerik/actions-synchrones.md) |
-| `$AC_VACTW` (vitesse réelle) | N50–N60 | [Variables système](../../docs/02-sinumerik/variables-systeme.md) |
-| `$AC_MARKER[]`, `$AC_PARAM[]` (échange temps réel) | N30–N60, N310–N320 | [Actions synchrones](../../docs/02-sinumerik/actions-synchrones.md) |
-| `CANCEL(n)` | N200–N210 | [Actions synchrones](../../docs/02-sinumerik/actions-synchrones.md) |
+| `ID=n WHENEVER … DO …` (action modale) | N112–N114 | [Actions synchrones](../../docs/02-sinumerik/actions-synchrones.md) |
+| `$AC_VACTW` (vitesse réelle) | N112–N114 | [Variables système](../../docs/02-sinumerik/variables-systeme.md) |
+| `$AC_MARKER[]`, `$AC_PARAM[]` (échange temps réel) | N30–N40, N112–N114, N310–N320 | [Actions synchrones](../../docs/02-sinumerik/actions-synchrones.md) |
+| `CANCEL(n)` | N152–N154 | [Actions synchrones](../../docs/02-sinumerik/actions-synchrones.md) |
 | `STOPRE` **hors contour** pour lire le résultat | N300 | [Variables système](../../docs/02-sinumerik/variables-systeme.md) |
 
 ## Points clés
 
 ```gcode
-N50 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1] = 1
-N60 ID=2 WHENEVER $AC_VACTW > $AC_PARAM[2] DO $AC_PARAM[2] = $AC_VACTW
+N112 ID=1 WHENEVER $AC_VACTW < 500 DO $AC_MARKER[1] = 1
+N114 ID=2 WHENEVER $AC_VACTW > $AC_PARAM[2] DO $AC_PARAM[2] = $AC_VACTW
 ```
 
 - Les deux règles sont évaluées **à chaque cycle d'interpolation**, pendant que les
@@ -62,6 +62,8 @@ N60 ID=2 WHENEVER $AC_VACTW > $AC_PARAM[2] DO $AC_PARAM[2] = $AC_VACTW
 - On **lit** le résultat **après** le contour, avec `STOPRE`, car lire `$AC_…` dans un
   bloc normal arrête le prétraitement (voir
   [Variables système](../../docs/02-sinumerik/variables-systeme.md)).
+- Les actions sont déclarées **après l'amorce** et annulées **avant la sortie** : sinon, la
+  vitesse maxi serait celle du `G0`, et le seuil serait toujours franchi au démarrage.
 - On **annule** les actions modales (`CANCEL`) dès qu'elles ne servent plus.
 
 ## Où et comment l'utiliser

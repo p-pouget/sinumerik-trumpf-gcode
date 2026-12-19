@@ -59,7 +59,7 @@ on programme seulement les positions des axes rotatifs (voir
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G17 G90 G54
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; monter AVANT d'activer la transformation (valeur d'exemple)
+  N20 G0 Z20.000   ; monter AVANT d'activer la transformation (valeur d'exemple)
   N30 TRAORI                  ; a partir d'ici, X Y Z = pointe de l'outil
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
@@ -73,7 +73,7 @@ on programme seulement les positions des axes rotatifs (voir
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90 G54
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; monter AVANT d'activer la transformation (valeur d'exemple)
+  N20 G0 Z20.000   ; monter AVANT d'activer la transformation (valeur d'exemple)
   N30 TRAORI                  ; a partir d'ici, X Y Z = pointe de l'outil
   N40 ORIWKS                  ; orientation dans le repere piece
   N50 G0 X0.000 Y0.000 Z20.000
@@ -108,8 +108,6 @@ on programme seulement les positions des axes rotatifs (voir
 
 ---
 
----
-
 ### A3= B3= C3= — Orientation par vecteur
 
 - **Rôle** : donner l'orientation de l'outil par les composantes d'un **vecteur de
@@ -123,7 +121,7 @@ on programme seulement les positions des axes rotatifs (voir
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -135,7 +133,7 @@ on programme seulement les positions des axes rotatifs (voir
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -159,8 +157,6 @@ on programme seulement les positions des axes rotatifs (voir
 
 ---
 
----
-
 ### ORIWKS / ORIMKS — Référence de l'orientation
 
 - **Rôle** : choisir dans quel repère l'orientation est interpolée : pièce
@@ -170,7 +166,7 @@ on programme seulement les positions des axes rotatifs (voir
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORIWKS                  ; orientation dans le repere piece
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -183,7 +179,7 @@ on programme seulement les positions des axes rotatifs (voir
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORIWKS                  ; orientation dans le repere piece
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -208,8 +204,6 @@ on programme seulement les positions des axes rotatifs (voir
 
 ---
 
----
-
 ### ORIAXES / ORIVECT / ORIPLANE — Interpolation de l'orientation
 
 - **Rôle** : choisir **comment l'orientation change** entre le début et la fin d'un bloc.
@@ -229,7 +223,7 @@ on programme seulement les positions des axes rotatifs (voir
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORIVECT                 ; rotation du vecteur outil sur un grand cercle
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -242,7 +236,7 @@ on programme seulement les positions des axes rotatifs (voir
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORIVECT                 ; rotation du vecteur outil sur un grand cercle
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -262,8 +256,6 @@ on programme seulement les positions des axes rotatifs (voir
 - **Disponibilité** : avec la transformation 5 axes (option).
 - **Statut** : ✅ / ⚠️ paramétrage de la machine.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, §6.2.6 et §6.2.7.
-
----
 
 ---
 
@@ -291,7 +283,7 @@ on programme seulement les positions des axes rotatifs (voir
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORIPATH                 ; orientation relative a la trajectoire
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -304,7 +296,7 @@ on programme seulement les positions des axes rotatifs (voir
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORIPATH                 ; orientation relative a la trajectoire
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -329,8 +321,6 @@ on programme seulement les positions des axes rotatifs (voir
 
 ---
 
----
-
 ### ORISON / ORISOF — Lissage de l'orientation
 
 - **Rôle** : lisser les **oscillations de l'orientation** sur plusieurs blocs, pour un
@@ -347,7 +337,7 @@ on programme seulement les positions des axes rotatifs (voir
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORISON                  ; lissage de l'orientation
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -363,7 +353,7 @@ on programme seulement les positions des axes rotatifs (voir
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORISON                  ; lissage de l'orientation
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -391,8 +381,6 @@ on programme seulement les positions des axes rotatifs (voir
 
 ---
 
----
-
 ### FGROUP — Axes de référence de l'avance
 
 - **Rôle** : définir quels axes déterminent l'avance sur la trajectoire. Cela compte
@@ -401,7 +389,7 @@ on programme seulement les positions des axes rotatifs (voir
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 FGROUP(X, Y, Z)         ; F porte sur X, Y, Z
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -413,7 +401,7 @@ on programme seulement les positions des axes rotatifs (voir
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 FGROUP(X, Y, Z)         ; F porte sur X, Y, Z ; B suit et arrive en meme temps
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -423,14 +411,13 @@ on programme seulement les positions des axes rotatifs (voir
   N90 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
   N95 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
+- **Où l'insérer** : avant le contour, laser éteint, en même temps que l'avance `F`.
 - **Pièges** :
   - ⚠️ sous `TRAORI`, l'avance porte sur la pointe de l'outil. Le
   comportement exact est à vérifier dans le manuel.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ interaction avec `TRAORI`.
 - **Source** : SIEMENS, *840D sl — Notions de base*, §7.1 (`FGROUP`).
-
----
 
 ---
 
@@ -446,7 +433,7 @@ on programme seulement les positions des axes rotatifs (voir
 - **Exemple 2D** (plan incliné, tête fixe) :
   ```gcode
   ; CYCLE800(...)   genere par le masque de saisie : ne pas ecrire a la main
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite dans le plan incline (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite dans le plan incline (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -458,7 +445,7 @@ on programme seulement les positions des axes rotatifs (voir
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; CYCLE800(...)   genere par le masque de saisie : ne pas ecrire a la main
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -479,8 +466,6 @@ on programme seulement les positions des axes rotatifs (voir
 - **Disponibilité** : cycle standard Siemens, selon la configuration de la machine.
 - **Statut** : ⚠️ disponibilité sur la machine.
 - **Source** : SIEMENS, *SINUMERIK 840D sl — Cycles / Cycles de mesure*, pivotement (`CYCLE800`).
-
----
 
 ---
 
@@ -529,7 +514,7 @@ peut aussi lisser l'orientation, avec une tolérance d'orientation réglable
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORIRESET(0, 0)           ; axes d'orientation a 0 (tete verticale supposee)
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -543,7 +528,7 @@ peut aussi lisser l'orientation, avec une tolérance d'orientation réglable
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 ORIRESET(0, 0)           ; axes d'orientation a 0 avant de pivoter
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -577,7 +562,7 @@ peut aussi lisser l'orientation, avec une tolérance d'orientation réglable
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 PTP                      ; approche point a point
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -592,7 +577,7 @@ peut aussi lisser l'orientation, avec une tolérance d'orientation réglable
   ```gcode
   ; transformation 5 axes active (voir TRAORI)
   N10 PTP                      ; approche point a point (passage pres de la verticale)
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -612,3 +597,93 @@ peut aussi lisser l'orientation, avec une tolérance d'orientation réglable
 - **Disponibilité** : Avec la transformation 5 axes (option).
 - **Statut** : ✅ / ⚠️ disponibilité sur la machine.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §6.9.
+
+---
+
+### ORIC / ORID / OSOF / OSC / OSS / OSSE / OSD / OST — Changement et lissage d'orientation
+
+- **Rôle** : régler comment la tête change d'orientation aux angles du contour
+  (`ORIC`, `ORID`) et comment la CN lisse les variations d'orientation d'un bloc à
+  l'autre (`OSOF` … `OST`).
+- **Syntaxe** :
+  ```gcode
+  ORIC        ; orientation et trajectoire en meme temps (angle exterieur)
+  ORID        ; orientation puis trajectoire, l'une apres l'autre
+  OSOF        ; pas de lissage d'orientation
+  OSC         ; orientation constante
+  OSS         ; lissage au debut du bloc
+  OSSE        ; lissage au debut et a la fin du bloc
+  OSD         ; lissage sur une distance (donnee de reglage SD42674)
+  OST         ; lissage avec une tolerance d'angle (donnee de reglage SD42676)
+  ```
+- **Paramètres** :
+
+  | Instruction | Effet (*Notions complémentaires* §9.6) |
+  |---|---|
+  | `ORIC` | À un angle extérieur, le changement d'orientation se fait **pendant** l'arc inséré |
+  | `ORID` | Les blocs d'orientation s'exécutent **à la fin** du premier bloc, sans mouvement de trajectoire ; l'arc est ensuite parcouru à orientation constante |
+  | `OSOF` / `OSC` / `OSS` / `OSSE` | Pas de lissage, orientation constante, lissage au début, au début et à la fin |
+  | `ORIS` | Vitesse de changement d'orientation, en degrés par mm, pour `OSS` et `OSSE` |
+  | `OSD` / `OST` | Lissage selon une distance ou une tolérance d'angle (réglées par données de réglage) |
+
+  `OSOF`, `OSC`, `OSS`, `OSSE`, `OSD` et `OST` forment un même groupe G (34) : un seul
+  est actif à la fois, et il est modal.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 OSOF                                      ; tete verticale : aucun lissage a faire
+  N20 G0 Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 X0.000 Y0.000 Z20.000
+  N40 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X100.000 Y0.000 Z1.000 F2000           ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X100.000 Y0.000 Z20.000                ; degager
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  ; transformation 5 axes active (voir TRAORI)
+  N10 OST                                       ; lissage d'orientation par tolerance d'angle
+  N20 G0 Z20.000   ; monter sur place
+  N30 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X30.000 Y0.000 Z1.000 B10.000 C0.000 F1500   ; la tete pivote en coupant
+  N60 G1 X60.000 Y0.000 Z1.000 B11.000 C2.000         ; petits ecarts d'orientation lisses
+  N70 G1 X90.000 Y0.000 Z1.000 B20.000 C0.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X90.000 Y0.000 Z20.000 B20.000 C0.000  ; degager, angles repetes
+  N90 G0 X90.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N100 OSOF                                     ; fin du lissage
+  ```
+- **Où l'insérer** : avant la portion 5 axes concernée ; revenir à `OSOF` après :
+  ```gcode
+  ; transformation 5 axes active (voir TRAORI)
+  N10 G0 Z20.000   ; valeur d'exemple
+  N20 OST                                       ; avant la portion 5 axes
+  N30 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X50.000 Y0.000 Z1.000 B15.000 C0.000 F1500   ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X50.000 Y0.000 Z20.000 B15.000 C0.000
+  N70 G0 X50.000 Y0.000 Z20.000 B0.000 C0.000
+  N80 OSOF                                      ; apres la portion
+  N90 M30
+  ```
+- **Pièges** :
+  - `ORIC` / `ORID` concernent l'**arc inséré aux angles extérieurs** par la correction
+    d'outil 3D (voir la fiche `CUT3DC`) ; sans elle, ils n'ont pas d'objet.
+  - `OSD` / `OST` ajoutent le lissage aux blocs d'origine, sans créer de bloc à part ;
+    ils ne lissent pas un passage entre interpolation vectorielle et interpolation des
+    axes rotatifs : utiliser alors `G641`/`G642` (§9.6).
+  - Les tolérances de `OSD` / `OST` viennent de données de réglage : ⚠️ valeurs sur la
+    machine à vérifier.
+  - ⚠️ Le manuel décrit ces instructions pour une orientation programmée sous
+    transformation 5 axes ; leur effet avec `B`/`C` programmés directement, sans
+    transformation, n'est pas décrit.
+- **Disponibilité** : avec la transformation 5 axes (option).
+- **Statut** : ✅ instructions / ⚠️ effet sans transformation, réglages de la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, §9.6.

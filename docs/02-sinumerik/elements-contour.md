@@ -28,7 +28,7 @@ raccordement. Elles agissent **dans le plan actif**.
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -40,7 +40,7 @@ raccordement. Elles agissent **dans le plan actif**.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -78,7 +78,7 @@ raccordement. Elles agissent **dans le plan actif**.
 - **Paramètres** : `RND=` rayon de l'arrondi ; `FRC=` avance facultative.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -90,7 +90,7 @@ raccordement. Elles agissent **dans le plan actif**.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -110,7 +110,7 @@ raccordement. Elles agissent **dans le plan actif**.
     décrite : si la tête doit pivoter dans l'angle, écrire cet élément explicitement.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
-- **Source** : idem `CHF`.
+- **Source** : SIEMENS, *840D sl — Notions de base*, §9.12 (`CHF`, `CHR`, `RND`, `RNDM`, `FRC`, `FRCM`).
 
 ---
 
@@ -125,12 +125,12 @@ raccordement. Elles agissent **dans le plan actif**.
 - **Paramètres** : `RNDM=` rayon ; `FRCM=` avance modale facultative.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N40 RNDM=3                  ; tous les coins suivants en R3
+  N40 RNDM=3                  ; arrondis R3 entre les blocs suivants (pas au point de depart)
   N50 G1 X50.000 Y0.000 Z1.000 F2000
   N60 X50.000 Y30.000 Z1.000
   N70 X0.000 Y30.000 Z1.000
@@ -141,12 +141,12 @@ raccordement. Elles agissent **dans le plan actif**.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N40 RNDM=3                  ; tous les coins suivants en R3
+  N40 RNDM=3                  ; arrondis R3 entre les blocs suivants (pas au point de depart)
   N50 G1 X50.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
   N60 X50.000 Y30.000 Z1.000 B20.000 C0.000   ; B reste a 20 dans les arrondis
   N70 X0.000 Y30.000 Z1.000 B20.000 C0.000
@@ -164,7 +164,7 @@ raccordement. Elles agissent **dans le plan actif**.
     éviter sur un contour où la tête pivote à chaque angle.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
-- **Source** : idem `CHF`.
+- **Source** : SIEMENS, *840D sl — Notions de base*, §9.12 (`CHF`, `CHR`, `RND`, `RNDM`, `FRC`, `FRCM`).
 
 ---
 
@@ -179,29 +179,31 @@ raccordement. Elles agissent **dans le plan actif**.
 - **Paramètres** : `ANG=` angle en degrés, mesuré depuis l'abscisse positive du plan.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N40 G1 X40.000 Y0.000 Z1.000 ANG=30 F2000   ; droite a 30 deg jusqu'a X=40 (Y calcule)
+  N40 G1 X40.000 Z1.000 ANG=30 F2000   ; droite a 30 deg jusqu'a X=40 : la CN calcule Y = 23.094
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N90 G0 X40.000 Y0.000 Z20.000   ; degagement
+  N90 G0 Z20.000                   ; degagement
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N40 G1 X40.000 Y0.000 Z1.000 B20.000 C0.000 ANG=30 F2000   ; droite a 30 deg, la tete pivote en coupant (B change)
+  N40 G1 X40.000 Z1.000 B20.000 C0.000 ANG=30 F2000   ; droite a 30 deg, la tete pivote en coupant (B change)
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N90 G0 X40.000 Y0.000 Z20.000 B20.000 C0.000   ; degagement
-  N95 G0 X40.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N90 G0 Z20.000                   ; degagement, angles inchanges
+  N95 G0 B0.000 C0.000             ; tete verticale
   ```
 - **Où l'insérer** : dans un contour coté par angles (plans de tôlerie).
 - **Pièges** :
+  - **Ne pas écrire les deux cotes** : donner `X` ou `Y`, jamais les deux. C'est une exception
+    au format « tous les axes dans chaque bloc » des exemples de ce dépôt.
   - Un angle de 90° avec une cote `X`, ou de 0° avec une cote `Y`, n'a pas de
     solution.
   - `ANG` sert aussi dans les **définitions de contour** sur plusieurs blocs (droite
@@ -211,4 +213,4 @@ raccordement. Elles agissent **dans le plan actif**.
     confirmer en simulation.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ définitions de contour multi-blocs.
-- **Source** : SIEMENS, *840D sl — Notions de base*, §9.9 (définitions de contour).
+- **Source** : SIEMENS, *840D sl — Notions de base*, §9.9.2 (droite avec un angle).

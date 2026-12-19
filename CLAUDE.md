@@ -1,6 +1,6 @@
 # CLAUDE.md — règles du projet
 
-Référentiel public, **en français**, du langage CN SINUMERIK 840D sl et des cycles
+Référentiel public, **en français**, du langage CN SINUMERIK (basé sur la doc 840D sl) et des cycles
 Trumpf `TC_…`, contexte : une machine laser 5 axes TRUMPF (découpe 2D/3D et
 soudage), dont le modèle n'est volontairement pas cité. Sert de référence personnelle et de démonstration professionnelle.
 
@@ -8,7 +8,7 @@ soudage), dont le modèle n'est volontairement pas cité. Sert de référence pe
 
 1. **Exactitude avant tout.** N'invente aucune instruction, variable système,
    paramètre machine, argument de cycle ou valeur par défaut. En cas de doute :
-   statut ⚠️ **et** une ligne dans `docs/03-trumpf/a-verifier.md`.
+   statut ⚠️ **et** une ligne dans `etat-des-verifications.md` (racine du dépôt).
 2. **Statut sur chaque fiche** : `✅ vérifié dans la doc officielle` (avec source
    précise : manuel, chapitre, édition) ou `⚠️ à vérifier sur machine`. Jamais de ✅
    sans source.
@@ -43,6 +43,36 @@ soudage), dont le modèle n'est volontairement pas cité. Sert de référence pe
 (Sans accents dans les fichiers CN pour éviter les problèmes d'encodage sur la
 commande.)
 
+## État du projet et reprise du travail
+
+**Projet terminé pour le moment (décembre 2026).** Reste à faire : la section « À faire » du
+`README.md` (publication du serveur MCP sur npm, par l'utilisateur).
+
+| Partie | État |
+|---|---|
+| `docs/` | 148 fiches dans 01 et 02, introduction, TRUMPF, Fanuc, sujets avancés, sécurité |
+| `exemples/` | 34 exemples, 71 programmes ; aucun testé en simulation ni sur machine |
+| `mcp/` | Serveur MCP, cinq outils, testé avec un client automatique et deux IA locales |
+| `etat-des-verifications.md` | Points ⚠️ à confirmer, par thème |
+
+**Pour reprendre** :
+
+1. Lire ce fichier, puis `README.md` et, pour le serveur, `mcp/README.md`.
+2. `npm install` (une fois), puis `npm test` : tout doit passer **avant** de commencer.
+3. Faire un récapitulatif court et attendre l'accord de l'utilisateur avant un gros chantier.
+4. `npm test` de nouveau à la fin, puis la liste de contrôle en bas de ce fichier.
+
+**Entretien courant** :
+
+| Situation | À faire |
+|---|---|
+| Un point ⚠️ est confirmé | Statut ✅ avec la source, ou 🔧 avec le mois ; déplacer sa ligne dans « Confirmé » |
+| Nouvelle fiche | Vérifier **d'abord** dans le manuel ; modèle ci-dessous ; l'ajouter au README de sa section, à `docs/README.md` et au `README.md` |
+| Nouvel exemple | Numéro suivant ; `_2D` et `_3D` ; README ; l'ajouter aux deux index |
+| Fausse alerte du vérificateur | Corriger la règle et ajouter un test qui ne doit pas la déclencher |
+| Dépendances du serveur | `npm outdated`, mettre à jour, `npm test` |
+| Nouvelle version publiée | Changer `version` dans `package.json` ; l'utilisateur lance `npm publish` |
+
 ## Modèle de fiche
 
 Chaque instruction documentée dans `docs/` suit ce modèle :
@@ -70,9 +100,7 @@ généraux), Disponibilité, Statut, Source. Pas de section Paramètres inventé
 
 ## Langue et style
 
-- Tout en **français** (docs, commentaires CN, docstrings, messages de commit).
-  Les identifiants Python peuvent rester en anglais ou en français, mais un seul
-  choix par module.
+- Tout en **français** (docs, commentaires CN, messages de commit).
 - Termes techniques : la première occurrence est expliquée et ajoutée à
   `references/glossaire.md`.
 - Organisation du plus simple au plus avancé ; liens relatifs entre fiches.
@@ -89,14 +117,13 @@ généraux), Disponibilité, Statut, Source. Pas de section Paramètres inventé
   (`.SPF`) gardent un nom sans suffixe, car ils servent aux deux versions ; extension `.MPF` (programme principal) ou `.SPF` (sous-programme).
   Ex. : `MAIN_2D.MPF`, `LOG_PIECE.SPF`.
 - **Variables CN** : deux lettres (ou `_`) en tête, 31 caractères au plus, jamais une
-  adresse CN (`I`, `J`, `R`, `T`, `X0`…) : `POS_X`, `COL`, `NB_PIECES`.
+  adresse CN (`I`, `J`, `R`, `T`, `X0`…) ni une instruction (`ANG`, `THETA`) : `POS_X`, `COL`, `NB_PIECES`.
 - **Références aux manuels** : citer la section, par exemple « *Notions de base*, §9.4 ».
   Les numéros renvoient aux éditions anglaises 03/2013 (voir `references/sources.md`).
-- **Python** : modules `snake_case.py`, tests dans `outils/tests/test_*.py`.
 
 ## Code CN (exemples)
 
-- Syntaxe SINUMERIK 840D sl : commentaires `;`, fichiers `.MPF`/`.SPF`.
+- Syntaxe SINUMERIK (telle que décrite dans la doc 840D sl) : commentaires `;`, fichiers `.MPF`/`.SPF`.
 - Commenter chaque bloc significatif ; en-tête avec programme, but, prérequis
   (origine, outil/technologie, plan de travail), axes utilisés et, en 3D, un
   avertissement renforcé (risque de collision, tête qui pivote, vireur qui tourne).
@@ -109,11 +136,15 @@ généraux), Disponibilité, Statut, Source. Pas de section Paramètres inventé
 - **Format des lignes (comme un programme FAO), en 2D et en 3D** : dans les programmes
   et dans les exemples des fiches (Exemple 2D, Exemple 3D, Où l'insérer), **chaque bloc
   de déplacement donne tous les axes** : `X Y Z` en 2D, `X Y Z B C` en 3D (et `C1`
-  quand le tube tourne), approche et dégagement compris ; pas de `G0 Z…` ni de
-  `G0 B0 C0` seuls. **Une ligne = un mouvement** : ne jamais fusionner une montée ou une
+  quand le tube tourne), approche et dégagement compris. **Une ligne = un mouvement** : ne jamais fusionner une montée ou une
   descente en `Z` avec un déplacement en `X`/`Y` (pas de diagonale vers la tôle). Premier
-  mouvement d'un programme : monter sur place (`G0 X=IC(0) Y=IC(0) Z…`, et
-  `B=IC(0) C=IC(0)` en 3D). Position inconnue (début de sous-programme) : `IC(0)`.
+  mouvement d'un programme, ou position inconnue (sous-programme) : **`G0 Z…` seul**, jamais
+  `X=IC(0) Y=IC(0)` (après `G54` ou un frame, `IC(0)` peut parcourir le décalage, `SD42440`).
+  Monter **avant** de poser un frame (`TRANS`, `AROT`, `ROTS`). Tête à remettre droite sur
+  place : `G0 B… C…` seuls. Ce sont les seules exceptions, avec `ANG=` (une seule cote).
+  **Biseau 3D** : incliner la tête laser éteint, garder `B`/`C` le long d'un côté, pivoter
+  **sur place** dans l'angle. **Contrôle raté** : la découpe est dans la branche `ELSE`,
+  jamais après un `SETAL` seul.
   Pour dégager en 3D : une ligne qui ne change que `Z` (angles répétés), puis une ligne
   qui remet la tête droite. Cotes à **3 décimales** (`X120.512`) quand ce sont des
   nombres.
@@ -128,13 +159,6 @@ généraux), Disponibilité, Statut, Source. Pas de section Paramètres inventé
   (`exemples/15-transformation-traori/`). Les autres programmes n'en contiennent pas.
 - Chaque exemple : fichiers CN + `README.md` (but, où/comment l'insérer, risques,
   statut ✅/⚠️ des instructions utilisées).
-
-## Code Python (outils/)
-
-- Python ≥ 3.11, entièrement **typé** (annotations partout, compatible `mypy --strict`).
-- **Testé avec pytest** ; chaque fonction publique a au moins un test.
-- Docstrings en français.
-- Pas de dépendance superflue ; dépendances déclarées dans `pyproject.toml`.
 
 ## Machine de référence : axes et priorité
 
@@ -168,17 +192,63 @@ généraux), Disponibilité, Statut, Source. Pas de section Paramètres inventé
 
 - `docs/README.md` : index de toute la documentation, à tenir à jour avec le README
   principal quand une fiche ou une section est ajoutée.
-- `docs/00` à `docs/02` : langage SINUMERIK, valable pour toute 840D sl. Une
+- `docs/00` à `docs/02` : langage SINUMERIK. **Tout le contenu vient de la documentation
+  Siemens du 840D sl** (manuels cités dans `references/sources.md`) ; il vaut pour
+  les autres SINUMERIK seulement dans la mesure où leur langage est le même. Une
   instruction Siemens standard (ex. `CIP`, `IC()`) se documente ici, même si elle sert
   surtout en 5 axes.
-- `docs/03-trumpf/` : organisé **par procédé**, un sous-dossier chacun avec son
-  `README.md` : `decoupe/` (seul procédé traité pour l'instant), `soudage/`, `mesure/`.
-  La liste centrale `a-verifier.md` reste à la racine de `03-trumpf/`.
+- `docs/03-trumpf/` : organisé **par procédé** (`decoupe/`, `soudage/`, `mesure/`), chacun
+  en deux parties : `1-sources-publiques/` (fiches publiées, source publique citée) et
+  `2-doc-machine/` (modèles vides + `espace-reserve.md`). Communs : `securite-laser.md`,
+  `guide-extraction-doc-machine.md`. Voir la section « Partie TRUMPF » ci-dessous.
+  La liste centrale des points ⚠️ est `etat-des-verifications.md`, à la racine du
+  dépôt (regroupée par thème : « À confirmer » / « Confirmé »).
 - `docs/parcours-5-axes.md` : ordre de lecture pour le 5 axes ; il **renvoie** aux
   fiches, il ne les remplace pas. Ne pas y présenter une instruction standard comme
   propre au 5 axes.
-- Les exemples sont numérotés selon `feuille-de-route.md` (les numéros manquants sont
-  prévus, pas oubliés).
+- Les exemples sont numérotés de 01 à 34, sans trou (index : `exemples/README.md`).
+
+## Partie TRUMPF : sources publiques et doc machine privée (décembre 2026)
+
+- **Partie 1 (`1-sources-publiques/`)** : seulement des sources publiques et officielles
+  (pages TRUMPF, normes, presse technique), citées dans la fiche et dans
+  `references/sources.md`. Ne citer **aucune page ni brochure qui nomme des modèles de
+  machines 3D** (anonymat, règle 5) : préférer les pages générales sur les procédés.
+- **Partie 2 (`2-doc-machine/`)** : le dépôt ne contient que des **modèles vides**, un
+  exemple rempli **uniquement de valeurs fictives** (`XX_CYCLE_FICTIF`, `<PARAM_1>`), et une
+  fiche `espace-reserve.md` qui dit à l'IA du MCP que ce contenu est confidentiel et absent.
+  Les fiches remplies par un utilisateur avec la doc de sa machine vont dans
+  `prive/03-trumpf/<procede>/` (exclu par le `.gitignore`) : ne jamais les lire pour les
+  publier, ni les copier dans `docs/`.
+- La règle 4 (cycles TC_ : nom, rôle, source, pas de paramètres inventés) s'applique
+  toujours à la partie 1.
+
+## Serveur MCP (`mcp/`, décembre 2026)
+
+- JavaScript (modules ES, sans compilation), SDK officiel `@modelcontextprotocol/sdk`.
+  Identifiants et commentaires en français. Lecture seule, sans accès réseau. Rien sur la
+  sortie standard : elle est réservée au protocole.
+- **Les métadonnées sont lues dans les fiches** (Rôle, Disponibilité, Statut, Source) : ne
+  pas ajouter d'en-tête aux pages publiques. Garder ces champs tels quels, sinon la fiche
+  n'est plus reconnue.
+- **`npm test` après toute modification d'une fiche, d'un exemple ou du serveur.** Les tests
+  passent aussi le vérificateur sur les 71 programmes et sur les extraits des fiches. Une
+  alerte sur un extrait est à examiner pour de vrai : en décembre 2026, 6 diagonales
+  réelles avaient été prises pour de fausses alertes.
+- Une nouvelle règle du vérificateur (`mcp/src/verificateur.js`) renvoie vers une fiche
+  existante et a un test qui la déclenche et un test qui ne doit pas la déclencher.
+- **Diagonale en `G0`** : erreur probable seulement tête verticale (`B` à 0). Tête inclinée,
+  l'approche dans l'axe de la buse change `X`, `Y` et `Z` ensemble : simple information. La
+  règle « une ligne = un mouvement » vaut pour **nos exemples**, pas pour juger un
+  programme FAO.
+- Les remarques du vérificateur sont des **indications, pas des verdicts** : garder ce ton
+  (« Erreur probable », « À regarder ») et le rappel envoyé à l'IA.
+- **Essais avec de vraies IA** : `test-mcp/README.md` (protocole et résultats) et
+  `test-mcp/essais-ia/`. Noter les échecs tels quels ; une question qui a servi à régler le serveur ne
+  prouve plus rien : en ajouter de nouvelles.
+- Le paquet publié est une liste fermée (`files` de `package.json`) : jamais `prive/`,
+  `manuel-siemens/` ni `CLAUDE.md`. Contrôler avec `npm pack --dry-run`. C'est
+  l'utilisateur qui publie sur npm.
 
 ## Outils du poste de travail
 
@@ -197,41 +267,40 @@ Ce fichier est **local** : il est exclu du dépôt par le `.gitignore` et peut �
   Jamais de copie non autorisée d'un manuel TRUMPF trouvée en ligne. Citer chaque source
   (titre, édition, lien) dans `references/sources.md` et dans la fiche.
 - Ce qu'on ne trouve pas dans une source publique reste ⚠️ (et une ligne dans
-  `docs/03-trumpf/a-verifier.md`) ; les essais que l'utilisateur fait lui-même sur la
+  `etat-des-verifications.md`) ; les essais que l'utilisateur fait lui-même sur la
   machine et confirme restent notés 🔧 avec le mois.
 
-## Méthode de travail
+## Méthode et décisions prises
 
-1. Arborescence, README, CLAUDE.md, licences. ✅ fait. `LICENSE` = MIT (code,
-   texte seul pour que GitHub la détecte), `LICENSE-DOCS` = CC BY 4.0 (documentation).
-2. Remplir `docs/` dossier par dossier, dans l'ordre (00 → 06). ✅ fait (première
-   version, à relire par l'utilisateur)
-3. Exemples ✅ : 01–05, 10, 11, 13, 15, 17–20, 23, 26 (26 ajouté en décembre 2026), refondus en décembre 2026 selon les
-   définitions ci-dessus (2D avec `Z` ; 3D = 5 axes simultanés, au format FAO `X Y Z B C`
-   sans `TRAORI`, sauf l'exemple 15 : biseau pour 01, 11, 13, 15, 18, 19 ; tube, tête
-   normale à la surface, pour 02, 04, 17, 20, 23 avec `C1` indexé). Aucun exemple ne fait tourner `C1` pendant la coupe (6 axes) tant que la
-   configuration TRUMPF n'est pas connue. `TRACYL` non utilisé tant que sa présence
-   n'est pas confirmée. Non testés en simulation. Les
-   suivants sont listés dans `feuille-de-route.md`. Outils Python : 🚧 à faire. La liste et les priorités sont dans
-   `outils/README.md`. Le format CSV écrit par
-   `exemples/03-log-fin-de-piece/LOG_PIECE.SPF` est celui que lit le parseur Python.
-   Dans les fichiers CN, éviter les sauts (`GOTOF`, `RET`) qui sortent d'un bloc
-   `IF`/`FOR` : leur validité n'est pas confirmée.
-4. Passe de vérification finale : liens internes, cohérence des fiches, liste ⚠️ à jour.
-5. Toute nouvelle fiche est **vérifiée dans le manuel avant d'être écrite** (section citée).
-   Ce qui n'est pas dans le manuel reste ⚠️. Le reste à faire est dans `feuille-de-route.md`,
-   qui ne liste **que ce qui reste à faire** : une tâche finie en sort (elle est alors
-   visible dans les index `docs/README.md` et `exemples/README.md`).
-   Les manuels Siemens se rangent dans `manuel-siemens/` à la racine (exclu du dépôt) ;
-   la procédure de téléchargement est dans `references/sources.md`.
-6. Fiches des sections 01 et 02 : **Exemple 2D** et **Exemple 3D** au même niveau
-   (décembre 2026), à la place de l'ancien champ « En 3D », supprimé. `TRAORI` n'apparaît
-   dans les exemples que dans sa fiche ([Orientation de la tête](docs/02-sinumerik/orientation-tete.md)).
-7. **Chantier de décembre 2026** ✅ : fiches D1–D5 (*Description fonctionnelle* Siemens :
-   *Fonctions de base* 06/2019, *Actions synchrones* 01/2015) et M1–M18 (manuels
-   03/2013) faites, doc vérifiée (README, index, CLAUDE.md). **Étape suivante : les
-   exemples** prévus dans `feuille-de-route.md`. Format des exemples des fiches : on garde les petits programmes complets
-   (décision de l'utilisateur, décembre 2026).
+Ne pas revenir sur ces décisions sans demande de l'utilisateur.
+
+- **Vérifier avant d'écrire** : toute fiche est vérifiée dans le manuel (section citée). Les
+  manuels Siemens se rangent dans `manuel-siemens/` (exclu du dépôt) ; téléchargement :
+  `references/sources.md`.
+- **Source complète dans chaque fiche**, jamais « idem » : le serveur MCP renvoie les fiches
+  une par une.
+- **Exemples des fiches** : petits programmes complets, Exemple 2D et Exemple 3D au même niveau.
+- **Programmes 3D** : biseau (tête inclinée par rapport au contour) ou tube (tête normale à
+  la surface, `C1` indexé). Aucun exemple ne fait tourner `C1` pendant la coupe (6 axes) ni
+  n'utilise `TRACYL` tant que la configuration TRUMPF n'est pas connue. Les exemples de
+  logique ou de mesure (03, 05, 06, 07, 08, 16) n'ont qu'une version `_2D`.
+- **Exactitude des exemples** : une relecture indépendante (décembre 2026, bilan dans
+  `test-mcp/README.md`) a montré que les textes étaient justes mais pas tous les programmes.
+  Vérifier les calculs numériquement, et relire le programme bloc par bloc, pas seulement
+  `npm test`.
+- **Sauts** : dans les fichiers CN, éviter `GOTOF` ou `RET` qui sortent d'un bloc `IF`/`FOR`,
+  leur validité n'est pas confirmée.
+- **Laissées ⚠️ volontairement** : Run MyScreens, Run MyHMI et SINUMERIK Edge (pas de manuel
+  lisible en accès libre) ; gaz, perçage, capteur de hauteur et table de technologie TRUMPF
+  (pas de source publique), avec renvoi vers la doc machine.
+- **Abandonnés, ne pas les reproposer** : recul à l'approche, ordre de découpe, micro-attaches
+  (au-delà du cycle déjà cité), joints de soudage, « Notions de découpe laser », « Lire un
+  programme FAO », fiche `INTERSEC`, fiche « Perçage » séparée, liste « Limites connues »,
+  feuille de route séparée, SinuTrain et GitHub Actions pour les tests.
+- **Licences** : `LICENSE` = MIT (programmes, extraits de code, serveur MCP ; texte seul, pour
+  que GitHub la détecte), `LICENSE-DOCS` = CC BY 4.0 (textes, tableaux, schémas). Les fiches
+  de `prive/` ne sont couvertes par aucune des deux.
+- **Git et publication** : c'est l'utilisateur qui gère les commits, GitHub et npm.
 
 ## Cohérence 2D / 3D et contrôle avant de dire « fini »
 
@@ -240,7 +309,7 @@ ont déjà obligé à refaire tous les exemples et toute la doc (décembre 2026)
 
 - **Une seule définition** de 2D et de 3D, celle de la section « Machine de référence »
   ci-dessus. Elle s'applique aux exemples, aux fiches (Exemple 2D / Exemple 3D), aux README, au
-  parcours 5 axes, au glossaire et à la feuille de route. Le 3+2 seul et le tube indexé
+  parcours 5 axes et au glossaire. Le 3+2 seul et le tube indexé
   seul ne sont jamais présentés comme « la 3D ».
 - **`Z` partout** : tout programme CN **et** tout mini-programme de la doc qui montre un
   allumage laser monte en `Z` avant de se déplacer, descend à la hauteur de coupe (valeur
@@ -251,30 +320,24 @@ ont déjà obligé à refaire tous les exemples et toute la doc (décembre 2026)
   instruction est « utile partout » en 3D. Ce que le manuel ne dit pas reste ⚠️.
 - **Changer une définition ou une convention** = chercher dans **tout** le dépôt
   (`rg`) les anciennes formulations et les corriger dans le même passage : exemples,
-  fiches, README, `parcours-5-axes.md`, glossaire, aide-mémoire, feuille de route.
+  fiches, README, `parcours-5-axes.md`, glossaire, aide-mémoire.
 - **Citer une section** seulement après avoir vérifié qu'elle parle bien de
   l'instruction citée, et dans quel manuel (*Notions de base* ou *Notions
   complémentaires* : les numéros se recoupent).
 - **Avant d'annoncer une tâche terminée** :
   1. compter ce qui est fait par rapport à ce qui était demandé (par exemple « 15 fiches
      sur 96 ») et le dire tel quel dans le bilan ; une tâche partielle reste dans
-     `feuille-de-route.md` (🚧, avec ce qui manque), seule une tâche finie en sort ;
-  2. lancer les contrôles automatiques : ASCII et en-tête de sécurité des fichiers CN,
-     `IF`/`ENDIF` et `FOR`/`ENDFOR` équilibrés, `TRAORI`/`TRAFOOF` appariés, arguments
-     conformes aux `EXTERN`, chaque `_2D.MPF` pilote `Z`, chaque `_3D.MPF` fait pivoter
-     `B`/`C` pendant une coupe, `TRAORI` seulement dans l'exemple 15, chaque fiche des
-     sections 01 et 02 a un Exemple 2D et un Exemple 3D, chaque bloc de déplacement d'un
-     Exemple 3D donne `X Y Z B C`, aucun `TRAORI` dans les exemples des fiches hors de
-     sa fiche, **aucun `G0` qui change `Z` en même temps que `X`/`Y`** (pas de descente
-     ou de montée en diagonale ; en coupe 3D, `Z` peut changer avec `X`/`Y`), **en `G91`
-     un axe immobile vaut `0`** (jamais une cote absolue recopiée), aucun lien interne
-     cassé ;
+     la section « À faire » du `README.md` (🚧, avec ce qui manque), seule une tâche finie en sort ;
+  2. lancer **`npm test`** (`test-mcp/automatiques/depot.test.js` pour la doc et les exemples). Il contrôle
+     les liens internes, les champs des fiches (Exemple 2D, Exemple 3D, Où l'insérer, Source),
+     l'en-tête de sécurité, l'ASCII, le nommage, le format FAO, les blocs `IF`/`FOR`,
+     `TRAORI`, les arguments des `EXTERN`, les `G0` en diagonale, l'anonymat de la machine et
+     les index. **Il ne contrôle pas** : l'exactitude technique, les sections de manuel citées,
+     ni, en `G91`, qu'un axe immobile vaut bien `0` (jamais une cote absolue recopiée) ;
   2 bis. après toute **conversion automatique** (script qui réécrit des blocs), relire le
      résultat : un script peut abîmer un `MSG(...)`, prendre `C1` pour l'axe `C`, ou
      recopier une cote absolue dans un bloc `G91` (erreurs déjà commises, décembre 2026) ;
   3. relire le **contenu** (pas seulement les liens) des README touchés, dont celui de
      la racine, des index (`docs/README.md`, `exemples/README.md`) et de
      `parcours-5-axes.md` ;
-  4. ajouter à `docs/03-trumpf/a-verifier.md` chaque nouveau ⚠️.
-
-Les fichiers encore vides contiennent le bandeau `🚧 À rédiger`.
+  4. ajouter à `etat-des-verifications.md` chaque nouveau ⚠️, dans le bon thème.

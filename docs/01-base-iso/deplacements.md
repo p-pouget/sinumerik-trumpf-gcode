@@ -29,13 +29,13 @@ remplace.
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; monter a la hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; monter a la hauteur de securite (valeur d'exemple)
   N20 G0 X10.000 Y10.000 Z20.000   ; rapide au-dessus du point de percage
   N30 G0 X10.000 Y10.000 Z1.000   ; descente a la hauteur de coupe (valeur d'exemple)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X10.000 Y10.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -50,7 +50,7 @@ remplace.
   valeurs d'exemple : sur la machine, la régulation de hauteur TRUMPF fixe la hauteur
   réelle (⚠️).
   ```gcode
-  N05 G90 G0 X=IC(0) Y=IC(0) Z20.000   ; monter a la hauteur de securite (valeur d'exemple)
+  N05 G90 G0 Z20.000   ; monter a la hauteur de securite (valeur d'exemple)
   N10 G0 X10.000 Y10.000 Z20.000   ; approche au-dessus du point de percage
   N15 G0 X10.000 Y10.000 Z1.000   ; descente a la hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -94,7 +94,7 @@ remplace.
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X10.000 Y10.000 Z20.000
   N30 G0 X10.000 Y10.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -106,7 +106,7 @@ remplace.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X10.000 Y10.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -120,7 +120,7 @@ remplace.
   ```
 - **Où l'insérer** : dans le contour, laser allumé, à la hauteur de coupe.
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N15 G0 X10.000 Y10.000 Z20.000
   N20 G0 X10.000 Y10.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -176,7 +176,7 @@ remplace.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G17 G90                 ; plan XY indispensable pour I/J
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X40.000 Y20.000 Z20.000
   N40 G0 X40.000 Y20.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -195,7 +195,7 @@ remplace.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90                 ; plan XY
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X40.000 Y20.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N50 G0 X40.000 Y20.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -209,7 +209,7 @@ remplace.
 - **Où l'insérer** : dans un contour, comme `G1`, laser allumé.
   ```gcode
   N10 G17 G90            ; plan XY indispensable pour I/J
-  N15 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N15 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X40.000 Y20.000 Z20.000
   N25 G0 X40.000 Y20.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc

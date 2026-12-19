@@ -27,7 +27,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G94                     ; F en mm/min
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -41,7 +41,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G94                     ; F en mm/min
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -90,14 +90,14 @@
   ```gcode
   N10 G17 G90 G71
   N20 G54
-  N30 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N30 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90 G71
   N20 G54
-  N25 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N25 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N30 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N60 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -130,7 +130,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; PROGRAMME : PLAQUE_2D - plaque 100 x 50, tole a plat
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000   ; coin bas gauche
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -139,7 +139,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; PROGRAMME : BISEAU_3D - bord en biseau, la tete pivote
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -170,7 +170,7 @@
 - **Paramètres** : niveau de saut facultatif, si la machine en propose plusieurs.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N40 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement (valeur d'exemple)
+  N40 G0 Z20.000   ; degagement (valeur d'exemple)
   /N50 M1                     ; arret de controle, saute en production
   N60 G0 X120.000 Y0.000 Z20.000   ; contour suivant
   ```
@@ -218,13 +218,13 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 MSG("Contour 1 sur 3")
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 MSG("Biseau 20 deg - contour 1 sur 3")
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc

@@ -53,3 +53,81 @@ cible n'est pas trouvé, la recherche est annulée avec une alarme (§2.7.1).
 
 **Statut** : ✅ principe (*Fonctions de base* 06/2019, §2.7, §2.8) / ⚠️ comportement sur
 la machine TRUMPF (reprise laser, types disponibles).
+
+---
+
+### IPTRLOCK / IPTRUNLOCK — Portion où la reprise est interdite
+
+- **Rôle** : marquer une portion de programme où une reprise par recherche au point
+  d'interruption (*SERUPRO*) ne doit pas repartir ; en cas d'interruption, la CN retient
+  le bloc qui précède la portion.
+- **Syntaxe** :
+  ```gcode
+  IPTRLOCK        ; debut de la portion non reprenable (ligne seule)
+  ...
+  IPTRUNLOCK      ; fin de la portion
+  ```
+- **Paramètres** :
+
+  | Instruction | Effet (*Notions complémentaires* §10.8) |
+  |---|---|
+  | `IPTRLOCK` | Fige le pointeur d'interruption sur le bloc courant (« bloc de maintien ») ; une recherche après interruption repart de ce bloc |
+  | `IPTRUNLOCK` | Le pointeur d'interruption suit de nouveau le bloc courant |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 IPTRLOCK                                  ; reprise interdite dans ce contour
+  N40 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X40.000 Y0.000 Z1.000 F2000            ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X40.000 Y20.000 Z1.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X40.000 Y20.000 Z20.000                ; degager
+  N80 IPTRUNLOCK                                ; on peut de nouveau reprendre ici
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G0 Z20.000   ; monter sur place
+  N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N30 IPTRLOCK                                  ; reprise interdite pendant le biseau
+  N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X40.000 Y0.000 Z1.000 B25.000 C0.000 F1500   ; la tete pivote en coupant
+  N60 G1 X40.000 Y20.000 Z1.000 B25.000 C90.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X40.000 Y20.000 Z20.000 B25.000 C90.000   ; degager, angles repetes
+  N80 G0 X40.000 Y20.000 Z20.000 B0.000 C0.000     ; tete verticale
+  N90 IPTRUNLOCK
+  ```
+- **Où l'insérer** : avant la descente du contour à protéger, et après son dégagement,
+  chaque instruction sur sa ligne :
+  ```gcode
+  N10 G0 Z20.000                ; valeur d'exemple
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 IPTRLOCK
+  N40 G0 X0.000 Y0.000 Z1.000                   ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X40.000 Y0.000 Z1.000 F2000            ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X40.000 Y0.000 Z20.000
+  N70 IPTRUNLOCK
+  N80 M30
+  ```
+- **Pièges** :
+  - Ne concerne que la **recherche au point d'interruption** (SERUPRO, voir la page
+    [Recherche de bloc](recherche-bloc.md)) : elle repart du bloc de maintien, avant la
+    portion.
+  - Le manuel montre qu'un `IPTRUNLOCK` implicite ferme la portion en fin de
+    sous-programme ; une seconde ouverture à un autre niveau est sans effet.
+  - Seulement dans le programme, pas dans une action synchrone.
+  - Sur un laser, utile pour un contour qu'on ne veut jamais reprendre en plein milieu
+    (biseau 5 axes, petite pièce qui tombe). ⚠️ Reprise réelle sur la machine TRUMPF à
+    vérifier.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ comportement de la reprise sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, §10.8.

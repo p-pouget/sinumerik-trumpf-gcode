@@ -40,7 +40,7 @@ est obligatoire (c'est le cas pour `C1`, l'axe du vireur), et ce que sont les
   DEF REAL POS_X=120.000, POS_Y=40.000   ; position du trou (valeur d'exemple)
   DEF REAL HAUT_COUPE=1.000              ; valeur d'exemple
   ; >>> TRUMPF : regulation de hauteur, selon doc
-  N10 G0 X=IC(0) Y=IC(0) Z20.000         ; monter sur place : expression IC(0), "=" obligatoire
+  N10 G0 Z20.000         ; valeur simple : sans "="
   N20 G0 X=POS_X Y=POS_Y Z20.000         ; variables : "=" obligatoire
   N30 G0 X=POS_X Y=POS_Y Z=HAUT_COUPE    ; descente verticale
   ; allumage laser : cycle TC_, selon doc Trumpf
@@ -52,7 +52,7 @@ est obligatoire (c'est le cas pour `C1`, l'axe du vireur), et ce que sont les
   ```gcode
   DEF REAL ANGLE_C1=90.000               ; position du tube (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
-  N10 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z50.000    ; monter sur place
   N20 G0 X0.000 Y0.000 Z50.000 B0.000 C0.000 C1=ANGLE_C1   ; tete droite, C1 avec "=" (extension numerique)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; descente verticale (hauteur d'exemple)
   ; allumage laser : cycle TC_, selon doc Trumpf
@@ -70,7 +70,7 @@ est obligatoire (c'est le cas pour `C1`, l'axe du vireur), et ce que sont les
   DEF REAL HAUT_SECU=20.000, HAUT_COUPE=1.000   ; valeurs d'exemple
   ; >>> TRUMPF : regulation de hauteur, selon doc
   N10 G17 G90 G71
-  N20 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU
+  N20 G0 Z=HAUT_SECU
   N30 G0 X10.000 Y10.000 Z=HAUT_SECU
   N40 G0 X10.000 Y10.000 Z=HAUT_COUPE
   ; allumage laser : cycle TC_, selon doc Trumpf
@@ -119,7 +119,7 @@ est obligatoire (c'est le cas pour `C1`, l'axe du vireur), et ce que sont les
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; >>> TRUMPF : regulation de hauteur, selon doc
-  N10 G0 X=IC(0) Y=IC(0) Z20.000         ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000         ; monter sur place (valeur d'exemple)
   N20 G0 X10.000 Y10.000 Z20.000
   N30 G0 X10.000 Y10.000 Z1.000          ; hauteur de coupe (valeur d'exemple)
   ; allumage laser : cycle TC_, selon doc Trumpf
@@ -131,7 +131,7 @@ est obligatoire (c'est le cas pour `C1`, l'axe du vireur), et ce que sont les
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; >>> TRUMPF : regulation de hauteur, selon doc
-  N10 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z50.000    ; monter sur place
   N20 G0 X0.000 Y0.000 Z50.000 B0.000 C0.000
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000      ; hauteur de coupe (valeur d'exemple)
   ; allumage laser : cycle TC_, selon doc Trumpf
@@ -146,7 +146,7 @@ est obligatoire (c'est le cas pour `C1`, l'axe du vireur), et ce que sont les
   tant que son effet n'est pas connu :
   ```gcode
   ; >>> TRUMPF : regulation de hauteur, selon doc
-  N10 G0 X=IC(0) Y=IC(0) Z20.000         ; valeur d'exemple
+  N10 G0 Z20.000         ; valeur d'exemple
   N20 H1=5                               ; H d'exemple, avant le contour
   N30 G0 X10.000 Y10.000 Z20.000
   N40 G0 X10.000 Y10.000 Z1.000          ; valeur d'exemple

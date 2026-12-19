@@ -1,0 +1,52 @@
+{
+  "name": "sinumerik-trumpf-gcode",
+  "version": "0.1.0",
+  "description": "Serveur MCP : documentation en français du G-code SINUMERIK (840D sl) et des cycles TRUMPF pour laser 5 axes, avec vérificateur de programmes",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "modelcontextprotocol",
+    "sinumerik",
+    "840d",
+    "g-code",
+    "cnc",
+    "trumpf",
+    "laser",
+    "5-axis"
+  ],
+  "homepage": "https://github.com/p-pouget/sinumerik-trumpf-gcode#readme",
+  "bugs": "https://github.com/p-pouget/sinumerik-trumpf-gcode/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/p-pouget/sinumerik-trumpf-gcode.git"
+  },
+  "license": "(MIT AND CC-BY-4.0)",
+  "author": "Pierre Pouget",
+  "type": "module",
+  "bin": {
+    "sinumerik-trumpf-gcode": "mcp/serveur.js"
+  },
+  "files": [
+    "mcp/serveur.js",
+    "mcp/src/",
+    "mcp/README.md",
+    "test-mcp/README.md",
+    "docs/",
+    "exemples/",
+    "references/",
+    "etat-des-verifications.md",
+    "LICENSE-DOCS"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node mcp/serveur.js",
+    "test": "node --test test-mcp/automatiques/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}

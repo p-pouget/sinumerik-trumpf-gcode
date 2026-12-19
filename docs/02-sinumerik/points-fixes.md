@@ -21,13 +21,13 @@
 
   | Élément | Signification |
   |---|---|
-  | `<axe>0` | Axe machine à déplacer ; la valeur n'est pas utilisée (on écrit `0`) |
+  | `<axe>0` | Axe machine à déplacer ; la valeur n'est pas utilisée (on écrit `0`, et `C1=0` pour un nom terminé par un chiffre) |
   | `FP=` | Numéro du point fixe, de 1 à 4. Absent ou `FP=0` : point fixe 1 |
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N890 G0 X=IC(0) Y=IC(0) Z20.000   ; degager (valeur d'exemple)
+  N890 G0 Z20.000   ; degager (valeur d'exemple)
   N900 G40                    ; pas de correction de rayon active
   N920 G75 Z0 FP=1            ; Z au point fixe 1
   ```
@@ -71,7 +71,7 @@
   à ne pas confondre avec le vireur `C1` (voir [cinématique](../00-introduction/machine-laser-5-axes.md)).
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; degager (valeur d'exemple)
+  N10 G0 Z20.000   ; degager (valeur d'exemple)
   N20 G74 Z1=0                ; prise de reference de l'axe Z (bloc seul)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :

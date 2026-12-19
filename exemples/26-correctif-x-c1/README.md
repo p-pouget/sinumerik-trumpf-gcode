@@ -11,7 +11,7 @@
 > ⚠️ **Vireur `C1`** : la pièce tourne entre deux fentes. Toujours dégager la tête avant
 > de tourner le tube. En 3D, la tête pivote pendant la coupe : risque de collision.
 
-Statut de la technique : 🔧 testée sur machine par l'utilisateur (décembre 2026). Les
+Statut de la technique : 🔧 testée sur machine par l'auteur (décembre 2026). Les
 programmes complets ci-dessous, eux, ne sont pas testés.
 
 ## But
@@ -50,8 +50,8 @@ une **macro** qui lit l'angle programmé de `C1`. Il découpe 4 fentes le long d
 
 ```gcode
 DEFINE CORR_X AS (-0.1*(1+COS($P_EP[C1])))   ; K = 0.1 : VALEUR D'EXEMPLE
-N110   G0 X=X_DEB Y0 Z=RAYON_TUBE+HAUT_SECU C1=DC(NUM*90)      ; tourner le tube, tete degagee
-N120   G0 X=X_DEB+CORR_X Y0 Z=RAYON_TUBE+HAUT_SECU             ; X corrige pour l'angle de C1
+N110   G0 X=X_DEB Y0.000 Z=RAYON_TUBE+HAUT_SECU C1=DC(NUM*90)      ; tourner le tube, tete degagee
+N120   G0 X=X_DEB+CORR_X Y0.000 Z=RAYON_TUBE+HAUT_SECU             ; X corrige pour l'angle de C1
 ```
 
 - **Des mesures à la formule** : écart maximal à 0°, nul à 180°, moitié du maximum à
@@ -83,7 +83,7 @@ N120   G0 X=X_DEB+CORR_X Y0 Z=RAYON_TUBE+HAUT_SECU             ; X corrige pour 
 - ⚠️ **Forme de l'écart** : la formule ne vaut que si les mesures suivent un cosinus. Si
   les écarts ne sont pas symétriques, il faut une autre formule (ou un tableau).
 - ⚠️ **`$P_EP`** : définition complète (repère, axe modulo) à vérifier dans le manuel de
-  listes Siemens ([a-verifier](../../docs/03-trumpf/a-verifier.md)).
+  listes Siemens ([état des vérifications](../../etat-des-verifications.md)).
 - ⚠️ **Hypothèses tube** : tube posé selon `X`, origine `G54` sur l'axe du tube.
 - ⚠️ **Hauteurs, avance** : `HAUT_COUPE`, `HAUT_SECU` et `F2000` sont des valeurs
   d'exemple ; la régulation de hauteur et la technologie TRUMPF fixent les valeurs
@@ -91,7 +91,7 @@ N120   G0 X=X_DEB+CORR_X Y0 Z=RAYON_TUBE+HAUT_SECU             ; X corrige pour 
 
 ## Hauteur `Z` (version 2D)
 
-Le programme monte d'abord sur place (`X=IC(0) Y=IC(0)`), puis se déplace à
+Le programme monte d'abord sur place (`Z` seul), puis se déplace à
 `RAYON_TUBE+HAUT_SECU`, descend à `RAYON_TUBE+HAUT_COUPE` avant de couper et remonte
 avant chaque rotation du tube.
 
@@ -106,7 +106,7 @@ vérifier).
 
 ✅ `DEFINE … AS` (*Notions complémentaires* §1.25), `FOR`, `COS`, `C1=DC(…)`
 (*Notions de base* §8.3.4), `F` modal (§7.1)
-🔧 macro calculée avec `$P_EP[C1]` : technique testée sur machine par l'utilisateur
+🔧 macro calculée avec `$P_EP[C1]` : technique testée sur machine par l'auteur
 (décembre 2026)
 ⚠️ définition complète de `$P_EP` ; valeur de `K` propre à chaque machine ; convention
 des axes `B`/`C` ; cycles TRUMPF non écrits ; programmes complets non testés en

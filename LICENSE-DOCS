@@ -3,40 +3,49 @@ Licence de la documentation — Creative Commons Attribution 4.0 International
 
 Copyright (c) 2026 Pierre Pouget
 
-PERIMETRE
+PÉRIMÈTRE
 ---------
-Cette licence s'applique a la documentation de ce depot : fichiers Markdown
-(docs/, references/, README des exemples et des outils, README principal),
-schemas et textes.
+Cette licence s'applique à la documentation de ce dépôt : textes, tableaux et
+schémas des fichiers Markdown (docs/, references/, README des exemples, README
+principal).
 
-Le code (outils Python, programmes CN d'exemple .MPF / .SPF, scripts) est sous
-licence MIT : voir le fichier LICENSE.
+Tout le code est sous licence MIT (voir le fichier LICENSE) :
+  - programmes CN d'exemple (.MPF / .SPF) ;
+  - extraits de code contenus dans les fichiers Markdown ;
+  - code du serveur MCP (mcp/).
+
+Ne sont pas couvertes : les fiches personnelles qu'un utilisateur constitue à
+partir de la documentation de sa machine (dossier prive/). Elles ne font pas
+partie de ce dépôt et ne doivent pas être publiées.
 
 CE QUE VOUS POUVEZ FAIRE
 ------------------------
 Partager (copier, redistribuer) et adapter (remixer, transformer) cette
-documentation, pour tout usage, y compris commercial, a condition de :
-  - crediter l'auteur ("sinumerik-trumpf-gcode, Pierre Pouget") ;
+documentation, pour tout usage, y compris commercial, à condition de :
+  - créditer l'auteur (« sinumerik-trumpf-gcode, Pierre Pouget ») ;
   - indiquer un lien vers la licence ;
-  - signaler si des modifications ont ete faites.
+  - signaler si des modifications ont été faites.
 
-TEXTE LEGAL
+TEXTE LÉGAL
 -----------
-Seul le texte legal officiel fait foi :
-  Resume (fr)       : https://creativecommons.org/licenses/by/4.0/deed.fr
-  Texte legal (fr)  : https://creativecommons.org/licenses/by/4.0/legalcode.fr
-  Texte legal (en)  : https://creativecommons.org/licenses/by/4.0/legalcode
+Seul le texte légal officiel fait foi :
+  Résumé (fr)       : https://creativecommons.org/licenses/by/4.0/deed.fr
+  Texte légal (fr)  : https://creativecommons.org/licenses/by/4.0/legalcode.fr
+  Texte légal (en)  : https://creativecommons.org/licenses/by/4.0/legalcode
 
 MARQUES ET CONTENUS TIERS
 -------------------------
-Les marques citees (SINUMERIK, TRUMPF, TruLaser, TruTops, Fanuc...) appartiennent
-a leurs proprietaires respectifs. Aucun contenu des manuels Siemens ou TRUMPF
-n'est reproduit dans ce depot ; ces manuels restent soumis aux droits de leurs
-auteurs et ne sont pas couverts par cette licence.
+Les marques citées (SINUMERIK, TRUMPF, Fanuc...) appartiennent à leurs
+propriétaires respectifs. Ce dépôt n'est ni affilié à ces sociétés, ni approuvé
+par elles.
+
+Le contenu est reformulé, avec les sources citées. Les manuels, normes et pages
+auxquels il renvoie restent soumis aux droits de leurs auteurs et ne sont pas
+couverts par cette licence.
 
 AVERTISSEMENT
 -------------
-La documentation et les programmes CN d'exemple sont fournis a titre
-pedagogique, sans garantie. Leur utilisation sur une machine reelle se fait
-sous l'entiere responsabilite de l'utilisateur, apres simulation et passage a
-vide par une personne habilitee.
+La documentation et les programmes CN d'exemple sont fournis à titre
+pédagogique, sans garantie. Leur utilisation sur une machine réelle se fait
+sous l'entière responsabilité de l'utilisateur, après simulation et passage à
+vide par une personne habilitée.

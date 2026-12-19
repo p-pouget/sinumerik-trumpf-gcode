@@ -42,7 +42,7 @@ Le programme reste en `G90` du début à la fin.
 ```gcode
 N120 G0 X=POS_X Y20.000 Z=HAUT_SECU   ; au-dessus du centre (absolu)
 N130 G42 G1 X=IC(-10) Y=IC(-5) Z=HAUT_COUPE F1500   ; amorce vers le coin bas gauche
-N140   Y=IC(10)
+N140 X=IC(0) Y=IC(10) Z=HAUT_COUPE
 ```
 
 - **`IC()` plutôt que `G91`** : `IC()` ne vaut que pour l'axe et le bloc où il est
@@ -84,10 +84,10 @@ chute) et **pivote à chaque angle**.
 > (`OVRRAP=25` dans le programme).
 
 ```gcode
-N130   G1 X=IC(-10) Y=IC(-5) Z=HAUT_COUPE B=BIS_ANG C0 F1000  ; amorce, la tete s'incline
-N140   G1 X=IC(0) Y=IC(10) Z=HAUT_COUPE B=BIS_ANG C0 F1500    ; cote gauche, vers le haut
-N145   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90 F1000   ; angle : pivot sur place
-N150   G1 X=IC(20) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90 F1500  ; cote haut, vers la droite
+N130   G1 X=IC(-10) Y=IC(-5) Z=HAUT_COUPE B=BIS_ANG C0.000 F1000  ; amorce, la tete s'incline
+N140   G1 X=IC(0) Y=IC(10) Z=HAUT_COUPE B=BIS_ANG C0.000 F1500    ; cote gauche, vers le haut
+N145   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90.000 F1000   ; angle : pivot sur place
+N150   G1 X=IC(20) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90.000 F1500  ; cote haut, vers la droite
 ```
 
 - **`IC()` agit sur les cotes, pas sur les angles** : `X` et `Y` restent en relatif ;

@@ -41,7 +41,7 @@ N26 OVR=50                   ; mise au point : coupe a 50 %
 ; >>> TRUMPF : outil et technologie, selon doc
 
 ; --- 3. Approche, tete inclinee a +30 deg --------------------
-N55 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N55 G0 Z50.000   ; monter sur place AVANT tout autre mouvement
 N60 G0 X0.000 Y0.000 Z50.000 B30.000 C0.000    ; au-dessus du depart
 N70 G0 X0.000 Y0.000 Z10.000 B30.000 C0.000    ; point de depart de l'arc
 ; >>> TRUMPF : regulation de hauteur, selon doc

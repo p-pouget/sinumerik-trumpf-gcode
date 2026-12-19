@@ -20,7 +20,7 @@
 ; AXES      : X, Y, Z, tete B et C, vireur C1
 ; DEPOT     : sinumerik-trumpf-gcode / exemples / 17
 ; ------------------------------------------------------------
-; HYPOTHESES (a adapter, voir docs/03-trumpf/a-verifier.md) :
+; HYPOTHESES (a adapter, voir etat-des-verifications.md) :
 ;  - tube pose selon X, C1 tourne autour de l'axe du tube ;
 ;  - origine G54 sur l'axe du tube : dessus du tube en Y0 Z=RAYON_TUBE ;
 ;  - convention des angles de tete : voir TROU_TUBE.SPF.
@@ -56,8 +56,8 @@ N100 IF PARAM_OK
 N110 G17 G90 G71 G94
 N120 G40 G54 G64
 N125 OVRRAP=25               ; mise au point : rapides a 25 %
-N127 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
-N130 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; au-dessus du tube, tete verticale
+N127 G0 Z=RAYON_TUBE+HAUT_SECU   ; monter sur place AVANT tout autre mouvement
+N130 G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000   ; au-dessus du tube, tete verticale
 
 ; --- 2. Technologie ------------------------------------------
 ; >>> TRUMPF : selection technologie (tube), selon doc
@@ -65,14 +65,14 @@ N130 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; au-dessus du tube, tete ver
 ; --- 3. Trous autour du tube ---------------------------------
 N200 FOR NUM = 0 TO NB_TROUS-1
 N210   ANGLE_C1 = ANGLE_DEP + NUM*360/NB_TROUS
-N220   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; 1. degager AVANT de tourner
-N230   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(ANGLE_C1) ; 2. tourner le tube
-N240   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; 3. au-dessus du centre du trou
+N220   G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000   ; 1. degager AVANT de tourner
+N230   G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(ANGLE_C1) ; 2. tourner le tube
+N240   G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000   ; 3. au-dessus du centre du trou
 N250   TROU_TUBE(D_TROU, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)   ; 4. trou, tete normale
 N260 ENDFOR
 
 ; --- 4. Fin ---------------------------------------------------
-N300 G0 X=POS_X Y0 Z=RAYON_TUBE+50 B0 C90
+N300 G0 X=POS_X Y0.000 Z=RAYON_TUBE+50 B0.000 C90.000
 N320 OVRRAP=100
 
 N500 ELSE

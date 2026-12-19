@@ -32,7 +32,7 @@ toujours explicitement en tête de programme.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G17 G90 G71             ; plan XY (decoupe a plat), cotation, unite
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X40.000 Y20.000 Z20.000
   N40 G0 X40.000 Y20.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -41,7 +41,7 @@ toujours explicitement en tête de programme.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90 G71             ; plan XY : les arcs restent dans XY
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X40.000 Y20.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N50 G0 X40.000 Y20.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -73,7 +73,7 @@ toujours explicitement en tête de programme.
 
 ---
 
-### G90 / G91 — Cotation absolue / relative
+### G90 / G91 / AC() / IC() — Cotation absolue / relative
 
 - **Rôle** : `G90` interprète les cotes **par rapport à l'origine active** (absolu).
   `G91` les interprète **par rapport à la position précédente** (relatif, ou
@@ -98,7 +98,7 @@ toujours explicitement en tête de programme.
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G90 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite, en absolu (valeur d'exemple)
+  N10 G90 G0 Z20.000   ; hauteur de securite, en absolu (valeur d'exemple)
   N20 G0 X10.000 Y10.000 Z20.000   ; position absolue (10,10)
   N30 G0 X10.000 Y10.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -113,7 +113,7 @@ toujours explicitement en tête de programme.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G90 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000   ; approche, en absolu (valeurs d'exemple)
   N40 G0 X10.000 Y10.000 Z1.000 B0.000 C0.000        ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -130,7 +130,7 @@ toujours explicitement en tête de programme.
   sortie. Pour un seul déplacement relatif, `IC()` évite de basculer en `G91` : par
   exemple `G0 X=IC(30)` pour passer au motif suivant, ou `G0 Z=IC(20)` pour dégager.
   ```gcode
-  N10 G90 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G90 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N15 G0 X100.000 Y100.000 Z20.000   ; position du motif
   N20 G0 X100.000 Y100.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -146,6 +146,11 @@ toujours explicitement en tête de programme.
 - **Pièges** :
   - **Oublier de revenir en `G90`** après un passage en `G91` : tous les blocs
     suivants sont décalés. C'est l'une des erreurs les plus dangereuses.
+  - **`X=IC(0)` ne veut pas toujours dire « ne pas bouger ».** Juste après un changement
+    d'origine ou de frame (`G54`, `TRANS`…), une cote relative parcourt **aussi** le décalage,
+    selon la donnée de réglage `SD42440` ; le manuel *Fonctions de base* (chapitre K2) donne
+    ce comportement comme réglage par défaut. Pour monter sur place, écrire `G0 Z…` **seul** :
+    les axes non écrits ne sont pas programmés. ⚠️ Réglage de la machine à vérifier.
   - Les centres d'arc `I`, `J`, `K` restent **relatifs** par défaut, même en `G90`.
   - Pour les **axes rotatifs**, il existe des écritures spécifiques (`DC`, `ACP`,
     `ACN`) pour choisir le sens de rotation. Voir [Orientation de la tête](../02-sinumerik/orientation-tete.md).
@@ -155,7 +160,7 @@ toujours explicitement en tête de programme.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions de base*, indications de cotes
-  §8.3.1 à §8.3.3 ; axes rotatifs `DC`/`ACP`/`ACN` : §8.3.4.
+  §8.3.1 à §8.3.3 (dont `SD42440`, §8.3.2) ; axes rotatifs `DC`/`ACP`/`ACN` : §8.3.4.
 
 ---
 
@@ -181,13 +186,13 @@ toujours explicitement en tête de programme.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G17 G90 G71             ; programme en millimetres
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; 20 mm (valeur d'exemple)
+  N20 G0 Z20.000   ; 20 mm (valeur d'exemple)
   N30 G0 X100.000 Y50.000 Z20.000   ; cotes en mm
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90 G71             ; millimetres pour X, Y, Z
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X100.000 Y50.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N50 G0 X100.000 Y50.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc

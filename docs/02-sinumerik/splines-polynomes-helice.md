@@ -31,7 +31,7 @@
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -47,7 +47,7 @@
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z20.000    ; monter sur place
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000        ; au-dessus du depart, tete verticale
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -98,7 +98,7 @@
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -111,7 +111,7 @@
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z20.000    ; monter sur place
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -163,7 +163,7 @@
   ; Sur une tole a plat, Z ne bouge pas pendant la coupe : TURN repasse
   ; sur le meme cercle (valeur pedagogique, rarement utile en decoupe)
   N10 G17 G90
-  N20 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N20 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N30 G0 X40.000 Y50.000 Z20.000                ; depart du cercle de centre (50,50)
   N40 G0 X40.000 Y50.000 Z1.000                 ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -175,7 +175,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90
-  N20 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N20 G0 Z20.000    ; monter sur place
   N30 G0 X40.000 Y50.000 Z20.000 B0.000 C0.000
   N40 G0 X40.000 Y50.000 Z1.000 B0.000 C0.000       ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -213,7 +213,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 SPATH
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -221,21 +221,21 @@
   ; avance : technologie TRUMPF, F d'exemple
   N60 POLY X=PO(40) Y=PO(20,10) Z=PO(1) PL=1 F2000   ; coefficients d'exemple
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N80 G0 X40.000 Y20.000 Z20.000                ; degagement
   N90 G1
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 UPATH                    ; B suit le parametre de la courbe
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N60 POLY X=PO(40) Y=PO(20,10) Z=PO(1) B=PO(20) C=PO(0) PL=1 F2000   ; a confirmer
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
-  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N80 G0 X40.000 Y20.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X40.000 Y20.000 Z20.000 B0.000 C0.000      ; tete verticale
   N90 G1
   ```
 - **Où l'insérer** : avant une suite de blocs `POLY` générée par la FAO.

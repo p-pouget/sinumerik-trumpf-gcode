@@ -20,7 +20,7 @@ PROC TROU_ROND(REAL POS_X, REAL POS_Y, REAL DIAM, REAL HT_COUPE, REAL HT_SECU) S
 DEF REAL RAYON               ; rayon du trou
 
 N10 RAYON = DIAM / 2
-N20 G90 G0 X=POS_X Y=POS_Y Z=IC(0)   ; au-dessus du centre du trou
+N20 G90 G0 X=POS_X Y=POS_Y Z=HT_SECU   ; au-dessus du centre du trou
 N25 G0 X=POS_X Y=POS_Y Z=HT_COUPE   ; descente a la hauteur de coupe
 ; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
 ; >>> TRUMPF : allumage laser, selon doc

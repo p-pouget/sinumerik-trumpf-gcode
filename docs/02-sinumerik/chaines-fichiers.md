@@ -23,7 +23,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF STRING[80] TXT
   DEF INT NB_PIECES=1
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -38,7 +38,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF STRING[80] TXT
   DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -84,7 +84,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF STRING[80] TXT
   DEF INT NB_PIECES=1
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -98,7 +98,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF STRING[80] TXT
   DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -136,7 +136,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF STRING[20] REF = "PIECE_A42"
   N05 R1 = NUMBER(SUBSTR(REF, 7, 2))     ; R1 = 42 : longueur de coupe
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -150,7 +150,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   DEF STRING[20] REF = "BISEAU_B20"
   DEF REAL ANG_B
   N05 ANG_B = NUMBER(SUBSTR(REF, 8, 2))  ; ANG_B = 20 : angle tire de la reference
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -160,6 +160,8 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
   N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
+- **Où l'insérer** : avant le premier mouvement, pour tirer une cote ou un angle d'une référence de
+  pièce. Contrôler la chaîne avec `ISNUMBER` avant de la convertir avec `NUMBER`.
 - **Pièges** :
   - indice à partir de 0. `INDEX` renvoie -1 si le caractère est absent.
 - **Disponibilité** : Siemens standard.
@@ -188,7 +190,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF INT ERR
   DEF STRING[200] LIGNE
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -207,7 +209,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   DEF INT ERR
   DEF STRING[200] LIGNE
   DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -259,8 +261,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   N05 READ(ERR, "PARAM_LOT", 1, 1, LIGNES)
   N06 IF ERR == 0
   N07   R1 = NUMBER(LIGNES[0])          ; longueur de coupe lue dans le fichier
-  N08 ENDIF
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -268,6 +269,10 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   N40 G1 X=R1 Y0.000 Z1.000 F2000
   ; extinction laser : cycle TC_, selon doc Trumpf
   N50 G0 X=R1 Y0.000 Z20.000   ; degagement
+  N60 ELSE
+  N70   MSG("Lecture impossible : pas de decoupe")
+  N80   M0
+  N90 ENDIF
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
@@ -277,8 +282,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   N05 READ(ERR, "PARAM_LOT", 1, 1, LIGNES)
   N06 IF ERR == 0
   N07   ANG_B = NUMBER(LIGNES[0])       ; angle de biseau lu dans le fichier
-  N08 ENDIF
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -287,7 +291,14 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ; extinction laser : cycle TC_, selon doc Trumpf
   N50 G0 X100.000 Y0.000 Z20.000 B=ANG_B C0.000   ; degagement
   N55 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 ELSE
+  N70   MSG("Lecture impossible : pas de decoupe")
+  N80   M0
+  N90 ENDIF
   ```
+- **Où l'insérer** : en tête de programme, après les `DEF`, laser éteint et avant toute approche. Ne
+  découper que si la lecture a réussi (`ERR == 0`). Contrôler aussi la valeur lue (`ISNUMBER`,
+  bornes) : [exemple 08](../../exemples/08-parametres-fichier/).
 - **Pièges** :
   - tester le code d'erreur, par exemple 21 si la ligne demandée n'existe
   pas (*Notions complémentaires*, §1.20). ⚠️ Numérotation exacte des lignes à
@@ -308,7 +319,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF INT ERR
   DEF BOOL EXISTE
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -326,7 +337,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   DEF INT ERR
   DEF BOOL EXISTE
   DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -357,7 +368,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF INT ERR
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -371,7 +382,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF INT ERR
   DEF REAL ANG_B=20           ; angle de biseau (valeur d'exemple)
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -402,7 +413,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF STRING[100] BLOC
   N05 R1=100
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -416,7 +427,7 @@ Ces fonctions permettent de **construire des textes** (messages, lignes de log) 
   ```gcode
   DEF STRING[100] BLOC
   N05 R1=100 R3=20
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc

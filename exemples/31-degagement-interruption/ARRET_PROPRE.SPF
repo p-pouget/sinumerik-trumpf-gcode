@@ -1,0 +1,25 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : ARRET_PROPRE.SPF
+; BUT       : routine d'interruption : apres le retrait rapide (LIFTFAST),
+;             remonter sur place, remettre la tete droite, prevenir
+;             l'operateur et finir le programme.
+; VERSION   : sous-programme commun aux versions 2D et 3D
+; PREREQUIS : appele par SETINT, jamais directement
+; AXES      : X, Y, Z, tete B et C (position de depart inconnue : IC(0)).
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 31
+; ------------------------------------------------------------
+; Position inconnue au depart : deplacements en IC(0) / IC(20).
+; Fin par M30 : pas de retour au contour (voir README).
+; ------------------------------------------------------------
+
+; >>> TRUMPF : extinction laser, selon doc
+N10 G0 Z=IC(20)   ; remonter encore de 20 mm sur place
+N20 G0 B0.000 C0.000              ; tete droite, sur place
+N30 MSG("Arret sur interruption (entree 3) : verifier la piece")
+N40 M0                          ; attendre l'operateur
+N50 MSG()
+N60 M30                         ; fin du programme principal

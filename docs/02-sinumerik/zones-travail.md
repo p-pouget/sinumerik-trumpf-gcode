@@ -33,7 +33,7 @@
   N10 G25 X0 Y0 Z-5            ; limites basses (valeurs d'exemple, repere de base)
   N20 G26 X1500 Y1000 Z100     ; limites hautes (valeurs d'exemple)
   N30 WALIMON                  ; limitation active
-  N40 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N40 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N50 G0 X100.000 Y100.000 Z20.000
   N60 G0 X100.000 Y100.000 Z1.000               ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -47,7 +47,7 @@
   N10 G25 X0 Y0 Z-5            ; limites basses (valeurs d'exemple, repere de base)
   N20 G26 X1500 Y1000 Z100     ; limites hautes (valeurs d'exemple)
   N30 WALIMON
-  N40 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N40 G0 Z20.000    ; monter sur place
   N50 G0 X100.000 Y100.000 Z20.000 B0.000 C0.000
   N60 G0 X100.000 Y100.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -99,7 +99,7 @@
   N20 $P_WORKAREA_CS_PLUS_ENABLE[1,X]=TRUE
   N30 $P_WORKAREA_CS_LIMIT_PLUS[1,X]=500        ; X ne depasse pas 500 (valeur d'exemple)
   N40 WALCS1                   ; groupe 1 actif
-  N50 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N50 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N60 G0 X100.000 Y100.000 Z20.000
   N70 G0 X100.000 Y100.000 Z1.000               ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -115,7 +115,7 @@
   N20 $P_WORKAREA_CS_PLUS_ENABLE[1,X]=TRUE
   N30 $P_WORKAREA_CS_LIMIT_PLUS[1,X]=500        ; valeur d'exemple
   N40 WALCS1
-  N50 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N50 G0 Z20.000    ; monter sur place
   N60 G0 X100.000 Y100.000 Z20.000 B0.000 C0.000
   N70 G0 X100.000 Y100.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -170,7 +170,7 @@
   N12 G1 X200 Y0
   N13 EXECUTE(ERR_ZONE)
   N14 CPROT(1, 2, 0, 0, 0)                    ; zone active
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -192,7 +192,7 @@
   N12 G1 X200 Y0
   N13 EXECUTE(ERR_ZONE)
   N14 CPROT(1, 2, 0, 0, 0)                    ; zone active : la tete ne peut pas y entrer
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -213,3 +213,105 @@
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ zones déjà réglées sur la machine.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §3.1, §3.2.
+
+---
+
+### COLLPAIR / PROTA / PROTS / PROTD — Évitement de collision
+
+- **Rôle** : interroger et piloter, depuis le programme, la surveillance de collision
+  de la CN entre des zones de protection décrites dans un modèle de la machine (tête,
+  table, montage…).
+- **Syntaxe** :
+  ```gcode
+  RES=COLLPAIR("ZONE_1","ZONE_2")         ; les deux zones forment-elles une paire surveillee ?
+  PROTA                                   ; recalculer le modele de collision
+  PROTA("R")                              ; idem, et remettre l'etat initial des zones
+  PROTS("A","ZONE_1")                     ; etat d'une ou plusieurs zones (bloc seul)
+  DIST=PROTD("ZONE_1","ZONE_2",VECT)      ; distance entre deux zones (bloc seul)
+  ```
+- **Paramètres** :
+
+  | Fonction | Effet (*Notions complémentaires* chapitre 8) |
+  |---|---|
+  | `COLLPAIR` | Renvoie l'index de la paire si les deux zones sont surveillées ensemble ; une valeur négative sinon (`-2` à `-4` : zone introuvable, `-5` : zones trouvées mais pas en paire) |
+  | `PROTA` | Recalcule le modèle après une modification ; avec `"R"`, remet toutes les zones dans leur état initial |
+  | `PROTS(état, zones…)` | État : `"A"` active, `"I"` inactive, `"P"` préactivée (activation par l'automate), `"R"` état initial ; sans nom de zone : toutes les zones |
+  | `PROTD` | Distance entre deux zones (0 en cas de collision), vecteur distance en retour ; sans nom : plus petite distance entre toutes les zones actives et préactivées |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  DEF INT PAIRE
+  DEF REAL DIST, VECT[3]
+  N10 PAIRE=COLLPAIR("TETE","MONTAGE")          ; noms de zones d'exemple
+  N20 IF PAIRE < 0
+  N30   SETAL(65010)                            ; pas de surveillance tete/montage : alarme
+  N40 ELSE                       ; decoupe seulement si le controle est bon
+  N50 PROTS("A","MONTAGE")                      ; activer la zone du montage
+  N60 G0 Z20.000                ; monter sur place (valeur d'exemple)
+  N70 G0 X0.000 Y0.000 Z20.000
+  N80 STOPRE                                    ; PROTD lit la position de fin du bloc precedent
+  N90 DIST=PROTD("TETE","MONTAGE",VECT)         ; distance avant de descendre
+  N92 IF DIST < 5                               ; seuil d'exemple (mm)
+  N94   MSG("Montage trop pres : verifier avant de continuer")
+  N96   M0
+  N98 ENDIF
+  N100 G0 X0.000 Y0.000 Z1.000                  ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N110 G1 X100.000 Y0.000 Z1.000 F2000          ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N120 G0 X100.000 Y0.000 Z20.000               ; degager
+  ENDIF
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF INT PAIRE
+  N10 PAIRE=COLLPAIR("TETE","MONTAGE")          ; noms de zones d'exemple
+  N20 IF PAIRE < 0
+  N30   SETAL(65010)
+  N40 ELSE                       ; decoupe seulement si le controle est bon
+  N50 PROTS("A","MONTAGE")                      ; la tete va pivoter pres du montage
+  N60 G0 Z20.000   ; monter sur place
+  N70 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N80 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N90 G1 X100.000 Y0.000 Z1.000 B30.000 C0.000 F1500   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N100 G0 X100.000 Y0.000 Z20.000 B30.000 C0.000   ; degager, angles repetes
+  N110 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000    ; tete verticale
+  N120 PROTS("R","MONTAGE")                     ; retour a l'etat initial
+  ENDIF
+  ```
+- **Où l'insérer** : en début de programme, avant le premier mouvement près de la zone ;
+  `PROTS` et `PROTD` seuls dans leur bloc :
+  ```gcode
+  N10 PROTS("A","MONTAGE")                      ; nom de zone d'exemple
+  N20 G0 Z20.000                ; valeur d'exemple
+  N30 G0 X0.000 Y0.000 Z20.000
+  N40 G0 X0.000 Y0.000 Z1.000                   ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X100.000 Y0.000 Z1.000 F2000           ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X100.000 Y0.000 Z20.000
+  N70 PROTS("R","MONTAGE")
+  N80 M30
+  ```
+- **Pièges** :
+  - **Tout dépend du modèle de la machine** (fonction « modélisation géométrique de la
+    machine ») : les zones, leurs noms et les paires surveillées sont définis à la mise
+    en service. Les noms `TETE` et `MONTAGE` sont des exemples. ⚠️ Présence de cette
+    option et noms des zones sur la machine TRUMPF : à vérifier.
+  - `PROTD` calcule avec les positions de **fin du bloc précédent** ; synchroniser avec
+    `STOPRE` si besoin, c'est à la charge du programme (§8.4).
+  - Ne pas appeler `PROTA` en simulation (simNCK) : le manuel le conditionne à
+    `$P_SIM == FALSE` (§8.2).
+  - Ne jamais désactiver (`"I"`) une zone de protection réglée par le constructeur.
+  - En 3D, la tête qui pivote est justement le cas où la surveillance compte : elle ne
+    remplace pas la vérification du programme.
+- **Disponibilité** : fonction Siemens à configurer par le constructeur (évitement de
+  collision avec chaînes cinématiques) ; ⚠️ option sous licence : à vérifier.
+- **Statut** : ✅ fonctions / ⚠️ présence de l'option et modèle de la machine TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, chapitre 8 (§8.1 à
+  §8.4).

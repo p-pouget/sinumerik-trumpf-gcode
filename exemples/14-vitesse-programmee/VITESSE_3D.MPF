@@ -1,0 +1,73 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE.
+; Risque de collision tete / piece / montage. Simuler avec la
+; piece et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : VITESSE_3D.MPF
+; BUT       : decouper un contour avec une portion fine (petites dents)
+;             ralentie par OVR et des accelerations reduites (ACC, JERKLIM,
+;             VELOLIM), puis revenir aux valeurs normales.
+; VERSION   : 3D = 5 axes simultanes (B et C changent pendant la coupe)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 14
+; ------------------------------------------------------------
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = vers +X, C90 =
+; vers +Y). Sur la machine, la FAO calcule les cotes qui vont avec
+; chaque angle : ici, cotes du contour.
+; ------------------------------------------------------------
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Approche --------------------------------------------------
+N95 G0 Z=HAUT_SECU   ; monter sur place
+N100 G0 X0.000 Y0.000 Z=HAUT_SECU B10.000 C-90.000   ; tete inclinee, laser eteint
+N110 G0 X0.000 Y0.000 Z=HAUT_COUPE B10.000 C-90.000   ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N120 G1 X40.000 Y0.000 Z=HAUT_COUPE B10.000 C-90.000 F2000   ; portion normale
+
+; --- Portion fine : vitesse et accelerations reduites ---------
+N130 OVR=50                       ; correction d'avance programmee : 50 %
+N140 ACC[X]=50 ACC[Y]=50          ; accelerations a 50 % (valeurs d'exemple)
+N150 JERKLIM[X]=50 VELOLIM[X]=80  ; a-coup et vitesse limites (valeurs d'exemple)
+N155 JERKLIM[C]=50 VELOLIM[C]=50  ; pivots de la tete adoucis (valeurs d'exemple)
+; petites dents : la tete pivote sur place a chaque pointe, toujours du meme cote du trait
+N158 G1 X40.000 Y0.000 Z=HAUT_COUPE B10.000 C-45.000
+N160 G1 X45.000 Y5.000 Z=HAUT_COUPE B10.000 C-45.000
+N165 G1 X45.000 Y5.000 Z=HAUT_COUPE B10.000 C-135.000
+N170 G1 X50.000 Y0.000 Z=HAUT_COUPE B10.000 C-135.000
+N175 G1 X50.000 Y0.000 Z=HAUT_COUPE B10.000 C-45.000
+N180 G1 X55.000 Y5.000 Z=HAUT_COUPE B10.000 C-45.000
+N185 G1 X55.000 Y5.000 Z=HAUT_COUPE B10.000 C-135.000
+N190 G1 X60.000 Y0.000 Z=HAUT_COUPE B10.000 C-135.000
+N195 G1 X60.000 Y0.000 Z=HAUT_COUPE B10.000 C-90.000
+
+; --- Retour aux valeurs normales -------------------------------
+N200 OVR=100
+N210 ACC[X]=100 ACC[Y]=100
+N220 JERKLIM[X]=100 VELOLIM[X]=100
+N225 JERKLIM[C]=100 VELOLIM[C]=100
+N230 G1 X100.000 Y0.000 Z=HAUT_COUPE B10.000 C-90.000
+; >>> TRUMPF : extinction laser, selon doc
+N240 G0 X100.000 Y0.000 Z=HAUT_SECU B10.000 C-90.000   ; degager, angles repetes
+N245 G0 X100.000 Y0.000 Z=HAUT_SECU B0.000 C0.000      ; tete droite
+
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000   ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30

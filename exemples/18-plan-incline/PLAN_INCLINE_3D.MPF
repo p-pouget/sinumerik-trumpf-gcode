@@ -26,7 +26,8 @@
 ; X Y Z sont dans le repere incline ; B et C sont des angles de la
 ; machine, que le repere ne change pas (a confirmer en simulation).
 ; Convention supposee (a verifier) : B = inclinaison de la tete,
-; C90 = elle penche dans le plan YZ, celui ou la face est inclinee.
+; C-90 = elle penche vers -Y. AROTS X0 Y30 fait monter la face vers
+; +Y : sa perpendiculaire penche donc de 30 deg vers -Y.
 ; Tete perpendiculaire a la face : B30 ; biseau de 15 deg dans ce
 ; meme plan : B45 ou B15. Le cote ou la tete penche (interieur de
 ; la fenetre ou non) depend du sens d'inclinaison : a verifier.
@@ -39,43 +40,43 @@ N10 G17 G90 G71 G94
 N20 G40 G54 G64
 N25 OVRRAP=25                ; mise au point : rapides a 25 %
 N30 TRANS                    ; aucun frame programmable au depart
-N33 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
-N38 G0 X50.000 Y0.000 Z50.000 B0.000 C90.000   ; monter AVANT d'incliner et de pivoter
+N33 G0 Z50.000   ; monter sur place AVANT tout autre mouvement
+N38 G0 X50.000 Y0.000 Z50.000 B0.000 C-90.000   ; monter AVANT d'incliner et de pivoter
 
 ; --- 2. Technologie ------------------------------------------
 ; >>> TRUMPF : technologie (biseau), selon doc
 
 ; --- 3. Repere sur la face inclinee --------------------------
 N40 TRANS X50 Y0 Z20         ; origine sur l'arete de la face (seul dans son bloc)
-N50 AROTS X30 Y0             ; plan G17 incline de 30 deg (angles solides, 12.5)
+N50 AROTS X0 Y30             ; plan G17 incline de 30 deg (angles solides, 12.5)
                              ; sens de l'inclinaison a verifier en simulation
 
 ; --- 4. Approche, tete perpendiculaire a la face -------------
-N90 G0 X30.000 Y20.000 Z50.000 B30.000 C90.000   ; au-dessus du centre de la fenetre, sans descendre
-N100 G0 X30.000 Y20.000 Z1.000 B30.000 C90.000   ; hauteur de coupe (valeur d'exemple)
+N90 G0 X30.000 Y20.000 Z50.000 B30.000 C-90.000   ; au-dessus du centre de la fenetre, sans descendre
+N100 G0 X30.000 Y20.000 Z1.000 B30.000 C-90.000   ; hauteur de coupe (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc
 ; >>> TRUMPF : allumage laser (percage perpendiculaire a la face), selon doc
 
 ; --- 5. Fenetre dans le plan incline -------------------------
 ; Pas de G41/G42 (biseau, voir README).
 ; avance : technologie TRUMPF, F d'exemple
-N110 G1 X10.000 Y20.000 Z1.000 B30.000 C90.000 F1000   ; amorce vers le cote gauche
-N120 G1 X10.000 Y30.000 Z1.000 B30.000 C90.000 F1500   ; cote gauche, perpendiculaire
-N130 G1 X10.000 Y30.000 Z1.000 B45.000 C90.000 F1000   ; angle : la tete pivote sur place
-N140 G1 X50.000 Y30.000 Z1.000 B45.000 C90.000 F1500   ; cote haut, en biseau
-N150 G1 X50.000 Y30.000 Z1.000 B30.000 C90.000 F1000   ; angle : pivot
-N160 G1 X50.000 Y10.000 Z1.000 B30.000 C90.000 F1500   ; cote droit, perpendiculaire
-N170 G1 X50.000 Y10.000 Z1.000 B15.000 C90.000 F1000   ; angle : pivot
-N180 G1 X10.000 Y10.000 Z1.000 B15.000 C90.000 F1500   ; cote bas, en biseau
-N190 G1 X10.000 Y10.000 Z1.000 B30.000 C90.000 F1000   ; angle : pivot
-N200 G1 X10.000 Y20.000 Z1.000 B30.000 C90.000 F1500   ; retour au point d'entree
-N210 G1 X30.000 Y20.000 Z1.000 B30.000 C90.000 F1000   ; sortie au centre
+N110 G1 X10.000 Y20.000 Z1.000 B30.000 C-90.000 F1000   ; amorce vers le cote gauche
+N120 G1 X10.000 Y30.000 Z1.000 B30.000 C-90.000 F1500   ; cote gauche, perpendiculaire
+N130 G1 X10.000 Y30.000 Z1.000 B45.000 C-90.000 F1000   ; angle : la tete pivote sur place
+N140 G1 X50.000 Y30.000 Z1.000 B45.000 C-90.000 F1500   ; cote haut, en biseau
+N150 G1 X50.000 Y30.000 Z1.000 B30.000 C-90.000 F1000   ; angle : pivot
+N160 G1 X50.000 Y10.000 Z1.000 B30.000 C-90.000 F1500   ; cote droit, perpendiculaire
+N170 G1 X50.000 Y10.000 Z1.000 B15.000 C-90.000 F1000   ; angle : pivot
+N180 G1 X10.000 Y10.000 Z1.000 B15.000 C-90.000 F1500   ; cote bas, en biseau
+N190 G1 X10.000 Y10.000 Z1.000 B30.000 C-90.000 F1000   ; angle : pivot
+N200 G1 X10.000 Y20.000 Z1.000 B30.000 C-90.000 F1500   ; retour au point d'entree
+N210 G1 X30.000 Y20.000 Z1.000 B30.000 C-90.000 F1000   ; sortie au centre
 ; >>> TRUMPF : extinction laser, selon doc
-N220 G0 X30.000 Y20.000 Z30.000 B30.000 C90.000        ; degagement perpendiculaire a la face
+N220 G0 X30.000 Y20.000 Z30.000 B30.000 C-90.000        ; degagement perpendiculaire a la face
 
 ; --- 6. Retour : frame annule, tete verticale ----------------
 N900 TRANS                   ; annule decalage et rotation
-N905 G0 X=IC(0) Y=IC(0) Z80.000 B=IC(0) C=IC(0)   ; monter sur place (repere de base)
-N910 G0 X50.000 Y0.000 Z80.000 B0.000 C90.000   ; au-dessus de la piece, tete verticale (a adapter)
+N905 G0 Z80.000   ; monter (repere de base)
+N910 G0 X50.000 Y0.000 Z80.000 B0.000 C-90.000   ; au-dessus de la piece, tete verticale (a adapter)
 N920 OVRRAP=100
 N930 M30

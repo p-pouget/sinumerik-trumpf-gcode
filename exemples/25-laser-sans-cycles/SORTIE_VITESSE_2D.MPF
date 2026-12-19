@@ -1,0 +1,51 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : SORTIE_VITESSE_2D.MPF
+; BUT       : principe d'une sortie analogique qui suit la vitesse sur la
+;             trajectoire (FCTDEF + SYNFCT), comme une puissance laser
+;             adaptee a la vitesse. NE PILOTE PAS la puissance reelle.
+; VERSION   : 2D = tole a plat (X Y Z, tete verticale)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z (tete verticale). Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 25
+; ------------------------------------------------------------
+; $A_OUTA[1] : sortie analogique D'EXEMPLE. Ne jamais l'utiliser
+; si elle est cablee a la source laser : la puissance est geree
+; par la technologie et les cycles TRUMPF.
+; ------------------------------------------------------------
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Fonction : sortie = 0.002 x vitesse, bornee entre 0 et 10 ---
+N30 FCTDEF(1, 0, 10, 0, 0.002)  ; valeurs d'exemple
+N40 ID=1 DO SYNFCT(1, $A_OUTA[1], $AC_VACTW)   ; action sans condition : chaque cycle
+
+; --- Contour avec angles : la vitesse baisse, la sortie aussi ----
+N95 G0 Z=HAUT_SECU    ; monter sur place AVANT tout autre mouvement
+N100 G0 X0.000 Y0.000 Z=HAUT_SECU
+N110 G0 X0.000 Y0.000 Z=HAUT_COUPE   ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N120 G1 X80.000 Y0.000 Z=HAUT_COUPE F3000
+N130 G1 X80.000 Y40.000 Z=HAUT_COUPE    ; angle : la vitesse chute
+N140 G1 X0.000 Y40.000 Z=HAUT_COUPE
+N150 G1 X0.000 Y0.000 Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N160 G0 X0.000 Y0.000 Z=HAUT_SECU       ; remontee verticale
+N170 CANCEL(1)                  ; fin de l'action synchrone
+
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU   ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30

@@ -27,12 +27,12 @@
 ; En sortie : buse au-dessus du centre, a HT_SECU, tete verticale.
 ; ------------------------------------------------------------
 ; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
-; Point du contour a l'angle THETA (degres) :
-;   U = RAYON*COS(THETA)  le long du tube (X, en relatif)
-;   V = RAYON*SIN(THETA)  autour du tube (longueur d'arc)
-;   PHI = V/RAYON_T en radians, converti en degres (x 180/$PI)
-;   Y = RHO*SIN(PHI)  Z = RHO*COS(PHI)  (RHO = RAYON_T + HT_COUPE)
-;   tete normale a la surface : B = PHI, C = 90
+; Point du contour a l'angle ANG_TROU (degres) :
+;   U = RAYON*COS(ANG_TROU)  le long du tube (X, en relatif)
+;   V = RAYON*SIN(ANG_TROU)  autour du tube (longueur d'arc)
+;   ANG_TUBE = V/RAYON_T en radians, converti en degres (x 180/$PI)
+;   Y = RHO*SIN(ANG_TUBE)  Z = RHO*COS(ANG_TUBE)  (RHO = RAYON_T + HT_COUPE)
+;   tete normale a la surface : B = ANG_TUBE, C = 90
 ; Convention supposee (a verifier) : B = inclinaison de la tete,
 ; signe de B = cote vers lequel elle penche, C90 = penche dans le
 ; plan YZ. Calcul simplifie : sur la machine, la FAO calcule les
@@ -44,8 +44,8 @@ PROC TROU_TUBE(REAL DIAM, REAL RAYON_T, REAL HT_COUPE, REAL HT_SECU, INT NB_SEG)
 
 DEF REAL RAYON               ; rayon du trou
 DEF REAL RHO                 ; distance axe du tube - buse pendant la coupe
-DEF REAL THETA               ; angle du point sur le contour du trou (deg)
-DEF REAL PHI                 ; angle du point autour du tube (deg)
+DEF REAL ANG_TROU               ; angle du point sur le contour du trou (deg)
+DEF REAL ANG_TUBE                 ; angle du point autour du tube (deg)
 DEF REAL U_PT, V_PT          ; point en cours, coordonnees developpees
 DEF REAL U_PREC              ; U du point precedent (pour IC)
 DEF INT  NUM                 ; numero du point
@@ -53,29 +53,29 @@ DEF INT  NUM                 ; numero du point
 N10 IF (DIAM > 0) AND (DIAM < RAYON_T) AND (NB_SEG >= 8)
 N20   RAYON = DIAM / 2
 N30   RHO = RAYON_T + HT_COUPE
-N40   G90 G0 X=IC(0) Y0 Z=RAYON_T+HT_SECU B0 C90   ; au-dessus du centre, tete verticale
-N50   G0 X=IC(0) Y0 Z=RHO B0 C90                  ; descente (hauteur : valeur d'exemple)
+N40   G90 G0 X=IC(0) Y0.000 Z=RAYON_T+HT_SECU B0.000 C90.000   ; au-dessus du centre, tete verticale
+N50   G0 X=IC(0) Y0.000 Z=RHO B0.000 C90.000                  ; descente (hauteur : valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc
 ; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
-; Amorce : du centre vers le point THETA=-90 (U=0, V=-RAYON) ;
+; Amorce : du centre vers le point ANG_TROU=-90 (U=0, V=-RAYON) ;
 ; la tete s'incline pour devenir normale a la surface.
-N60   PHI = -RAYON / RAYON_T * 180 / $PI
+N60   ANG_TUBE = -RAYON / RAYON_T * 180 / $PI
 ; avance : technologie TRUMPF, F d'exemple (F modal : ecrit une fois)
-N70   G1 X=IC(0) Y=RHO*SIN(PHI) Z=RHO*COS(PHI) B=PHI C90 F1500
+N70   G1 X=IC(0) Y=RHO*SIN(ANG_TUBE) Z=RHO*COS(ANG_TUBE) B=ANG_TUBE C90.000 F1500
 N80   U_PREC = 0
-; Contour : un tour complet, THETA de -90 a 270 deg
+; Contour : un tour complet, ANG_TROU de -90 a 270 deg
 N90   FOR NUM = 1 TO NB_SEG
-N100    THETA = -90 + 360 * NUM / NB_SEG
-N110    U_PT = RAYON * COS(THETA)
-N120    V_PT = RAYON * SIN(THETA)
-N130    PHI = V_PT / RAYON_T * 180 / $PI
-N140    G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(PHI) Z=RHO*COS(PHI) B=PHI C90
+N100    ANG_TROU = -90 + 360 * NUM / NB_SEG
+N110    U_PT = RAYON * COS(ANG_TROU)
+N120    V_PT = RAYON * SIN(ANG_TROU)
+N130    ANG_TUBE = V_PT / RAYON_T * 180 / $PI
+N140    G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(ANG_TUBE) Z=RHO*COS(ANG_TUBE) B=ANG_TUBE C90.000
 N150    U_PREC = U_PT
 N160  ENDFOR
 ; Sortie vers le centre, tete de nouveau verticale
-N170  G1 X=IC(0) Y0 Z=RHO B0 C90
+N170  G1 X=IC(0) Y0.000 Z=RHO B0.000 C90.000
 ; >>> TRUMPF : extinction laser, selon doc
-N180  G0 X=IC(0) Y0 Z=RAYON_T+HT_SECU B0 C90     ; remonter avant de tourner ou de se deplacer
+N180  G0 X=IC(0) Y0.000 Z=RAYON_T+HT_SECU B0.000 C90.000     ; remonter avant de tourner ou de se deplacer
 N190 ELSE
 N200  MSG("TROU_TUBE : parametres invalides - trou non decoupe")
 N210  M0                                         ; rien n'a ete deplace

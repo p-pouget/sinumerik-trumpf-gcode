@@ -13,7 +13,7 @@
 ;           repertoire du programme selectionne (manuel 1.18)
 ; FORMAT  : AAAA-M-J;H:M:S;PROGRAMME;TEMPS_S;STATUT
 ;           (sans zeros de remplissage, ex. 2026-3-7;9:5:12;...)
-;           Format prevu pour le parseur Python (outils/, a faire)
+;           Format CSV (separateur ;) : lisible dans un tableur ou par un script
 ; ------------------------------------------------------------
 PROC LOG_PIECE(STRING[32] NOM_PROG, INT STATUT)
 

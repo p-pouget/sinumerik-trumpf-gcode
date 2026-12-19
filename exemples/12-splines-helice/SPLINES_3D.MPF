@@ -1,0 +1,66 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE.
+; Risque de collision tete / piece / montage. Simuler avec la
+; piece et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : SPLINES_3D.MPF
+; BUT       : meme came en spline B, coupee en biseau variable (la tete
+;             pivote le long de la courbe), puis un trou en helice.
+; VERSION   : 3D = 5 axes simultanes (B et C changent pendant la coupe)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 12
+; ------------------------------------------------------------
+; BSPLINE et l'helice (TURN) avec B/C programmes directement :
+; a confirmer en simulation.
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = vers +X, C90 =
+; vers +Y). Sur la machine, la FAO calcule les cotes qui vont avec
+; chaque angle : ici, cotes du contour.
+; ------------------------------------------------------------
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Came en biseau variable ----------------------------------
+N95 G0 Z=HAUT_SECU   ; monter sur place
+N100 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000
+N110 G0 X0.000 Y0.000 Z=HAUT_COUPE B0.000 C0.000          ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N120 G1 X10.000 Y0.000 Z=HAUT_COUPE B0.000 C-90.000 F1500
+N130 BSPLINE X30.000 Y12.000 Z=HAUT_COUPE B10.000 C-90.000   ; la tete s'incline le long de la courbe
+N140 X50.000 Y18.000 Z=HAUT_COUPE B15.000 C-90.000
+N150 X70.000 Y12.000 Z=HAUT_COUPE B10.000 C-90.000
+N160 X90.000 Y0.000 Z=HAUT_COUPE B0.000 C-90.000
+N170 G1 X100.000 Y0.000 Z=HAUT_COUPE B0.000 C-90.000      ; retour a l'interpolation lineaire
+; >>> TRUMPF : extinction laser, selon doc
+N180 G0 X100.000 Y0.000 Z=HAUT_SECU B0.000 C-90.000       ; degager, angles repetes
+N185 G0 X100.000 Y0.000 Z=HAUT_SECU B0.000 C0.000         ; tete droite
+
+; --- Trou en helice : la buse monte en tournant --------------
+N200 G0 X40.000 Y-30.000 Z=HAUT_SECU B0.000 C0.000        ; depart du trou de centre (50,-30)
+N210 G0 X40.000 Y-30.000 Z=HAUT_COUPE B0.000 C0.000       ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+N220 G2 X40.000 Y-30.000 Z=HAUT_COUPE+3 B10.000 C0.000 I10 J0 TURN=1 F1000   ; helice : 2 tours, Z et B changent
+; >>> TRUMPF : extinction laser, selon doc
+N230 G0 X40.000 Y-30.000 Z=HAUT_SECU B10.000 C0.000       ; degager, angles repetes
+N235 G0 X40.000 Y-30.000 Z=HAUT_SECU B0.000 C0.000        ; tete droite
+
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000           ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30

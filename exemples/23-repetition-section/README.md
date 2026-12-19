@@ -87,10 +87,10 @@ Chaque lumière est coupée **tête perpendiculaire à la surface courbe**.
 > avec le tube et le montage réels.
 
 ```gcode
-N120 CIP X=X_G Y=RHO*SIN(PHI_L) Z=RHO*COS(PHI_L) B=PHI_L C90 I1=X_G J1=0 K1=RHO
-N130 G1 X=X_D Y=RHO*SIN(PHI_L) Z=RHO*COS(PHI_L) B=PHI_L C90
-N170 G0 X=CENTRE_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90          ; degager AVANT de tourner
-N180 G0 X=CENTRE_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=IC(90) ; tube +90 deg (Notions de base 8.3.4)
+N120 CIP X=X_G Y=RHO*SIN(PHI_L) Z=RHO*COS(PHI_L) B=PHI_L C90.000 I1=X_G J1=0 K1=RHO
+N130 G1 X=X_D Y=RHO*SIN(PHI_L) Z=RHO*COS(PHI_L) B=PHI_L C90.000
+N170 G0 X=CENTRE_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000          ; degager AVANT de tourner
+N180 G0 X=CENTRE_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=IC(90) ; tube +90 deg (Notions de base 8.3.4)
 N190 REPEAT DEBUT P=3                ; N100 a N180 rejoues 3 fois : 4 lumieres
 ```
 
@@ -108,7 +108,7 @@ N190 REPEAT DEBUT P=3                ; N100 a N180 rejoues 3 fois : 4 lumieres
 - **Pas de `G41`/`G42`** : correction de saignée sur tube non établie (⚠️).
 - **Hypothèses** (⚠️ à adapter) : tube posé selon X, `C1` tourne autour de son axe,
   origine `G54` sur l'axe du tube (dessus en `Y0 Z=RAYON_TUBE`) (voir
-  [a-verifier](../../docs/03-trumpf/a-verifier.md)).
+  [état des vérifications](../../etat-des-verifications.md)).
 
 ## Statut des instructions utilisées
 

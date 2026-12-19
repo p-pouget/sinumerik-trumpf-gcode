@@ -49,10 +49,10 @@ Découper une **fenêtre de 40 × 20 mm sur une face inclinée à 30°**.
 
 ```gcode
 N40 TRANS X50 Y0 Z20         ; origine sur l'arete de la face (seul dans son bloc)
-N50 AROTS X30 Y0             ; plan G17 incline de 30 deg (angles solides, 12.5)
-N120 G1 X10.000 Y30.000 Z1.000 B30.000 C90.000 F1500   ; cote gauche, perpendiculaire
-N130 G1 X10.000 Y30.000 Z1.000 B45.000 C90.000 F1000   ; angle : la tete pivote sur place
-N140 G1 X50.000 Y30.000 Z1.000 B45.000 C90.000 F1500   ; cote haut, en biseau
+N50 AROTS X0 Y30             ; plan G17 incline de 30 deg (angles solides, 12.5)
+N120 G1 X10.000 Y30.000 Z1.000 B30.000 C-90.000 F1500   ; cote gauche, perpendiculaire
+N130 G1 X10.000 Y30.000 Z1.000 B45.000 C-90.000 F1000   ; angle : la tete pivote sur place
+N140 G1 X50.000 Y30.000 Z1.000 B45.000 C-90.000 F1500   ; cote haut, en biseau
 ```
 
 - **Chaque instruction de frame est seule dans son bloc** (*Notions de base*, §12.2).
@@ -60,8 +60,9 @@ N140 G1 X50.000 Y30.000 Z1.000 B45.000 C90.000 F1500   ; cote haut, en biseau
   (§12.5).
 - **Deux angles solides au plus** : un troisième est interdit (§12.5).
 - **Angles de tête** : `X Y Z` sont dans le repère incliné, `B` et `C` sont des angles de
-  la machine. Convention supposée : `C90` = la tête penche dans le plan YZ, celui où la
-  face est inclinée ; `B30` = perpendiculaire à la face, `B45` / `B15` = biseau de 15°
+  la machine. Convention supposée : `C-90` = la tête penche vers `-Y`. `AROTS X0 Y30` tourne le plan
+  autour de `X` (§12.5) : la face monte vers `+Y`, et sa perpendiculaire penche de 30° vers
+  `-Y` ; `B30` = perpendiculaire à la face, `B45` / `B15` = biseau de 15°
   dans ce plan. ⚠️ À vérifier sur la machine.
 - **Format FAO** : chaque bloc donne `X Y Z B C` ; `F` modal. Sur la machine, la FAO
   calcule les cotes qui vont avec chaque angle.

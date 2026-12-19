@@ -1,7 +1,7 @@
 # Piloter un laser sans cycles constructeur
 
 [← Langage SINUMERIK](README.md) · Voir aussi : [Actions synchrones](actions-synchrones.md) ·
-[Variables système](variables-systeme.md) · [Ce que le programme peut régler (TRUMPF)](../03-trumpf/decoupe/reglages-programme.md)
+[Variables système](variables-systeme.md) · [Ce que le programme peut régler (TRUMPF)](../03-trumpf/decoupe/1-sources-publiques/reglages-programme.md)
 
 > ⚠️ **Sécurité** : sur une machine laser TRUMPF, l'allumage, la puissance et le gaz sont
 > gérés par les **cycles et l'automate TRUMPF**. Cette page explique les **principes
@@ -51,7 +51,7 @@ Actions*), Function Manual, 01/2015, §3.3.16 et §3.7.3.
   ; principe : sortie analogique proportionnelle a la vitesse (valeurs d'exemple)
   N10 FCTDEF(1, 0, 10, 0, 0.002)          ; f(v) = 0.002 * v, bornee entre 0 et 10
   N20 ID=1 DO SYNFCT(1, $A_OUTA[1], $AC_VACTW)   ; a chaque cycle, sans condition ; sortie a adapter
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -66,7 +66,7 @@ Actions*), Function Manual, 01/2015, §3.3.16 et §3.7.3.
   ```gcode
   N10 FCTDEF(1, 0, 10, 0, 0.002)          ; valeurs d'exemple
   N20 ID=1 DO SYNFCT(1, $A_OUTA[1], $AC_VACTW)   ; a chaque cycle, sans condition ; sortie a adapter
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc

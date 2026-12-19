@@ -22,7 +22,41 @@ pièce, par exemple un tube, autour de son axe. Deux façons de découper autour
 Hypothèses des exemples (⚠️ à adapter) : tube posé selon `X`, `C1` tourne autour de
 l'axe du tube, origine `G54` sur l'axe du tube (dessus du tube en `Y0 Z=rayon`).
 Nom de programmation du vireur, course et réglage modulo de `C1` : ⚠️ à relever sur la
-machine ([a-verifier](../03-trumpf/a-verifier.md)).
+machine ([état des vérifications](../../etat-des-verifications.md)).
+
+---
+
+## Axe rotatif sans fin : modulo 360°
+
+Un vireur qui fait tourner un tube peut être réglé en axe rotatif **sans fin**
+(« modulo ») ou en axe rotatif **à course limitée**. Ce réglage est fait par le
+constructeur (paramètre machine MD30310) ; il change la façon d'écrire les positions de
+`C1`.
+
+| | Avec conversion modulo (axe sans fin) | Sans conversion modulo |
+|---|---|---|
+| Positions absolues | De 0 à 359,999° | Valeurs signées, au-delà de 360° possibles (ex. `AC(1500)` = plus de 4 tours) |
+| `ACP` / `ACN` (sens imposé) | Permis : sens de rotation imposé, quelle que soit la position actuelle | **Refusés** : alarme 16810 / 16820 |
+| `AC` ou `G90` seuls | Le sens dépend de la position actuelle (ou plus court chemin, selon un réglage constructeur, MD30455) | Le sens découle du signe de la position actuelle |
+| `DC` (plus court chemin) | Permis, de 0 à 359,999° (au plus 180° de rotation) | Permis aussi, même comportement |
+| Fins de course logiciels | Inactifs (l'automate peut les réactiver) | Actifs |
+
+L'affichage en 0 à 360° est un **autre** réglage (MD30320) : un affichage qui revient à
+0 après 360° ne prouve donc pas que la conversion modulo est active.
+
+Conséquences pour les programmes :
+- avec un tube non symétrique ou un montage qui dépasse, imposer le sens avec `ACP` /
+  `ACN` (si l'axe est modulo) évite qu'il tourne du mauvais côté ;
+- un programme écrit pour un axe modulo (`ACP`, `ACN`) s'arrête en alarme sur un axe non
+  modulo, et inversement une position comme `C1=720` n'a de sens que sans modulo.
+
+⚠️ Réglage de `C1` sur la machine TRUMPF (modulo ou non, affichage, plus court chemin
+par défaut) : à vérifier.
+
+**Statut** : ✅ comportement des axes rotatifs (*Fonctions d'extension* 09/2011, R2) /
+⚠️ réglage de `C1` sur la machine.
+**Source** : SIEMENS, *SINUMERIK 840D sl / 828D — Extended Functions*, Function Manual
+09/2011, chapitre R2 (§13.1, §13.3.2, §13.3.3).
 
 ---
 
@@ -47,7 +81,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
 
 - **Exemple 2D** (tube indexé, tête verticale) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z50.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z50.000                ; monter sur place (valeur d'exemple)
   N20 G0 X40.000 Y0.000 Z50.000                 ; au-dessus du tube
   N30 G0 X40.000 Y0.000 Z50.000 C1=DC(90)       ; tube a 90 deg, chemin le plus court
   N40 G0 X40.000 Y0.000 Z31.000                 ; hauteur de coupe sur le dessus (valeur d'exemple)
@@ -61,7 +95,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z50.000    ; monter sur place
   N20 G0 X40.000 Y0.000 Z50.000 B0.000 C90.000      ; au-dessus du tube, tete verticale
   N30 G0 X40.000 Y0.000 Z50.000 B0.000 C90.000 C1=DC(90)   ; tube a 90 deg
   N40 G0 X40.000 Y0.000 Z31.000 B0.000 C90.000      ; hauteur de coupe (valeur d'exemple)
@@ -99,7 +133,8 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
 ### IC() sur un axe rotatif — Rotation relative
 
 - **Rôle** : tourner un axe rotatif d'un angle donné à partir de sa position actuelle,
-  y compris de plus de 360°.
+  y compris de plus de 360°. `IC()` marche aussi sur les axes linéaires (`X`, `Y`, `Z`) :
+  voir [`G90` / `G91` / `IC()`](../01-base-iso/plans-cotes-unites.md#g90--g91--ac--ic--cotation-absolue--relative).
 - **Syntaxe** :
   ```gcode
   C1=IC(angle)         ; rotation relative, sans quitter G90
@@ -107,7 +142,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
 - **Paramètres** : `angle` en degrés, positif ou négatif.
 - **Exemple 2D** (tube indexé, tête verticale) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z50.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z50.000                ; monter sur place (valeur d'exemple)
   N20 G0 X30.000 Y0.000 Z50.000 C1=DC(0)        ; au-dessus du tube, tube a 0 deg
   N30 G0 X30.000 Y0.000 Z31.000                 ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -119,7 +154,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z50.000    ; monter sur place
   N20 G0 X30.000 Y0.000 Z50.000 B0.000 C90.000 C1=DC(0)   ; au-dessus du tube
   N30 G0 X30.000 Y0.000 Z31.000 B0.000 C90.000      ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -134,6 +169,8 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
   exemple dans une boucle ou une section répétée (`REPEAT`, voir
   [Structures de contrôle](structures-controle.md)).
 - **Pièges** :
+  - Avant de tourner le tube : **laser éteint et tête remontée en `Z`**, sinon risque de
+    collision (surtout avec un tube carré ou rectangulaire).
   - Pour tourner un axe modulo de **plus de 360°** dans un bloc, il faut `G91` ou `IC()`
     (*Notions de base*, §8.3.4).
   - Après plusieurs `IC()`, la position affichée dépend du réglage modulo. Reprendre une
@@ -165,7 +202,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
   ```gcode
   N10 FGROUP(X, Y, Z, C1)
   N20 FGREF[C1]=30             ; rayon du tube (valeur d'exemple)
-  N30 G0 X=IC(0) Y=IC(0) Z50.000                ; monter sur place
+  N30 G0 Z50.000                ; monter sur place
   N40 G0 X20.000 Y0.000 Z50.000 C1=DC(0)        ; au-dessus du tube
   N50 G0 X20.000 Y0.000 Z31.000                 ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -179,7 +216,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
   ```gcode
   N10 FGROUP(X, Y, Z, C1)
   N20 FGREF[C1]=30             ; rayon du tube (valeur d'exemple)
-  N30 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z50.000    ; monter sur place
   N40 G0 X20.000 Y0.000 Z50.000 B0.000 C90.000 C1=DC(0)   ; au-dessus du tube
   N50 G0 X20.000 Y0.000 Z31.000 B0.000 C90.000      ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -227,7 +264,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
 - **Exemple 2D** (tube, tête radiale) :
   ```gcode
   ; TRACYL : transformation configuree par le constructeur (presence a verifier)
-  N10 G0 X=IC(0) Y=IC(0) Z50.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z50.000                ; monter sur place (valeur d'exemple)
   N20 TRACYL(60)               ; tube de diametre 60 : surface deroulee
   N30 G0 X20.000 Y0.000 Z50.000                 ; X le long du tube, Y sur le developpe
   N40 G0 X20.000 Y0.000 Z31.000                 ; hauteur de coupe ; Z radial (a verifier)
@@ -242,7 +279,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
   ```gcode
   ; TRACYL se desactive si une autre transformation (TRAORI...) est activee :
   ; une tete qui pivote se programme alors SANS TRACYL, en lignes completes
-  N10 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z50.000    ; monter sur place
   N20 G0 X20.000 Y0.000 Z50.000 B0.000 C90.000 C1=DC(0)   ; au-dessus du tube
   N30 G0 X20.000 Y0.000 Z31.000 B0.000 C90.000      ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -293,7 +330,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
 - **Exemple 2D** (tube indexé, tête verticale) :
   ```gcode
   N10 FA[C1]=3000              ; avance du vireur (valeur d'exemple)
-  N20 G0 X=IC(0) Y=IC(0) Z50.000                ; monter sur place (valeur d'exemple)
+  N20 G0 Z50.000                ; monter sur place (valeur d'exemple)
   N30 G0 X40.000 Y0.000 Z50.000 POS[C1]=90      ; la tete se place, le tube tourne ; on attend C1
   N40 G0 X40.000 Y0.000 Z31.000                 ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -306,7 +343,7 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 FA[C1]=3000              ; avance du vireur (valeur d'exemple)
-  N20 G0 X=IC(0) Y=IC(0) Z50.000 B=IC(0) C=IC(0)    ; monter sur place
+  N20 G0 Z50.000    ; monter sur place
   N30 G0 X40.000 Y0.000 Z50.000 B0.000 C90.000 POSA[C1]=90   ; le tube tourne pendant l'approche
   N35 WAITP(C1)                ; attendre C1 AVANT de descendre
   N40 G0 X40.000 Y0.000 Z31.000 B0.000 C90.000      ; hauteur de coupe (valeur d'exemple)
@@ -331,3 +368,78 @@ machine ([a-verifier](../03-trumpf/a-verifier.md)).
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ usage de `C1` en axe de positionnement sur la machine.
 - **Source** : SIEMENS, *840D sl — Notions de base*, §7.2.
+
+---
+
+### FINEA / COARSEA / IPOENDA — Critère de fin de mouvement d'un axe
+
+- **Rôle** : choisir quand un mouvement d'axe seul (par exemple le vireur `C1` en
+  `POS`) est considéré comme terminé, donc quand le bloc suivant peut démarrer.
+- **Syntaxe** :
+  ```gcode
+  FINEA[<axe>]              ; arret precis fin
+  COARSEA[<axe>]            ; arret precis grossier
+  IPOENDA[<axe>]            ; fin de l'interpolation (consigne arrivee)
+  ```
+- **Paramètres** :
+
+  | Instruction | Le mouvement est fini quand… (*Notions complémentaires* §4.11) |
+  |---|---|
+  | `FINEA[axe]` | l'axe est dans la fenêtre d'arrêt précis **fin** |
+  | `COARSEA[axe]` | l'axe est dans la fenêtre d'arrêt précis **grossier** (plus tôt) |
+  | `IPOENDA[axe]` | la consigne a fini de bouger (« arrêt de l'interpolateur »), sans attendre l'axe réel |
+
+  Les trois sont **modales**. Le manuel décrit aussi `IPOBRKA` (changement de bloc sur
+  la rampe de freinage) et `ADISPOSA` (fenêtre de tolérance). Le critère actif se lit
+  dans `$AA_MOTEND`.
+- **Exemple 2D** (tube indexé, tête verticale) :
+  ```gcode
+  N10 FA[C1]=3000 FINEA[C1]                     ; C1 : arret precis fin (valeur d'exemple pour FA)
+  N20 G0 Z50.000                ; monter sur place (valeur d'exemple)
+  N30 G0 X40.000 Y0.000 Z50.000 POS[C1]=90      ; le bloc suivant attend C1 bien arrive
+  N40 G0 X40.000 Y0.000 Z31.000                 ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X60.000 Y0.000 Z31.000 F2000           ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X60.000 Y0.000 Z50.000                 ; degager
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 FA[C1]=3000 FINEA[C1]                     ; C1 : arret precis fin
+  N20 G0 Z50.000   ; monter sur place
+  N30 G0 X40.000 Y0.000 Z50.000 B0.000 C90.000 POS[C1]=90   ; attendre C1 arrive
+  N40 G0 X40.000 Y0.000 Z31.000 B0.000 C90.000  ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X60.000 Y0.000 Z31.000 B15.000 C90.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X60.000 Y0.000 Z50.000 B15.000 C90.000 ; degager, angles repetes
+  N70 G0 X60.000 Y0.000 Z50.000 B0.000 C90.000  ; tete verticale
+  ```
+- **Où l'insérer** : avant les mouvements `POS` / `POSA` de l'axe, en début de
+  programme ou avant la portion concernée :
+  ```gcode
+  N10 FINEA[C1]                                 ; avant le premier POS[C1]
+  N20 G0 Z50.000                ; valeur d'exemple
+  N30 G0 X40.000 Y0.000 Z50.000 POS[C1]=90
+  N40 G0 X40.000 Y0.000 Z31.000                 ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X60.000 Y0.000 Z31.000 F2000           ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X60.000 Y0.000 Z50.000
+  N70 M30
+  ```
+- **Pièges** :
+  - Ces critères valent pour les **mouvements d'un axe seul** (axe de positionnement,
+    axe commandé par action synchrone ou par l'automate), pas pour la trajectoire `X Y Z
+    B C`, qui suit `G601`/`G602`/`G603` (§4.11).
+  - `IPOENDA` ou `COARSEA` font démarrer le bloc suivant plus tôt : le tube peut encore
+    bouger un peu quand la buse descend. Avant une descente vers le tube, préférer
+    `FINEA`.
+  - Ils s'écrivent aussi dans une action synchrone (exemple du §4.11).
+  - ⚠️ Critère par défaut de `C1` sur la machine TRUMPF : à vérifier.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ réglage de `C1` sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, §4.11.

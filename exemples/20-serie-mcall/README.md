@@ -43,7 +43,7 @@ déplacement**, jusqu'à ce qu'on l'annule.
 ```gcode
 N30 MCALL TROU_ICI(8, HAUT_COUPE, HAUT_SECU)
 N40 G0 X20.000 Y20.000 Z=HAUT_SECU   ; deplacement, puis trou
-N50 X50
+N50 X50.000 Y20.000 Z=HAUT_SECU
 N80 MCALL                    ; FIN de l'appel modal (indispensable)
 ```
 
@@ -88,8 +88,8 @@ déplacement ; chaque trou est coupé **tête perpendiculaire à la surface cour
 
 ```gcode
 N100 MCALL TROU_TUBE(8, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, 36)
-N110 G0 X20 Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(0)
-N120 X40 Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(90)
+N110 G0 X20.000 Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(0)
+N120 X40.000 Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(90)
 N150 MCALL                   ; FIN de l'appel modal (indispensable)
 ```
 
@@ -99,7 +99,7 @@ N150 MCALL                   ; FIN de l'appel modal (indispensable)
   déclenche l'appel (*Notions complémentaires* 03/2013, §1.24.3.4).
 - **`TROU_TUBE.SPF`** coupe un trou rond sur le dessus du tube, **tête perpendiculaire à
   la surface courbe** : pour chaque point du contour (calculé avec `SIN`/`COS`), le bloc
-  donne `X Y Z B C` : position de la buse et angle `B=PHI` (convention supposée : `C90`,
+  donne `X Y Z B C` : position de la buse et angle `B=ANG_TUBE` (convention supposée : `C90`,
   la tête penche dans le plan YZ ; ⚠️ à vérifier). La tête pivote donc en continu
   pendant la coupe : c'est du 5 axes simultané. Calcul simplifié : sur la machine, la
   FAO calcule les cotes qui vont avec chaque angle.
@@ -115,7 +115,7 @@ N150 MCALL                   ; FIN de l'appel modal (indispensable)
   (*Notions de base* 03/2013, exemple du §7.1).
 - **Hypothèses** (⚠️ à adapter) : tube posé selon X, `C1` tourne autour de son axe,
   origine `G54` sur l'axe du tube (dessus en `Y0 Z=RAYON_TUBE`) (voir
-  [a-verifier](../../docs/03-trumpf/a-verifier.md)).
+  [état des vérifications](../../etat-des-verifications.md)).
 
 ## Statut des instructions utilisées
 

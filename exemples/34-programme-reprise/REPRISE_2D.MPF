@@ -1,0 +1,77 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : REPRISE_2D.MPF
+; BUT       : programme pret pour la reprise : chaque contour remet lui-meme
+;             son etat (plan, cotation, correction, avance, position), une
+;             petite piece est interdite a la reprise (IPTRLOCK) et un detail
+;             court est protege des arrets doux (DELAYFSTON).
+; VERSION   : 2D = tole a plat (X Y Z, tete verticale)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z (tete verticale). Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 34
+; ------------------------------------------------------------
+; ------------------------------------------------------------
+
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Contour 1 : point de reprise -------------------------------
+N100 G17 G90 G40 G64 G94          ; etat complet : point de reprise possible
+N105 G0 Z=HAUT_SECU    ; monter sur place AVANT tout autre mouvement
+N110 G0 X0.000 Y0.000 Z=HAUT_SECU
+N115 G0 X0.000 Y0.000 Z=HAUT_COUPE   ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N120 G1 X80.000 Y0.000 Z=HAUT_COUPE F2000
+N130 G1 X80.000 Y50.000 Z=HAUT_COUPE
+N140 G1 X0.000 Y50.000 Z=HAUT_COUPE
+N150 G1 X0.000 Y0.000 Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N160 G0 X0.000 Y0.000 Z=HAUT_SECU   ; remontee verticale
+
+; --- Contour 2 : petite piece, reprise interdite ----------------
+N200 G17 G90 G40 G64 G94          ; etat complet : point de reprise possible
+N205 IPTRLOCK                   ; une reprise repartira avant ce contour
+N210 G0 X100.000 Y0.000 Z=HAUT_SECU
+N215 G0 X100.000 Y0.000 Z=HAUT_COUPE   ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N220 G1 X115.000 Y0.000 Z=HAUT_COUPE F2000
+N230 G1 X115.000 Y15.000 Z=HAUT_COUPE
+N240 G1 X100.000 Y15.000 Z=HAUT_COUPE
+N250 G1 X100.000 Y0.000 Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N260 G0 X100.000 Y0.000 Z=HAUT_SECU   ; remontee verticale
+N270 IPTRUNLOCK
+
+; --- Contour 3 : encoche courte, protegee des arrets doux -------
+N300 G17 G90 G40 G64 G94          ; etat complet : point de reprise possible
+N310 G0 X140.000 Y0.000 Z=HAUT_SECU
+N315 G0 X140.000 Y0.000 Z=HAUT_COUPE   ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N320 DELAYFSTON                 ; pas d'arret doux pendant l'encoche
+N330 G1 X145.000 Y0.000 Z=HAUT_COUPE F2000
+N340 G1 X145.000 Y5.000 Z=HAUT_COUPE
+N350 G1 X150.000 Y5.000 Z=HAUT_COUPE
+N360 DELAYFSTOF
+N370 G1 X190.000 Y5.000 Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N380 G0 X190.000 Y5.000 Z=HAUT_SECU   ; remontee verticale
+
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU   ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30

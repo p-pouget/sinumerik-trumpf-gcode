@@ -21,33 +21,33 @@ motif, un log. Voir aussi [Structure d'un programme](../00-introduction/structur
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; PAS_X.SPF - appele au-dessus du depart, laser eteint
-  N10 G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  N10 G0 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N20 G1 X=IC(20) Y=IC(0) Z1.000 F2000   ; motif
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N30 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement
+  N30 G0 Z20.000   ; degagement
   N40 G0 X=IC(10) Y=IC(0) Z20.000   ; vers le motif suivant
   N50 RET
   ; programme principal
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 PAS_X P5                ; motif refait 5 fois
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; BISEAU_X.SPF - appele au-dessus du depart, laser eteint
-  N10 G0 X=IC(0) Y=IC(0) Z1.000 B0.000 C0.000    ; hauteur de coupe (valeur d'exemple)
+  N10 G0 Z1.000    ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N20 G1 X=IC(20) Y=IC(0) Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B20.000 C0.000   ; degagement
-  N40 G0 X=IC(0) Y=IC(0) Z20.000 B0.000 C0.000    ; tete verticale
+  N30 G0 Z20.000   ; degagement
+  N40 G0 B0.000 C0.000    ; tete verticale
   N50 G0 X=IC(10) Y=IC(0) Z20.000 B0.000 C0.000   ; vers le motif suivant
   N60 RET
   ; programme principal
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000      ; approche (valeurs d'exemple)
   N30 BISEAU_X P5             ; motif refait 5 fois
   ```
@@ -93,7 +93,7 @@ motif, un log. Voir aussi [Structure d'un programme](../00-introduction/structur
   ```gcode
   ; RECTANGLE.SPF - appele au-dessus du coin, laser eteint
   PROC RECTANGLE(REAL LARG, REAL HAUT) SAVE
-  G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  G0 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   G91 G1 X=LARG Y0 Z0 F2000   ; en G91 : 0 = l'axe ne bouge pas
@@ -105,25 +105,25 @@ motif, un log. Voir aussi [Structure d'un programme](../00-introduction/structur
   RET                         ; G90 restaure grace a SAVE
   ; programme principal
   EXTERN RECTANGLE(REAL, REAL)
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; monter sur place, hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; monter sur place, hauteur de securite (valeur d'exemple)
   N20 G0 X10.000 Y10.000 Z20.000
   N30 RECTANGLE(80, 40)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; COTE_BISEAU.SPF - appele au-dessus du depart, laser eteint, tete verticale
-  PROC COTE_BISEAU(REAL LONG, REAL ANG) SAVE
-  G0 X=IC(0) Y=IC(0) Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  PROC COTE_BISEAU(REAL LONG, REAL ANG_B) SAVE
+  G0 Z1.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  G1 X=IC(LONG) Y=IC(0) Z1.000 B=ANG C0.000 F2000 ; la tete pivote en coupant jusqu'a ANG
+  G1 X=IC(LONG) Y=IC(0) Z1.000 B=ANG_B C0.000 F2000 ; la tete pivote en coupant jusqu'a ANG_B
   ; extinction laser : cycle TC_, selon doc Trumpf
-  G0 X=IC(0) Y=IC(0) Z20.000 B=ANG C0.000         ; degagement
-  G0 X=IC(0) Y=IC(0) Z20.000 B0.000 C0.000        ; rendre la main tete verticale
+  G0 Z20.000         ; degagement
+  G0 B0.000 C0.000        ; rendre la main tete verticale
   RET
   ; programme principal
   EXTERN COTE_BISEAU(REAL, REAL)
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000    ; approche (valeurs d'exemple)
   N30 COTE_BISEAU(80, 20)
   ```
@@ -162,16 +162,16 @@ motif, un log. Voir aussi [Structure d'un programme](../00-introduction/structur
   ```gcode
   ; TROU.SPF - appele au-dessus du centre du trou, laser eteint
   N10 G0 X=IC(3) Y=IC(0) Z=IC(0)   ; bord du trou (rayon 3)
-  N20 G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  N20 G0 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N30 G2 X=IC(0) Y=IC(0) Z1.000 I-3 J0 F1500   ; cercle complet
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N40 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement
+  N40 G0 Z20.000   ; degagement
   N50 G0 X=IC(-3) Y=IC(0) Z20.000   ; retour au centre
   N60 RET
   ; programme principal
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 MCALL TROU              ; TROU.SPF appele apres chaque position
   N30 G0 X10.000 Y10.000 Z20.000
   N40 X30.000 Y10.000 Z20.000
@@ -182,17 +182,17 @@ motif, un log. Voir aussi [Structure d'un programme](../00-introduction/structur
   ```gcode
   ; TROU_BISEAU.SPF - appele au-dessus du centre du trou, laser eteint
   N10 G0 X=IC(3) Y=IC(0) Z20.000 B0.000 C0.000    ; bord du trou (rayon 3)
-  N20 G0 X=IC(0) Y=IC(0) Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  N20 G0 Z1.000     ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N30 G2 X=IC(-6) Y=IC(0) Z1.000 B10.000 C0.000 I-3 J0 F1500   ; demi-cercle, la tete pivote
   N40 G2 X=IC(6) Y=IC(0) Z1.000 B0.000 C0.000 I3 J0            ; second demi-cercle, la tete revient
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N50 G0 X=IC(0) Y=IC(0) Z20.000 B0.000 C0.000    ; degagement
+  N50 G0 Z20.000    ; degagement
   N60 G0 X=IC(-3) Y=IC(0) Z20.000 B0.000 C0.000   ; retour au centre
   N70 RET
   ; programme principal
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y10.000 Z20.000 B0.000 C0.000     ; approche (valeurs d'exemple)
   N20 MCALL TROU_BISEAU       ; appele apres chaque position
   N30 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000
@@ -222,24 +222,24 @@ motif, un log. Voir aussi [Structure d'un programme](../00-introduction/structur
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; COUPE_A.SPF - appele au-dessus du depart, laser eteint
-  N10 G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  N10 G0 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N20 G1 X=IC(50) Y=IC(0) Z1.000 F2000
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N30 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement
+  N30 G0 Z20.000   ; degagement
   N40 RET                     ; retour au programme appelant
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; COUPE_B.SPF - appele au-dessus du depart, laser eteint
-  N10 G0 X=IC(0) Y=IC(0) Z1.000 B0.000 C0.000    ; hauteur de coupe (valeur d'exemple)
+  N10 G0 Z1.000    ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N20 G1 X=IC(50) Y=IC(0) Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B20.000 C0.000   ; degagement
-  N40 G0 X=IC(0) Y=IC(0) Z20.000 B0.000 C0.000    ; tete verticale
+  N30 G0 Z20.000   ; degagement
+  N40 G0 B0.000 C0.000    ; tete verticale
   N50 RET                     ; retour au programme appelant
   ```
 - **Où l'insérer** : dernière ligne du `.SPF`, ou sortie anticipée dans un `IF`.
@@ -264,36 +264,38 @@ motif, un log. Voir aussi [Structure d'un programme](../00-introduction/structur
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; CONTOUR_A.SPF - appele au-dessus du depart, laser eteint
-  N10 G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  N10 G0 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N20 G1 X=IC(50) Y=IC(0) Z1.000 F2000
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N30 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement
+  N30 G0 Z20.000   ; degagement
   N40 RET
   ; programme principal
   DEF STRING[32] NOM_SP = "CONTOUR_A"
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 CALL NOM_SP             ; appelle CONTOUR_A
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; BISEAU_A.SPF - appele au-dessus du depart, laser eteint
-  N10 G0 X=IC(0) Y=IC(0) Z1.000 B0.000 C0.000    ; hauteur de coupe (valeur d'exemple)
+  N10 G0 Z1.000    ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N20 G1 X=IC(50) Y=IC(0) Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B20.000 C0.000   ; degagement
-  N40 G0 X=IC(0) Y=IC(0) Z20.000 B0.000 C0.000    ; tete verticale
+  N30 G0 Z20.000   ; degagement
+  N40 G0 B0.000 C0.000    ; tete verticale
   N50 RET
   ; programme principal
   DEF STRING[32] NOM_SP = "BISEAU_A"
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000      ; approche (valeurs d'exemple)
   N30 CALL NOM_SP             ; appelle BISEAU_A
   ```
+- **Où l'insérer** : dans le programme principal, laser éteint, une fois la tête au-dessus du départ du
+  contour. La variable qui contient le nom est déclarée en tête (`DEF STRING`).
 - **Pièges** :
   - ⚠️ la syntaxe exacte des chemins pour `PCALL` est à vérifier.
 - **Disponibilité** : Siemens standard.
@@ -315,16 +317,16 @@ motif, un log. Voir aussi [Structure d'un programme](../00-introduction/structur
   ```gcode
   N10 G17 G90 G71
   N20 G54
-  N30 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N30 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N40 EXTCALL "PIECE_GROS.SPF"   ; programme FAO long, chemin relatif au repertoire configure
-  N50 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement
+  N50 G0 Z20.000   ; degagement
   N60 M30
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90 G71
   N20 G54
-  N25 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N25 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N30 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000      ; approche (valeurs d'exemple)
   N40 EXTCALL "PIECE_3D_GROS.SPF"   ; programme FAO 5 axes long
   N50 G0 X0.000 Y0.000 Z50.000 B0.000 C0.000      ; degagement, tete verticale
@@ -376,13 +378,13 @@ préciser le suffixe à l'appel (§1.24.1.2).
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 SBLOF                    ; approche d'un seul tenant en bloc par bloc
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  N60 SBLON                    ; la coupe repasse en bloc par bloc
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   ; avance : technologie TRUMPF, F d'exemple
-  N60 SBLON                    ; la coupe repasse en bloc par bloc
   N65 G1 X100.000 Y0.000 Z1.000 F2000
   ; extinction laser : cycle TC_, selon doc Trumpf
   N80 G0 X100.000 Y0.000 Z20.000                ; degagement
@@ -390,12 +392,12 @@ préciser le suffixe à l'appel (§1.24.1.2).
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 SBLOF
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
+  N60 SBLON
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N60 SBLON
   N65 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
   ; extinction laser : cycle TC_, selon doc Trumpf
   N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
@@ -405,6 +407,8 @@ préciser le suffixe à l'appel (§1.24.1.2).
 - **Pièges** :
   - `SBLOF` doit être **seul dans son bloc** ; la suppression dure jusqu'à `SBLON` ou la fin du sous-programme (*Notions complémentaires*, §1.24.2.5).
   - Dans la ligne `PROC`, le retour par `M17` s'arrête en fin de sous-programme, le retour par `RET` non (§1.24.2.5).
+  - Placer `SBLON` **avant** d'allumer le laser : en bloc par bloc, la machine peut s'arrêter
+    à cet endroit, buse immobile.
   - En mise au point d'un programme 5 axes, le bloc par bloc sert à contrôler chaque pivot : ne pas le supprimer sur les blocs de coupe.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅

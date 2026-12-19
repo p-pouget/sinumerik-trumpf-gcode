@@ -35,8 +35,8 @@
 ; seconde moitie du bord bas. Chaque point
 ; est tourne de ANGLE dans le developpe du tube (U le long du
 ; tube, V autour), puis enroule sur le tube :
-;   PHI = V/RAYON_T (radians, x 180/$PI) ; Y = RHO*SIN(PHI) ;
-;   Z = RHO*COS(PHI) ; tete normale a la surface : B = PHI, C = 90
+;   ANG_TUBE = V/RAYON_T (radians, x 180/$PI) ; Y = RHO*SIN(ANG_TUBE) ;
+;   Z = RHO*COS(ANG_TUBE) ; tete normale a la surface : B = ANG_TUBE, C = 90
 ; (convention et calcul simplifie : voir TROU_TUBE.SPF ; sur la
 ; machine, la FAO calcule les cotes qui vont avec chaque angle).
 ; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
@@ -53,7 +53,7 @@ DEF REAL CA, SA              ; cosinus et sinus de ANGLE
 DEF REAL P_PT, Q_PT          ; point en cours, repere local de l'oblong
 DEF REAL U_PT, V_PT          ; point en cours, developpe du tube
 DEF REAL U_PREC              ; U du point precedent (pour IC)
-DEF REAL PHI                 ; angle du point autour du tube (deg)
+DEF REAL ANG_TUBE                 ; angle du point autour du tube (deg)
 DEF REAL BETA                ; angle sur les demi-cercles (deg)
 DEF INT  MORCEAU, NUM        ; morceau du contour (1 a 4), numero du point
 
@@ -63,8 +63,8 @@ N30   DEMI_ENTR = (LONG - LARG) / 2
 N40   RHO = RAYON_T + HT_COUPE
 N50   CA = COS(ANGLE)
 N60   SA = SIN(ANGLE)
-N70   G90 G0 X=IC(0) Y0 Z=RAYON_T+HT_SECU B0 C90  ; au-dessus du centre, tete verticale
-N80   G0 X=IC(0) Y0 Z=RHO B0 C90                  ; descente (hauteur : valeur d'exemple)
+N70   G90 G0 X=IC(0) Y0.000 Z=RAYON_T+HT_SECU B0.000 C90.000  ; au-dessus du centre, tete verticale
+N80   G0 X=IC(0) Y0.000 Z=RHO B0.000 C90.000                  ; descente (hauteur : valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc
 ; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
 N90   U_PREC = 0
@@ -75,9 +75,9 @@ N100  P_PT = 0
 N110  Q_PT = -RAYON
 N120  U_PT = P_PT*CA - Q_PT*SA
 N130  V_PT = P_PT*SA + Q_PT*CA
-N140  PHI = V_PT / RAYON_T * 180 / $PI
+N140  ANG_TUBE = V_PT / RAYON_T * 180 / $PI
 ; avance : technologie TRUMPF, F d'exemple (F modal : ecrit une fois)
-N150  G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(PHI) Z=RHO*COS(PHI) B=PHI C90 F1500
+N150  G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(ANG_TUBE) Z=RHO*COS(ANG_TUBE) B=ANG_TUBE C90.000 F1500
 N160  U_PREC = U_PT
 N200  FOR MORCEAU = 1 TO 5
 N210    FOR NUM = 1 TO NB_SEG
@@ -106,15 +106,15 @@ N430      ENDIF
 ; Rotation de ANGLE dans le developpe, puis enroulement sur le tube
 N440      U_PT = P_PT*CA - Q_PT*SA
 N450      V_PT = P_PT*SA + Q_PT*CA
-N460      PHI = V_PT / RAYON_T * 180 / $PI
-N470      G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(PHI) Z=RHO*COS(PHI) B=PHI C90
+N460      ANG_TUBE = V_PT / RAYON_T * 180 / $PI
+N470      G1 X=IC(U_PT-U_PREC) Y=RHO*SIN(ANG_TUBE) Z=RHO*COS(ANG_TUBE) B=ANG_TUBE C90.000
 N480      U_PREC = U_PT
 N490    ENDFOR
 N500  ENDFOR
 ; Sortie vers le centre, tete de nouveau verticale
-N540  G1 X=IC(-U_PREC) Y0 Z=RHO B0 C90
+N540  G1 X=IC(-U_PREC) Y0.000 Z=RHO B0.000 C90.000
 ; >>> TRUMPF : extinction laser, selon doc
-N550  G0 X=IC(0) Y0 Z=RAYON_T+HT_SECU B0 C90     ; remonter avant de tourner ou de se deplacer
+N550  G0 X=IC(0) Y0.000 Z=RAYON_T+HT_SECU B0.000 C90.000     ; remonter avant de tourner ou de se deplacer
 N560 ELSE
 N570  MSG("OBLONG_TUBE : parametres invalides - oblong non decoupe")
 N580  M0                                         ; rien n'a ete deplace

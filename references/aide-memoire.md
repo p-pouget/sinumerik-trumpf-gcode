@@ -1,4 +1,4 @@
-# Aide-mémoire SINUMERIK 840D sl
+# Aide-mémoire SINUMERIK
 
 [← Sommaire](../README.md)
 
@@ -8,7 +8,7 @@ manuels Siemens 03/2013 (voir [sources](sources.md)).
 
 > ⚠️ Rappel : ce sont des **syntaxes**, pas des programmes validés. Sur une machine
 > TRUMPF, la technologie, l'allumage du laser et la correction passent par les cycles
-> `TC_…` ([fiche](../docs/03-trumpf/decoupe/cycles-tc-2d.md)).
+> `TC_…` ([fiche](../docs/03-trumpf/decoupe/1-sources-publiques/cycles-tc-2d.md)).
 
 ## Structure d'un programme
 

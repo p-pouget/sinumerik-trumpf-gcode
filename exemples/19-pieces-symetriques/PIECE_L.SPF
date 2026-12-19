@@ -14,7 +14,7 @@
 ; ------------------------------------------------------------
 PROC PIECE_L(REAL HT_COUPE, REAL HT_SECU) SAVE
 
-N10 G90 G0 X-5.000 Y20.000 Z=IC(0)   ; amorce hors piece, a gauche
+N10 G90 G0 X-5.000 Y20.000 Z=HT_SECU   ; amorce hors piece, a gauche
 N15 G0 X-5.000 Y20.000 Z=HT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc (pilote la hauteur reelle)
 ; >>> TRUMPF : allumage laser, selon doc

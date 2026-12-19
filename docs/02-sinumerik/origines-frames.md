@@ -22,7 +22,7 @@ Repère machine (MCS)
 
 > ⚠️ Sur une machine TRUMPF, en particulier en 3D, la façon dont les origines sont
 > réglées et utilisées par la FAO et les cycles TRUMPF est à vérifier
-> ([a-verifier.md](../03-trumpf/a-verifier.md)).
+> ([état des vérifications](../../etat-des-verifications.md)).
 
 ---
 
@@ -39,19 +39,22 @@ Repère machine (MCS)
   ```gcode
   N10 G17 G90 G71
   N20 G54                     ; active l'origine piece 1
-  N30 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite, dans le repere G54 (valeur d'exemple)
+  N30 G0 Z20.000   ; hauteur de securite, dans le repere G54 (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000   ; origine de la piece
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90 G71
   N20 G54                     ; active l'origine piece 1
-  N25 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N25 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N30 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N60 G1 X50.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X50.000 Y0.000 Z20.000 B20.000 C0.000   ; degager, angles repetes
+  N80 G0 X50.000 Y0.000 Z20.000 B0.000 C0.000    ; tete verticale
   ```
 - **Où l'insérer** : en début de programme, juste après les états initiaux (`G17 G90 G71`).
 - **Pièges** :
@@ -79,7 +82,7 @@ Repère machine (MCS)
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N890 G0 X=IC(0) Y=IC(0) Z20.000   ; degager (valeur d'exemple)
+  N890 G0 Z20.000   ; degager (valeur d'exemple)
   N900 G500                   ; retour sans origine reglable
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
@@ -117,7 +120,7 @@ Repère machine (MCS)
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N890 G0 X=IC(0) Y=IC(0) Z20.000   ; degager dans le repere piece (valeur d'exemple)
+  N890 G0 Z20.000   ; degager dans le repere piece (valeur d'exemple)
   N900 SUPA G0 Z0             ; degagement en Z machine (position sure supposee)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
@@ -156,7 +159,7 @@ Repère machine (MCS)
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G54
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 TRANS X100 Y50          ; nouvelle origine en (100,50) de G54
   N40 CONTOUR_A               ; contour decrit autour de (0,0) : descente, coupe, remontee
   N50 ATRANS X200             ; +200 en X, en plus du decalage precedent
@@ -166,7 +169,7 @@ Repère machine (MCS)
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G54
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X100.000 Y50.000 Z20.000 B0.000 C0.000   ; approche (valeurs d'exemple)
   N30 TRANS X100 Y50          ; nouvelle origine en (100,50) de G54
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000      ; depart du contour, dans le repere decale
@@ -204,7 +207,7 @@ Repère machine (MCS)
 - **Paramètres** : `RPL=` angle dans le plan actif, ou angle autour de `X`/`Y`/`Z`.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 TRANS X100 Y100
   N30 AROT RPL=30             ; repere tourne de 30 deg autour de (100,100)
   N40 G0 X0.000 Y0.000 Z20.000
@@ -218,7 +221,7 @@ Repère machine (MCS)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X100.000 Y100.000 Z20.000 B0.000 C0.000  ; approche (valeurs d'exemple)
   N20 TRANS X100 Y100
   N30 AROT RPL=30             ; repere tourne de 30 deg autour de (100,100)
@@ -257,14 +260,14 @@ Repère machine (MCS)
 - **Paramètres** : facteur par axe (1 = inchangé).
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 SCALE X2 Y2             ; contour double
   N30 CONTOUR_A               ; descente, coupe, remontee dans le sous-programme
   N40 SCALE                   ; annule
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000      ; approche (valeurs d'exemple)
   N20 SCALE X2 Y2             ; echelle 2 sur X et Y
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000       ; hauteur de coupe (valeur d'exemple)
@@ -302,7 +305,7 @@ Repère machine (MCS)
 - **Paramètres** : l'axe à inverser. La valeur numérique n'est pas utilisée.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 CONTOUR_A               ; piece droite (descente, coupe, remontee dans le sous-programme)
   N30 MIRROR X0
   N40 CONTOUR_A               ; piece gauche
@@ -310,7 +313,7 @@ Repère machine (MCS)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000      ; approche (valeurs d'exemple)
   N20 MIRROR X0               ; piece gauche
   N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000       ; hauteur de coupe (valeur d'exemple)
@@ -334,3 +337,82 @@ Repère machine (MCS)
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions de base*, §12.7 (`MIRROR`, `AMIRROR`).
+
+---
+
+### G58 / G59 — Remplacer le décalage programmable d'un axe
+
+- **Rôle** : remplacer, pour certains axes seulement, la partie absolue (`G58`) ou la
+  partie additive (`G59`) du décalage programmable (`TRANS` / `ATRANS`), sans toucher à
+  l'autre partie.
+- **Syntaxe** :
+  ```gcode
+  G58 X... Y... Z...   ; remplace la partie absolue (decalage grossier) - bloc seul
+  G59 X... Y... Z...   ; remplace la partie additive (decalage fin) - bloc seul
+  ```
+- **Paramètres** :
+
+  | Instruction | Effet (*Notions de base* §12.3.2) |
+  |---|---|
+  | `G58` | Remplace la composante absolue du décalage pour les axes cités ; la composante additive reste |
+  | `G59` | Remplace la composante additive pour les axes cités ; la composante absolue reste |
+
+  La référence est la dernière origine réglable appelée (`G54` à `G57`, `G505` à
+  `G599`).
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G54
+  N20 TRANS X10 Y10 Z0                          ; partie absolue : X10 Y10
+  N30 ATRANS X5 Y5                              ; partie additive : X5 Y5 -> total X15 Y15
+  N40 G58 X20                                   ; partie absolue de X remplacee : total X25 Y15
+  N50 G0 Z20.000                ; monter sur place (valeur d'exemple)
+  N60 G0 X0.000 Y0.000 Z20.000
+  N70 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N80 G1 X50.000 Y0.000 Z1.000 F2000            ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X50.000 Y0.000 Z20.000                 ; degager
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G54
+  N20 TRANS X10 Y10 Z0
+  N30 ATRANS X5 Y5
+  N40 G59 X2 Y-1                                ; partie additive remplacee (ajustement fin)
+  N50 G0 Z20.000   ; monter sur place
+  N60 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N70 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N80 G1 X50.000 Y0.000 Z1.000 B20.000 C0.000 F1500   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X50.000 Y0.000 Z20.000 B20.000 C0.000  ; degager, angles repetes
+  N100 G0 X50.000 Y0.000 Z20.000 B0.000 C0.000  ; tete verticale
+  ```
+- **Où l'insérer** : après l'origine et le décalage programmable, avant le contour,
+  chaque instruction **seule dans son bloc** :
+  ```gcode
+  N10 G54
+  N20 TRANS X10 Y10 Z0
+  N30 G58 X20                                   ; bloc seul
+  N40 G0 Z20.000                ; valeur d'exemple
+  N50 G0 X0.000 Y0.000 Z20.000
+  N60 G0 X0.000 Y0.000 Z1.000                   ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N70 G1 X50.000 Y0.000 Z1.000 F2000            ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X50.000 Y0.000 Z20.000
+  N90 M30
+  ```
+- **Pièges** :
+  - Ne fonctionne que si le décalage fin est configuré (paramètre machine MD24000 = 1).
+    ⚠️ Réglage sur la machine TRUMPF à vérifier.
+  - **Sur un SINUMERIK 828D, `G58` et `G59` ont un autre sens** : ils appellent la 5e et
+    la 6e origine réglable (`G505` / `G506` sur un 840D sl). Un programme qui utilise
+    `G58`/`G59` ne se transpose donc pas tel quel (§12.3.2).
+  - En 3D, le décalage déplace `X Y Z` ; les angles `B`/`C` ne sont pas décalés.
+- **Disponibilité** : Siemens standard, si le décalage fin est configuré.
+- **Statut** : ✅ / ⚠️ configuration MD24000 sur la machine.
+- **Source** : SIEMENS, *840D sl — Notions de base* 03/2013, §12.3.2.

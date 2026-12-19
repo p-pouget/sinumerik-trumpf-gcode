@@ -36,7 +36,7 @@
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -49,7 +49,7 @@
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -96,7 +96,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G642                    ; contournage avec tolerance
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -109,7 +109,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G642                    ; contournage avec tolerance
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -151,7 +151,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 ACC[X]=50 ACC[Y]=50     ; dynamique reduite pour une tole fragile
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -165,7 +165,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 ACC[B]=50 ACC[C]=50     ; pivots de la tete adoucis
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -215,7 +215,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 OVRRAP=25              ; mise au point : rapides a 25 %
-  N15 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple), a 25 %
+  N15 G0 Z20.000   ; hauteur de securite (valeur d'exemple), a 25 %
   N20 G0 X10.000 Y10.000 Z20.000   ; rapide ralenti (OVRRAP), coupe non concernee
   N25 G0 X10.000 Y10.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -234,7 +234,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 OVRRAP=25              ; mise au point : rapides a 25 %
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N15 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N25 G0 X10.000 Y10.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -294,7 +294,7 @@
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X-5.000 Y0.000 Z20.000
   N30 G0 X-5.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -307,7 +307,7 @@
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X-5.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X-5.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -344,7 +344,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 SOFT                    ; profil d'acceleration doux
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -357,7 +357,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 SOFT                    ; profil doux : moins d'a-coups pendant les pivots
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -387,7 +387,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 FFWON                   ; commande anticipatrice active
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -400,7 +400,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 FFWON                   ; commande anticipatrice active
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -434,7 +434,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G642 COMPCAD            ; contournage avec tolerance + compresseur
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -449,7 +449,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G642 COMPCAD            ; contournage avec tolerance + compresseur
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -487,7 +487,7 @@
 - **Paramètres** : `F` durée en secondes, dans le bloc `G4` uniquement.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -499,7 +499,7 @@
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -545,7 +545,7 @@
   ```gcode
   N10 G642 COMPCAD             ; arrondi avec tolerance + compresseur
   N20 CTOL=0.02                ; tolerance de contour (valeur d'exemple)
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -560,7 +560,7 @@
   ```gcode
   N10 G642 COMPCAD             ; arrondi avec tolerance + compresseur
   N20 CTOL=0.02 OTOL=0.5       ; contour et orientation (valeurs d'exemple)
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -595,7 +595,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 CPRECON                  ; la vitesse baisse dans les courbes si besoin
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -605,13 +605,13 @@
   N65 G3 X50.000 Y20.000 Z1.000 I0 J10   ; demi-cercle : vitesse limitee automatiquement
   N70 G1 X100.000 Y20.000 Z1.000
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N80 G0 X100.000 Y20.000 Z20.000                ; degagement
   N90 CPRECOF
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 CPRECON
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -620,8 +620,8 @@
   N65 G3 X50.000 Y20.000 Z1.000 B20.000 C0.000 I0 J10
   N70 G1 X100.000 Y20.000 Z1.000 B20.000 C0.000
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
-  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N80 G0 X100.000 Y20.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X100.000 Y20.000 Z20.000 B0.000 C0.000      ; tete verticale
   N90 CPRECOF
   ```
 - **Où l'insérer** : avant les contours courbes à vitesse élevée ; `CPRECOF` ensuite.
@@ -648,7 +648,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G62                      ; ralentir aux angles interieurs
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -658,13 +658,13 @@
   N65 X50.000 Y30.000 Z1.000                    ; angle : vitesse reduite avant le changement de direction
   N70 G40 G1 X55.000 Y35.000 Z1.000
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  N80 G0 X55.000 Y35.000 Z20.000                ; degagement
   N90 FENDNORM
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G62
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -673,8 +673,8 @@
   N65 X50.000 Y30.000 Z1.000 B20.000 C0.000     ; la tete pivote en coupant
   N70 G40 G1 X55.000 Y35.000 Z1.000 B20.000 C0.000
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
-  N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  N80 G0 X55.000 Y35.000 Z20.000 B20.000 C0.000     ; degager
+  N85 G0 X55.000 Y35.000 Z20.000 B0.000 C0.000      ; tete verticale
   N90 FENDNORM
   ```
 - **Où l'insérer** : avec l'activation de la correction de rayon, sur un contour à angles vifs.
@@ -707,7 +707,7 @@
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -721,7 +721,7 @@
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -763,7 +763,7 @@
   ```gcode
   N10 SOFT                     ; JERKLIM demande SOFT
   N20 JERKLIM[X]=50 VELOLIM[X]=80   ; passage doux (valeurs d'exemple)
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -778,7 +778,7 @@
   ```gcode
   N10 SOFT
   N20 JERKLIM[B]=50 VELOLIM[B]=50   ; pivots de la tete adoucis (valeurs d'exemple)
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -822,7 +822,7 @@
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 SOFTA(C1)                ; vireur : acceleration douce
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -835,7 +835,7 @@
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 SOFT SOFTA(C1)           ; trajectoire et vireur en profil doux
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -852,3 +852,169 @@
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ réglages TRUMPF.
 - **Source** : SIEMENS, *840D sl — Notions complémentaires*, §10.3.1.
+
+---
+
+### STOPFIFO / STARTFIFO / FIFOCTRL — Remplir la mémoire de prétraitement
+
+- **Rôle** : faire préparer d'avance une suite de blocs courts, puis les exécuter d'un
+  trait à grande vitesse, sans que la trajectoire attende la préparation des blocs.
+- **Syntaxe** :
+  ```gcode
+  STOPFIFO        ; debut de la portion a mettre en memoire (bloc seul)
+  ...
+  STARTFIFO       ; lance l'execution rapide de la portion (bloc seul)
+
+  FIFOCTRL        ; gestion automatique de la memoire (bloc seul)
+  ```
+- **Paramètres** :
+
+  | Instruction | Effet (*Notions complémentaires* §10.6) |
+  |---|---|
+  | `STOPFIFO` | Arrête l'exécution et remplit la mémoire, jusqu'à `STARTFIFO`, `STOPRE`, mémoire pleine ou fin de programme |
+  | `STARTFIFO` | Lance l'exécution rapide de la portion ; la mémoire continue à se remplir en parallèle |
+  | `FIFOCTRL` | Comme `STOPFIFO` au départ ; ensuite, la vitesse baisse progressivement dès que la mémoire se vide sous les 2/3, pour éviter l'arrêt complet |
+
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  N40 STOPFIFO                                  ; preparer les petits blocs d'abord
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X2.000 Y0.500 Z1.000 F2000             ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X4.000 Y1.200 Z1.000                   ; suite de petits blocs (FAO)
+  N70 G1 X6.000 Y1.500 Z1.000
+  N80 G1 X8.000 Y1.200 Z1.000
+  N90 STARTFIFO                                 ; execution rapide de la portion
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N100 G0 X8.000 Y1.200 Z20.000                 ; degager
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G0 Z20.000   ; monter sur place
+  N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  N40 FIFOCTRL                                  ; gestion automatique de la memoire
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X2.000 Y0.500 Z1.000 B2.000 C0.000 F1500   ; petits blocs 5 axes (FAO)
+  N60 G1 X4.000 Y1.200 Z1.000 B4.000 C5.000         ; la tete pivote en coupant
+  N70 G1 X6.000 Y1.500 Z1.000 B6.000 C10.000
+  N80 G1 X8.000 Y1.200 Z1.000 B8.000 C15.000
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X8.000 Y1.200 Z20.000 B8.000 C15.000   ; degager, angles repetes
+  N100 G0 X8.000 Y1.200 Z20.000 B0.000 C0.000   ; tete verticale
+  ```
+- **Où l'insérer** : autour d'une portion faite de nombreux petits blocs, chaque
+  instruction **seule dans son bloc** ; `STOPFIFO` avant l'allumage, pour que l'attente
+  de remplissage se fasse laser éteint :
+  ```gcode
+  N10 G0 Z20.000                ; valeur d'exemple
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000                   ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  N40 STOPFIFO
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X5.000 Y1.000 Z1.000 F2000             ; avance : technologie TRUMPF, F d'exemple
+  N60 G1 X10.000 Y0.000 Z1.000
+  N70 STARTFIFO
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X10.000 Y0.000 Z20.000
+  N90 M30
+  ```
+- **Pièges** :
+  - **`STOPFIFO` arrête l'exécution** le temps du remplissage : laser allumé, la buse
+    resterait immobile sur la tôle. Placer `STOPFIFO` laser éteint.
+  - La mémoire ne se remplit pas, ou cesse de se remplir, si la portion contient une
+    commande qui demande un fonctionnement sans mémoire (prise de référence, mesure…),
+    ou une lecture de variable d'état `$SA…`, qui provoque un arrêt du prétraitement.
+    ⚠️ Un cycle TRUMPF dans la portion peut en contenir.
+  - Ne pas programmer `STOPRE` avec la correction de rayon ou une spline active : la
+    suite de blocs est interrompue (avertissement du §10.6).
+  - En 3D, la FAO produit souvent de très petits blocs : c'est le cas où la mémoire
+    compte le plus, mais aussi celui où le compresseur (`COMPCAD`) et les tolérances
+    (`CTOL`/`OTOL`) jouent ; voir les fiches ci-dessus.
+- **Disponibilité** : Siemens standard (la taille de la mémoire dépend de la commande).
+- **Statut** : ✅ / ⚠️ effet des cycles TRUMPF sur le remplissage.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, §10.6.
+
+---
+
+### STOLF — Tolérance des mouvements en rapide
+
+- **Rôle** : changer, pour le programme en cours, le facteur de tolérance des
+  mouvements `G0` : une tolérance plus large raccourcit les déplacements en rapide.
+- **Syntaxe** :
+  ```gcode
+  STOLF=<facteur>
+  ```
+- **Paramètres** :
+
+  | Élément | Signification (*Notions complémentaires* §10.12) |
+  |---|---|
+  | `<facteur>` | Facteur appliqué à la tolérance en `G0` ; `1.0` = même tolérance que pour l'usinage ; peut être plus grand ou plus petit que 1 |
+  | `$P_STOLF` | Facteur programmé (lecture sans arrêt du prétraitement) |
+  | `$AC_STOLF` | Facteur actif dans le bloc en cours (action synchrone ou après arrêt du prétraitement) |
+
+  Le facteur n'agit que si un lissage est actif (compresseur `COMPON`/`COMPCURV`/
+  `COMPCAD`, `G642`, `G645`, `OST`, `ORISON`, `ORIPATH`) et seulement entre **au moins
+  deux** blocs `G0` qui se suivent. Il revient à la valeur du paramètre machine
+  (MD20560) après un RESET ou en fin de programme.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G642                                      ; lissage actif (sinon STOLF est sans effet)
+  N20 STOLF=1.0                                 ; meme tolerance qu'en coupe pour les G0
+  N30 G0 Z20.000 G9             ; monter sur place, arret precis
+  N40 G0 X0.000 Y0.000 Z20.000 G9               ; deplacement, arret precis avant la descente
+  N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 F2000           ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X100.000 Y0.000 Z20.000 G9             ; degager, arret precis
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G642                                      ; lissage actif
+  N20 STOLF=1.0                                 ; tolerance des G0 = tolerance de coupe
+  N30 G0 Z20.000 G9   ; monter sur place, arret precis
+  N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000 G9
+  N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N60 G1 X100.000 Y0.000 Z1.000 B20.000 C0.000 F2000   ; la tete pivote en coupant
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N70 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000 G9    ; degager, arret precis
+  N80 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000        ; tete verticale
+  ```
+- **Où l'insérer** : en début de programme, avec les réglages de trajectoire :
+  ```gcode
+  N10 G17 G90 G71
+  N20 G642
+  N30 STOLF=1.0                                 ; avant le premier G0
+  N40 G0 Z20.000 G9             ; valeur d'exemple
+  N50 G0 X10.000 Y10.000 Z20.000 G9
+  N60 G0 X10.000 Y10.000 Z1.000                 ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N70 G1 X60.000 Y10.000 Z1.000 F2000           ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X60.000 Y10.000 Z20.000
+  N90 M30
+  ```
+- **Pièges** :
+  - **Risque de diagonale** : « monter » puis « se déplacer » sont deux `G0` qui se
+    suivent. Avec un lissage actif et un facteur supérieur à 1, la CN peut **arrondir
+    l'angle** entre la montée et le déplacement : la buse part en biais près de la tôle.
+    C'est l'inverse de la règle « une ligne = un mouvement ». ⚠️ L'ampleur de l'arrondi
+    sur la machine est à vérifier ; `G9` (arrêt précis du bloc) garde l'angle vif.
+  - Un `G0` isolé, ou le passage d'un `G1` à un `G0`, garde toujours la tolérance
+    d'usinage (§10.12).
+  - En 3D, `OST`, `ORISON` et `ORIPATH` lissent aussi l'orientation : une tolérance
+    large en rapide peut faire pivoter la tête plus tôt que prévu près de la pièce.
+- **Disponibilité** : Siemens standard (valeur par défaut fixée par le constructeur,
+  MD20560).
+- **Statut** : ✅ / ⚠️ réglage TRUMPF et ampleur de l'arrondi en rapide.
+- **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, §10.12.

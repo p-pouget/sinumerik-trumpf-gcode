@@ -53,8 +53,8 @@ N260     ENDIF
 
 ```gcode
 ; Dans TROU_ROND.SPF : cercle complet par son centre relatif
-N30 G42 G1 X=POS_X Y=POS_Y-RAYON F1500   ; amorce du centre vers le bas du cercle
-N40 G2 X=POS_X Y=POS_Y-RAYON I0 J=RAYON  ; le centre est RAYON au-dessus du depart
+N30 G42 G1 X=POS_X Y=POS_Y-RAYON Z=HT_COUPE F1500   ; amorce du centre vers le bas du cercle
+N40 G2 X=POS_X Y=POS_Y-RAYON Z=HT_COUPE I0 J=RAYON  ; le centre est RAYON au-dessus du depart
 ```
 
 - **Contrôles avant tout mouvement** : des paramètres absurdes (0 trou, trous qui se
@@ -122,15 +122,15 @@ puis chaque trou est coupé **tête perpendiculaire à la surface courbe**.
 > avec le tube et le montage réels.
 
 ```gcode
-N220   G0 X=ORIG_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; degager AVANT de tourner
-N230   G0 X=ORIG_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(ANGLE_C1) ; rangee suivante
-N260     G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; au-dessus du centre du trou
+N220   G0 X=ORIG_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000   ; degager AVANT de tourner
+N230   G0 X=ORIG_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(ANGLE_C1) ; rangee suivante
+N260     G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000   ; au-dessus du centre du trou
 N270     TROU_TUBE(D_TROU, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
 ```
 
 - **`TROU_TUBE.SPF`** coupe un trou rond sur le dessus du tube, **tête perpendiculaire à
   la surface courbe** : pour chaque point du contour (calculé avec `SIN`/`COS`), le bloc
-  donne `X Y Z B C` : position de la buse et angle `B=PHI` (convention supposée : `C90`,
+  donne `X Y Z B C` : position de la buse et angle `B=ANG_TUBE` (convention supposée : `C90`,
   la tête penche dans le plan YZ ; ⚠️ à vérifier). La tête pivote donc en continu
   pendant la coupe : c'est du 5 axes simultané. Calcul simplifié : sur la machine, la
   FAO calcule les cotes qui vont avec chaque angle.
@@ -146,7 +146,7 @@ N270     TROU_TUBE(D_TROU, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
   (*Notions de base* 03/2013, exemple du §7.1).
 - **Hypothèses** (⚠️ à adapter) : tube posé selon X, `C1` tourne autour de son axe,
   origine `G54` sur l'axe du tube (dessus en `Y0 Z=RAYON_TUBE`) (voir
-  [a-verifier](../../docs/03-trumpf/a-verifier.md)).
+  [état des vérifications](../../etat-des-verifications.md)).
 
 ## Statut des instructions utilisées
 

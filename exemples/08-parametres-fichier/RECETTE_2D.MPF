@@ -1,0 +1,73 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : RECETTE_2D.MPF
+; BUT       : lire la longueur et la largeur d'une piece dans un fichier
+;             texte de la CN ("recette"), verifier les valeurs, puis
+;             decouper le rectangle correspondant.
+; VERSION   : 2D = tole a plat (X Y Z, tete verticale)
+; PREREQUIS : fichier RECETTE_PIECE dans la memoire CN (voir README) ; origine G54
+; AXES      : X, Y, Z (tete verticale). Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 08
+; ------------------------------------------------------------
+; ------------------------------------------------------------
+
+DEF INT    ERR               ; code d'erreur de READ (0 = correct)
+DEF STRING[32] LIGNES[2]     ; les deux lignes lues
+DEF REAL   LONGUEUR, LARGEUR
+DEF BOOL   OK = FALSE
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Lecture de la recette ------------------------------------
+N30 IF ISFILE("RECETTE_PIECE") == FALSE
+N40   SETAL(65010)                ; fichier absent
+N50 ELSE
+N60   READ(ERR, "RECETTE_PIECE", 1, 2, LIGNES)   ; lignes 1 et 2
+N70   IF ERR <> 0
+N80     SETAL(65011)              ; erreur de lecture
+N90   ELSE
+N100    IF ISNUMBER(LIGNES[0]) AND ISNUMBER(LIGNES[1])
+N110      LONGUEUR = NUMBER(LIGNES[0])
+N120      LARGEUR  = NUMBER(LIGNES[1])
+N130      IF (LONGUEUR > 0) AND (LONGUEUR <= 500) AND (LARGEUR > 0) AND (LARGEUR <= 500)
+N140        OK = TRUE
+N150      ELSE
+N160        SETAL(65012)          ; valeurs hors limites (bornes d'exemple)
+N170      ENDIF
+N180    ELSE
+N190      SETAL(65013)            ; une ligne n'est pas un nombre
+N200    ENDIF
+N210  ENDIF
+N220 ENDIF
+
+; --- Decoupe ---------------------------------------------------
+N300 IF OK == TRUE
+N310   MSG("Recette : " << LONGUEUR << " x " << LARGEUR)
+N320   G0 Z=HAUT_SECU    ; monter sur place
+N330   G0 X0.000 Y0.000 Z=HAUT_SECU
+N340   G0 X0.000 Y0.000 Z=HAUT_COUPE             ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N350   G1 X=LONGUEUR Y0.000 Z=HAUT_COUPE F2000
+N360   G1 X=LONGUEUR Y=LARGEUR Z=HAUT_COUPE
+N370   G1 X0.000 Y=LARGEUR Z=HAUT_COUPE
+N380   G1 X0.000 Y0.000 Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N390   G0 X0.000 Y0.000 Z=HAUT_SECU              ; remontee verticale
+N400 ENDIF
+
+; --- Fin ------------------------------------------------------
+N900 MSG()
+N920 OVRRAP=100
+N930 M30

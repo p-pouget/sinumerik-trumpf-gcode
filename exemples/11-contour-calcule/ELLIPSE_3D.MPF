@@ -59,16 +59,16 @@ N25 OVRRAP=25                ; mise au point : rapides a 25 %
 ; >>> TRUMPF : selection technologie (biseau), selon doc
 
 ; --- 3. Amorce : depart au point d'angle 0 (le plus a droite) -
-N95 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
-N100 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_SECU B0 C0   ; amorce hors piece, tete verticale
-N110 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_COUPE B0 C0  ; descente (valeur d'exemple)
+N95 G0 Z=HAUT_SECU   ; monter sur place AVANT tout autre mouvement
+N100 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_SECU B0.000 C0.000   ; amorce hors piece, tete verticale
+N110 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_COUPE B0.000 C0.000  ; descente (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc
 ; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
 ; Pas de G41/G42 : la correction de saignee avec tete inclinee
 ; n'est pas confirmee (voir README). La tete s'incline pendant
 ; l'amorce : en t=0, la normale exterieure est +X (C0).
 ; avance : technologie TRUMPF, F d'exemple
-N120 G1 X=CENTRE_X+DEMI_A Y=CENTRE_Y Z=HAUT_COUPE B=BIS_ANG C0 F1000
+N120 G1 X=CENTRE_X+DEMI_A Y=CENTRE_Y Z=HAUT_COUPE B=BIS_ANG C0.000 F1000
 
 ; --- 4. Contour calcule : X Y Z B C a chaque point -----------
 N200 FOR NUM = 1 TO NB_SEG
@@ -86,11 +86,11 @@ N255   G1 X=CENTRE_X+DEMI_A*COS(ANGLE) Y=CENTRE_Y+DEMI_B*SIN(ANGLE) Z=HAUT_COUPE
 N260 ENDFOR
 
 ; --- 5. Sortie : la tete revient a la verticale ---------------
-N300 G1 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_COUPE B0 C360 F1000
+N300 G1 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_COUPE B0.000 C360.000 F1000
 ; >>> TRUMPF : extinction laser, selon doc
-N310 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_SECU B0 C360
+N310 G0 X=CENTRE_X+DEMI_A+5 Y=CENTRE_Y Z=HAUT_SECU B0.000 C360.000
 
 ; --- 6. Fin ---------------------------------------------------
-N900 G0 X0 Y0 Z=HAUT_SECU B0 C360   ; degagement (position a adapter) ; modulo de C a verifier
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C360.000   ; degagement (position a adapter) ; modulo de C a verifier
 N920 OVRRAP=100
 N930 M30

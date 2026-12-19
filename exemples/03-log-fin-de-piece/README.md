@@ -12,8 +12,9 @@
 
 Garder une **trace de chaque pièce produite** dans un fichier texte de la CN : date,
 heure, programme, temps de cycle et statut. Le fichier est au format **CSV** (séparateur
-`;`). On peut ensuite l'exploiter sur PC, dans un tableur, ou avec le parseur
-Python prévu dans [`outils/`](../../outils/README.md) (🚧 à faire).
+`;`). On peut ensuite l'exploiter sur PC, dans un tableur ou avec un petit
+script (Python par exemple). Le dépôt n'en fournit pas, mais le format est simple : un
+tel script s'écrit facilement, à la main ou avec l'aide d'une IA.
 
 Exemple de contenu :
 
@@ -48,7 +49,7 @@ date;heure;programme;temps_s;statut
 ; ... fin du dernier contour ...
 ; >>> TRUMPF : extinction laser
 N800 G0 X-20.000 Y60.000 Z=HAUT_SECU   ; position a adapter
-N850 LOG_PIECE("REF_PIECE", 0)   ; <-- ICI
+N850 LOG_PIECE("MAIN_2D", 0)   ; <-- ICI
 N900 M30
 ```
 
@@ -79,7 +80,7 @@ vérifier.
   (programme FAO appelé, arrêts `M0`).
 - **Format des nombres** : `SPRINT("%D")` n'ajoute pas de zéro de remplissage
   (9:5:12 et non 09:05:12). Une largeur `%<m>D` complète avec des **espaces**, pas
-  avec des zéros (*Notions complémentaires*, 1.9.9). Le futur parseur Python devra en tenir compte.
+  avec des zéros (*Notions complémentaires*, 1.9.9). Un script de lecture devra en tenir compte.
 - **Une erreur d'écriture n'arrête pas la production** : c'est un choix. Un message
   avertit l'opérateur. Pour bloquer au contraire, ajouter un `M0` après le `MSG`.
 - Le nom du programme est **passé en paramètre** : la CN ne le devine pas ici.

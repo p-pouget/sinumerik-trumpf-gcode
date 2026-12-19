@@ -90,15 +90,15 @@ le rôle de l'angle polaire `AP=` de la version 2D.
 > avec le tube et le montage réels.
 
 ```gcode
-N220   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; 1. degager AVANT de tourner
-N230   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(ANGLE_C1) ; 2. tourner le tube
-N240   G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90   ; 3. au-dessus du centre du trou
+N220   G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000   ; 1. degager AVANT de tourner
+N230   G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(ANGLE_C1) ; 2. tourner le tube
+N240   G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000   ; 3. au-dessus du centre du trou
 N250   TROU_TUBE(D_TROU, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)   ; 4. trou, tete normale
 ```
 
 - **`TROU_TUBE.SPF`** coupe un trou rond sur le dessus du tube, **tête perpendiculaire à
   la surface courbe** : pour chaque point du contour (calculé avec `SIN`/`COS`), le bloc
-  donne `X Y Z B C` : position de la buse et angle `B=PHI` (convention supposée : `C90`,
+  donne `X Y Z B C` : position de la buse et angle `B=ANG_TUBE` (convention supposée : `C90`,
   la tête penche dans le plan YZ ; ⚠️ à vérifier). La tête pivote donc en continu
   pendant la coupe : c'est du 5 axes simultané. Calcul simplifié : sur la machine, la
   FAO calcule les cotes qui vont avec chaque angle.
@@ -114,7 +114,7 @@ N250   TROU_TUBE(D_TROU, RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)   ; 4. trou,
   (*Notions de base* 03/2013, exemple du §7.1).
 - **Hypothèses** (⚠️ à adapter) : tube posé selon X, `C1` tourne autour de son axe,
   origine `G54` sur l'axe du tube (dessus en `Y0 Z=RAYON_TUBE`) (voir
-  [a-verifier](../../docs/03-trumpf/a-verifier.md)).
+  [état des vérifications](../../etat-des-verifications.md)).
 
 ## Statut des instructions utilisées
 

@@ -14,9 +14,9 @@ d'outil vaut la demi-saignée.
 
 > ⚠️ **TRUMPF** : sur les machines TRUMPF, la correction est en général pilotée par
 > les cycles `TC_LASERCORR_ON` / `TC_LASERCORR_OFF`, qui prennent la valeur de
-> saignée dans la technologie (voir [Cycles TC_](../03-trumpf/decoupe/cycles-tc-2d.md)).
+> saignée dans la technologie (voir [Cycles TC_](../03-trumpf/decoupe/1-sources-publiques/cycles-tc-2d.md)).
 > Avant d'utiliser `G41`/`G42` directement, vérifier ce que font ces cycles
-> ([a-verifier.md](../03-trumpf/a-verifier.md)).
+> ([état des vérifications](../../etat-des-verifications.md)).
 
 ---
 
@@ -40,7 +40,7 @@ d'outil vaut la demi-saignée.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G17 G90
-  N15 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N15 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X-5.000 Y0.000 Z20.000   ; au-dessus du point d'amorce hors piece
   N25 G0 X-5.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -58,7 +58,7 @@ d'outil vaut la demi-saignée.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N15 G0 X-5.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N25 G0 X-5.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -115,7 +115,7 @@ d'outil vaut la demi-saignée.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G450                     ; arcs de raccordement aux angles exterieurs
-  N15 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N15 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X-5.000 Y0.000 Z20.000
   N25 G0 X-5.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -130,7 +130,7 @@ d'outil vaut la demi-saignée.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G450                     ; arcs de raccordement aux angles exterieurs
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N10 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N15 G0 X-5.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N25 G0 X-5.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -170,7 +170,7 @@ d'outil vaut la demi-saignée.
 - **Paramètres** : voir le manuel. Il en existe d'autres (`DISCL`, `G140`…`G143`, `G340`/`G341`).
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X-10.000 Y-10.000 Z20.000
   N30 G0 X-10.000 Y-10.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -184,7 +184,7 @@ d'outil vaut la demi-saignée.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X-10.000 Y-10.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X-10.000 Y-10.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -233,7 +233,7 @@ d'outil vaut la demi-saignée.
   ```gcode
   ; transformation 5 axes active (voir TRAORI) : CUT3DC n'agit qu'avec elle
   ; tete verticale : la correction 3D revient a la correction 2D habituelle
-  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N20 G0 X-5.000 Y0.000 Z20.000
   N30 G0 X-5.000 Y0.000 Z1.000                  ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -248,7 +248,7 @@ d'outil vaut la demi-saignée.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   ; transformation 5 axes active (voir TRAORI) : CUT3DC n'agit qu'avec elle
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z20.000    ; monter sur place
   N20 G0 X-5.000 Y0.000 Z20.000 B0.000 C0.000
   N30 G0 X-5.000 Y0.000 Z1.000 B0.000 C0.000        ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -299,7 +299,7 @@ d'outil vaut la demi-saignée.
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N20 G0 X-5.000 Y0.000 Z20.000                 ; amorce hors piece
   N30 G0 X-5.000 Y0.000 Z1.000                  ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -312,7 +312,7 @@ d'outil vaut la demi-saignée.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z20.000    ; monter sur place
   N20 G0 X-5.000 Y0.000 Z20.000 B0.000 C0.000
   N30 G0 X-5.000 Y0.000 Z1.000 B0.000 C0.000        ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -353,7 +353,7 @@ d'outil vaut la demi-saignée.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G462                     ; prolongement par la tangente (reglage par defaut)
-  N20 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N20 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N30 G0 X-5.000 Y0.000 Z20.000
   N40 G0 X-5.000 Y0.000 Z1.000                  ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -367,7 +367,7 @@ d'outil vaut la demi-saignée.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G461                     ; arc auxiliaire autour du point de fin
-  N20 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N20 G0 Z20.000    ; monter sur place
   N30 G0 X-5.000 Y0.000 Z20.000 B0.000 C0.000
   N40 G0 X-5.000 Y0.000 Z1.000 B0.000 C0.000        ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -387,3 +387,85 @@ d'outil vaut la demi-saignée.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅ / ⚠️ réglage par défaut sur la machine.
 - **Source** : SIEMENS, *840D sl — Notions de base*, §10.4.2.
+
+---
+
+### CUTCONON / CUTCONOF — Garder la correction de rayon constante
+
+- **Rôle** : suspendre le calcul de la correction de rayon sur quelques blocs, en
+  gardant le décalage atteint au dernier bloc corrigé, pour éviter les contours de
+  raccordement que la correction ajouterait.
+- **Syntaxe** :
+  ```gcode
+  CUTCONON      ; garder le decalage actuel, sans recalculer
+  CUTCONOF      ; reprendre la correction normale
+  ```
+- **Paramètres** : aucun.
+
+  Au dernier bloc avant `CUTCONON`, l'outil va au point décalé de la fin du bloc. Les
+  blocs suivants sont parcourus **sans correction**, mais décalés du vecteur atteint à ce
+  point. Le bloc qui contient `CUTCONOF` est corrigé normalement (*Notions de base*
+  §10.7).
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X20.000 Y0.000 Z1.000 G42 NORM F2000   ; avance : technologie TRUMPF, F d'exemple
+  N50 G1 X30.000 Y0.000 Z1.000
+  N60 G1 X30.000 Y20.000 Z1.000
+  N70 G1 X10.000 Y20.000 Z1.000 CUTCONON        ; decalage garde a partir d'ici
+  N80 G1 X10.000 Y30.000 Z1.000 KONT
+  N90 G1 X-10.000 Y30.000 Z1.000 CUTCONOF       ; correction normale reprise
+  N100 G1 X-10.000 Y20.000 Z1.000 NORM
+  N110 G1 X0.000 Y0.000 Z1.000 G40
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N120 G0 X0.000 Y0.000 Z20.000                 ; degager
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  N10 G0 Z20.000   ; monter sur place
+  N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
+  N30 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000     ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X20.000 Y0.000 Z1.000 B0.000 C0.000 G42 NORM F1500
+  N50 G1 X30.000 Y0.000 Z1.000 B10.000 C0.000           ; la tete pivote en coupant
+  N60 G1 X30.000 Y20.000 Z1.000 B10.000 C90.000 CUTCONON  ; decalage garde
+  N70 G1 X10.000 Y20.000 Z1.000 B15.000 C90.000 CUTCONOF  ; correction reprise
+  N80 G1 X0.000 Y0.000 Z1.000 B0.000 C0.000 G40
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000    ; degager
+  ```
+- **Où l'insérer** : à l'intérieur d'un contour corrigé (`G41`/`G42` actif), autour des
+  blocs où la correction ne doit pas être recalculée :
+  ```gcode
+  N10 G0 Z20.000                ; valeur d'exemple
+  N20 G0 X0.000 Y0.000 Z20.000
+  N30 G0 X0.000 Y0.000 Z1.000                   ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N40 G1 X20.000 Y0.000 Z1.000 G41 F2000        ; avance : technologie TRUMPF, F d'exemple
+  N50 G1 X20.000 Y10.000 Z1.000 CUTCONON
+  N60 G1 X25.000 Y10.000 Z1.000 CUTCONOF
+  N70 G1 X40.000 Y0.000 Z1.000 G40
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N80 G0 X40.000 Y0.000 Z20.000
+  N90 M30
+  ```
+- **Pièges** :
+  - La correction de rayon doit être active avant `CUTCONON` et le reste après
+    `CUTCONOF`.
+  - Au retour (`CUTCONOF`), la CN insère un bloc droit pour rejoindre le contour corrigé,
+    ou un arc de contournement selon `NORM` / `KONT` (voir la fiche
+    `NORM`/`KONT`/`KONTC`/`KONTT` ci-dessus).
+  - Sur un laser, la saignée est petite : la portion non corrigée garde un décalage
+    figé, qui peut être faux si le contour tourne beaucoup.
+  - ⚠️ En 3D, la correction avec orientation variable demande la correction d'outil 3D
+    (`CUT3DC`) et une transformation ; avec `B`/`C` programmés directement, l'effet est à
+    vérifier.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅ / ⚠️ usage en 3D et sur la machine TRUMPF.
+- **Source** : SIEMENS, *840D sl — Notions de base* 03/2013, §10.7.

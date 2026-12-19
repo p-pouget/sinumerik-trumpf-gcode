@@ -107,13 +107,13 @@ version 2D : **le long du tube** (0°), **autour du tube** (90°) et deux **en h
 ```gcode
 ;                 LONG LARG ANGLE  (0 = le long du tube, 90 = autour)
 N110 OBLONG_TUBE(40,  10,  0,   RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
-N200 G0 X=POS_X Y0 Z=RAYON_TUBE+HAUT_SECU B0 C90 C1=DC(90) ; tete degagee, tube tourne
+N200 G0 X=POS_X Y0.000 Z=RAYON_TUBE+HAUT_SECU B0.000 C90.000 C1=DC(90) ; tete degagee, tube tourne
 N210 OBLONG_TUBE(40,  10,  90,  RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
 ```
 
 - **Même contour qu'en 2D**, décrit autour du centre (bord bas, demi-cercle gauche, bord
   haut, demi-cercle droit), mais **chaque point est calculé** : rotation de `ANGLE` dans
-  le développé du tube, puis enroulement sur le tube (`Y`, `Z` et angle `B=PHI`, avec
+  le développé du tube, puis enroulement sur le tube (`Y`, `Z` et angle `B=ANG_TUBE`, avec
   `C90` : convention supposée, ⚠️ à vérifier). La tête reste normale à la surface et
   pivote en continu : c'est du 5 axes simultané. Calcul simplifié : sur la machine, la
   FAO calcule les cotes qui vont avec chaque angle.
@@ -129,7 +129,7 @@ N210 OBLONG_TUBE(40,  10,  90,  RAYON_TUBE, HAUT_COUPE, HAUT_SECU, NB_SEG)
 - **Pas de `G41`/`G42`** : correction de saignée sur tube non établie (⚠️).
 - **Hypothèses** (⚠️ à adapter) : tube posé selon X, `C1` tourne autour de son axe,
   origine `G54` sur l'axe du tube (dessus en `Y0 Z=RAYON_TUBE`) (voir
-  [a-verifier](../../docs/03-trumpf/a-verifier.md)).
+  [état des vérifications](../../etat-des-verifications.md)).
 
 ## Statut des instructions utilisées
 

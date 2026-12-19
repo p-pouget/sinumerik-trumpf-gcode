@@ -45,8 +45,8 @@ N10 G17 G90 G71 G94
 N20 G40 G54 G64
 N25 OVRRAP=25                ; mise au point : rapides a 25 %
 N30 TRANS                    ; aucun frame programmable au depart
-N35 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
-N40 G0 X0 Y0 Z=HAUT_SECU B0 C0   ; monter, tete verticale
+N35 G0 Z=HAUT_SECU   ; monter sur place AVANT tout autre mouvement
+N40 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000   ; monter, tete verticale
 
 ; --- 2. Technologie ------------------------------------------
 ; >>> TRUMPF : selection technologie (biseau), selon doc
@@ -62,6 +62,6 @@ N220 PIECE_L_BIS(HAUT_COUPE, HAUT_SECU, BIS_ANG, SENS_GAUCHE)
 
 ; --- 5. Fin ---------------------------------------------------
 N900 TRANS                   ; annule decalage et symetrie
-N910 G0 X0 Y0 Z=HAUT_SECU B0 C0  ; degagement (position a adapter)
+N910 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000  ; degagement (position a adapter)
 N930 OVRRAP=100
 N940 M30

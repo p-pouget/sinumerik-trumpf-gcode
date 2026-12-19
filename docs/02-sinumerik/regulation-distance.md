@@ -1,13 +1,13 @@
 # Régulation de distance (`CLC`)
 
 [← Langage SINUMERIK](README.md) · Voir aussi : [Orientation de la tête](orientation-tete.md) ·
-[Ce que le programme peut régler (TRUMPF)](../03-trumpf/decoupe/reglages-programme.md)
+[Ce que le programme peut régler (TRUMPF)](../03-trumpf/decoupe/1-sources-publiques/reglages-programme.md)
 
 > ⚠️ **Option Siemens** : la régulation de distance (*Clearance Control*, `CLC`) est une
 > fonction technologique de la 840D sl, livrée comme cycle compilé et utilisable dans le
 > **premier canal** seulement. Une machine laser TRUMPF peut utiliser sa propre
 > régulation de hauteur, commandée par ses cycles : l'usage de `CLC` sur la machine
-> est **à vérifier** ([a-verifier](../03-trumpf/a-verifier.md)). Extraits **non testés
+> est **à vérifier** ([état des vérifications](../../etat-des-verifications.md)). Extraits **non testés
 > sur machine**.
 
 ## Le principe
@@ -48,7 +48,7 @@ Functions*), édition 01/2015, chapitre TE1 (§15). Pas d'édition 03/2013 trouv
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N20 G0 X10.000 Y10.000 Z20.000                ; au-dessus du depart
   N30 G0 X10.000 Y10.000 Z1.000                 ; hauteur de coupe programmee (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc (ou CLC Siemens ci-dessous : a verifier)
@@ -62,7 +62,7 @@ Functions*), édition 01/2015, chapitre TE1 (§15). Pas d'édition 03/2013 trouv
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z20.000    ; monter sur place
   N20 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000      ; au-dessus du depart, tete verticale
   N30 G0 X10.000 Y10.000 Z1.000 B0.000 C0.000       ; hauteur de coupe programmee (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc (ou CLC Siemens ci-dessous : a verifier)
@@ -126,7 +126,7 @@ Functions*), édition 01/2015, chapitre TE1 (§15). Pas d'édition 03/2013 trouv
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N20 G0 X10.000 Y10.000 Z20.000
   N30 G0 X10.000 Y10.000 Z1.000                 ; hauteur de coupe programmee (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc (ou CLC Siemens ci-dessous : a verifier)
@@ -141,7 +141,7 @@ Functions*), édition 01/2015, chapitre TE1 (§15). Pas d'édition 03/2013 trouv
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z20.000    ; monter sur place
   N20 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000
   N30 G0 X10.000 Y10.000 Z1.000 B0.000 C0.000       ; hauteur de coupe programmee (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc (ou CLC Siemens ci-dessous : a verifier)
@@ -182,7 +182,7 @@ Functions*), édition 01/2015, chapitre TE1 (§15). Pas d'édition 03/2013 trouv
   absolue, sans alarme.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N10 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N20 G0 X10.000 Y10.000 Z20.000
   N30 G0 X10.000 Y10.000 Z1.000                 ; hauteur de coupe programmee (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc (ou CLC Siemens ci-dessous : a verifier)
@@ -197,14 +197,14 @@ Functions*), édition 01/2015, chapitre TE1 (§15). Pas d'édition 03/2013 trouv
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N10 G0 Z20.000    ; monter sur place
   N20 G0 X10.000 Y10.000 Z20.000 B0.000 C0.000
   N30 G0 X10.000 Y10.000 Z1.000 B0.000 C0.000       ; hauteur de coupe programmee (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc (ou CLC Siemens ci-dessous : a verifier)
   N40 CLC(1)
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N50 G1 X50.000 Y10.000 Z1.000 B10.000 C0.000 F2000        ; la tete pivote en coupant
-  N60 G1 X70.000 Y10.000 Z1.000 B20.000 C0.000 CLC_GAIN=0.0 ; correction gelee pendant le pivot
+  N50 G1 X50.000 Y10.000 Z1.000 B20.000 C0.000 F2000        ; la tete pivote en coupant
+  N60 G1 X70.000 Y10.000 Z1.000 B20.000 C0.000 CLC_GAIN=0.0 ; correction gelee : la tete ne pivote PAS ici
   N70 G1 X100.000 Y10.000 Z1.000 B20.000 C0.000 CLC_GAIN=1.0
   ; extinction laser : cycle TC_, selon doc Trumpf
   N80 CLC(0)

@@ -49,7 +49,7 @@ fin.
 
 ```gcode
 DEF REAL HAUT_COUPE = 1.0    ; VALEUR D'EXEMPLE
-N60 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N60 G0 Z=HAUT_SECU   ; monter AVANT tout autre mouvement
 N100 G0 X50.000 Y30.000 Z=HAUT_SECU   ; au-dessus du percage, a la hauteur de securite
 N110 G0 X50.000 Y30.000 Z=HAUT_COUPE   ; descente a la hauteur de coupe (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -122,7 +122,7 @@ N250 G2 X5.000 Y60.000 Z1.000 B30.000 C90.000 I3.536 J-3.536
 
 - ⚠️ **Hauteur de coupe** : `HAUT_COUPE` (2D) et `Z1.000` (3D) sont arbitraires ; la régulation de hauteur
   TRUMPF fixe la hauteur réelle. Son activation et son interaction avec un `Z`
-  programmé sont à confirmer ([a-verifier](../../docs/03-trumpf/a-verifier.md)).
+  programmé sont à confirmer ([état des vérifications](../../etat-des-verifications.md)).
 - ⚠️ **Tête verticale en 2D** : `B0 C0` est une hypothèse.
 - ⚠️ **Correction de saignée** : sur la machine, elle est peut-être gérée par
   `TC_LASERCORR_ON`/`OFF` plutôt que par `G41`/`G42` directement. En 3D, le biseau est

@@ -28,3 +28,11 @@ prive/
 
 # Manuels Siemens (sous droit d'auteur) : a telecharger localement, voir references/sources.md
 manuel-siemens/
+
+# Serveur MCP (Node.js)
+node_modules/
+*.tgz
+
+# Reponses brutes des essais avec une IA : elles contiennent des affirmations fausses.
+# Le bilan relu a la main est dans test-mcp/README.md
+test-mcp/essais-ia/resultats/

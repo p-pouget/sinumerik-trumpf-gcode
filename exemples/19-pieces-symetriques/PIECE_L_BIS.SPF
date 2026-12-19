@@ -30,27 +30,27 @@
 ; ------------------------------------------------------------
 PROC PIECE_L_BIS(REAL HT_COUPE, REAL HT_SECU, REAL BIS_ANG, INT SENS_X) SAVE
 
-N40 G90 G0 X-5 Y20 Z=HT_SECU B0 C=90+SENS_X*90    ; amorce hors piece, a gauche
-N50 G0 X-5 Y20 Z=HT_COUPE B0 C=90+SENS_X*90       ; descente (valeur d'exemple)
+N40 G90 G0 X-5.000 Y20.000 Z=HT_SECU B0.000 C=90+SENS_X*90    ; amorce hors piece, a gauche
+N50 G0 X-5.000 Y20.000 Z=HT_COUPE B0.000 C=90+SENS_X*90       ; descente (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc
 ; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
 ; Pas de G41 : correction de saignee en biseau non confirmee.
 ; avance : technologie TRUMPF, F d'exemple
-N60 G1 X0 Y20 Z=HT_COUPE B=BIS_ANG C=90+SENS_X*90 F1000   ; entree, la tete penche vers -X
-N70 G1 X0 Y40 Z=HT_COUPE B=BIS_ANG C=90+SENS_X*90 F1500   ; cote gauche, montee
-N80 G1 X0 Y40 Z=HT_COUPE B=BIS_ANG C90 F1000              ; angle : pivot vers +Y
-N90 G1 X10 Y40 Z=HT_COUPE B=BIS_ANG C90 F1500             ; haut de l'aile verticale
-N100 G1 X10 Y40 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1000 ; angle : pivot vers +X
-N110 G1 X10 Y10 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1500 ; descente interieure
-N120 G1 X10 Y10 Z=HT_COUPE B=BIS_ANG C90 F1000            ; angle rentrant : pivot vers +Y
-N130 G1 X40 Y10 Z=HT_COUPE B=BIS_ANG C90 F1500            ; dessus de l'aile horizontale
-N140 G1 X40 Y10 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1000 ; angle : pivot vers +X
-N150 G1 X40 Y0 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1500  ; descente
-N160 G1 X40 Y0 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*180 F1000 ; angle : pivot vers -Y
-N170 G1 X0 Y0 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*180 F1500  ; bas
-N180 G1 X0 Y0 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*270 F1000  ; angle : pivot vers -X
-N190 G1 X0 Y20 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*270 F1500 ; retour au point d'entree
-N200 G1 X-5 Y20 Z=HT_COUPE B0 C=90-SENS_X*270 F1000       ; sortie, tete de nouveau verticale
+N60 G1 X0.000 Y20.000 Z=HT_COUPE B=BIS_ANG C=90+SENS_X*90 F1000   ; entree, la tete penche vers -X
+N70 G1 X0.000 Y40.000 Z=HT_COUPE B=BIS_ANG C=90+SENS_X*90 F1500   ; cote gauche, montee
+N80 G1 X0.000 Y40.000 Z=HT_COUPE B=BIS_ANG C90.000 F1000              ; angle : pivot vers +Y
+N90 G1 X10.000 Y40.000 Z=HT_COUPE B=BIS_ANG C90.000 F1500             ; haut de l'aile verticale
+N100 G1 X10.000 Y40.000 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1000 ; angle : pivot vers +X
+N110 G1 X10.000 Y10.000 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1500 ; descente interieure
+N120 G1 X10.000 Y10.000 Z=HT_COUPE B=BIS_ANG C90.000 F1000            ; angle rentrant : pivot vers +Y
+N130 G1 X40.000 Y10.000 Z=HT_COUPE B=BIS_ANG C90.000 F1500            ; dessus de l'aile horizontale
+N140 G1 X40.000 Y10.000 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1000 ; angle : pivot vers +X
+N150 G1 X40.000 Y0.000 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*90 F1500  ; descente
+N160 G1 X40.000 Y0.000 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*180 F1000 ; angle : pivot vers -Y
+N170 G1 X0.000 Y0.000 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*180 F1500  ; bas
+N180 G1 X0.000 Y0.000 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*270 F1000  ; angle : pivot vers -X
+N190 G1 X0.000 Y20.000 Z=HT_COUPE B=BIS_ANG C=90-SENS_X*270 F1500 ; retour au point d'entree
+N200 G1 X-5.000 Y20.000 Z=HT_COUPE B0.000 C=90-SENS_X*270 F1000       ; sortie, tete de nouveau verticale
 ; >>> TRUMPF : extinction laser, selon doc
-N210 G0 X-5 Y20 Z=HT_SECU B0 C=90-SENS_X*270             ; degagement
+N210 G0 X-5.000 Y20.000 Z=HT_SECU B0.000 C=90-SENS_X*270             ; degagement
 N220 RET

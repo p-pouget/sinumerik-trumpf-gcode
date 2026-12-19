@@ -3,7 +3,7 @@
 [← 00 — Introduction](../00-introduction/README.md) · [Sommaire](../../README.md) · Suivant : [02 — Langage SINUMERIK →](../02-sinumerik/README.md)
 
 Les instructions de base, héritées de la norme ISO / DIN, avec leur comportement
-précis sur SINUMERIK 840D sl. C'est le minimum à maîtriser pour lire n'importe quel
+précis sur SINUMERIK. C'est le minimum à maîtriser pour lire n'importe quel
 programme.
 
 | Fiche | Instructions |
@@ -19,7 +19,7 @@ programme.
 ```gcode
 N10 G17 G90 G71 G94     ; plan XY, absolu, mm, avance en mm/min
 N20 G54                 ; origine piece (voir 02 - Origines et frames)
-N30 G0 X=IC(0) Y=IC(0) Z20.000   ; monter sur place, hauteur de securite (valeur d'exemple)
+N30 G0 Z20.000   ; monter sur place, hauteur de securite (valeur d'exemple)
 ```
 
 Ne jamais supposer l'état laissé par le programme précédent : ces fonctions sont

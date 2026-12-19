@@ -1,8 +1,8 @@
 # Cycles TRUMPF TC_ (2D et tubes)
 
-[← Surcouches Trumpf](../README.md) · Suivant : [Spécificités d'une machine 5 axes →](specificites-5-axes.md)
+[← Surcouches Trumpf](../../README.md) · Suivant : [Spécificités d'une machine 5 axes →](specificites-5-axes.md)
 
-> **Règles de cette page** (voir [CLAUDE.md](../../../CLAUDE.md)) :
+> **Règles de cette page** (voir [CLAUDE.md](../../../../CLAUDE.md)) :
 > - Seuls figurent le **nom** du cycle, un **rôle résumé avec nos propres mots**, et
 >   la **source**.
 > - **Aucun paramètre n'est donné** : ils dépendent de la machine et de la version,
@@ -12,6 +12,10 @@
 >   jusqu'à vérification dans la documentation livrée avec la machine.
 > - Ces cycles sont surtout associés aux machines TRUMPF de **découpe 2D** et
 >   **de tubes**. Leur présence sur une **machine laser 5 axes** est elle-même à vérifier.
+>
+> **Paramètres des cycles** : non publics. Ils sont dans la documentation livrée avec la
+> machine ; voir l'[espace réservé à la doc machine](../2-doc-machine/espace-reserve.md)
+> et le [modèle de fiche de cycle](../2-doc-machine/modele-cycle-tc.md).
 
 ## Comment un cycle TC_ s'insère dans un programme
 
@@ -40,7 +44,7 @@ pas s'il contient des données client ou de technologie.
 
 ## Fiches
 
-Format réduit, comme prévu dans [CLAUDE.md](../../../CLAUDE.md#modèle-de-fiche) pour les
+Format réduit, comme prévu dans [CLAUDE.md](../../../../CLAUDE.md#modèle-de-fiche) pour les
 cycles TRUMPF.
 
 ### TC_LASER_ON
@@ -50,7 +54,7 @@ cycles TRUMPF.
   premier bloc de découpe du contour.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : documentation de programmation TRUMPF livrée avec la machine.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_LASER_OFF
 - **Rôle** : éteindre le faisceau en fin de contour.
@@ -58,7 +62,7 @@ cycles TRUMPF.
   vers le contour suivant.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_WAIT
 - **Rôle** : attente ou synchronisation gérée par TRUMPF (par exemple attendre qu'un
@@ -66,16 +70,16 @@ cycles TRUMPF.
 - **Où l'insérer** : ⚠️ à déterminer.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_LASERCORR_ON / TC_LASERCORR_OFF
 - **Rôle** : activer et désactiver la **correction de saignée** avec la valeur prise
   dans la technologie TRUMPF. Ils s'appuient probablement sur la correction de rayon
-  Siemens (voir [Correction de saignée](../../02-sinumerik/correction-saignee.md)).
+  Siemens (voir [Correction de saignée](../../../02-sinumerik/correction-saignee.md)).
 - **Où l'insérer** : autour du contour, sur l'amorce et sur la sortie.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_POS_LEVEL
 - **Rôle** : régler la **hauteur ou le niveau de positionnement** de la tête pendant
@@ -83,7 +87,7 @@ cycles TRUMPF.
 - **Où l'insérer** : ⚠️ en début de programme, ou avant des déplacements longs.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_TIMER
 - **Rôle** : gestion de temporisation ou de mesure de temps côté TRUMPF. ⚠️ Rôle
@@ -91,7 +95,7 @@ cycles TRUMPF.
 - **Où l'insérer** : ⚠️ à déterminer.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_MICROJOINT
 - **Rôle** : réaliser une **microattache** : une petite interruption de coupe qui
@@ -99,7 +103,7 @@ cycles TRUMPF.
 - **Où l'insérer** : dans un contour, à l'endroit de l'attache.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_SHEET_TECH
 - **Rôle** : sélectionner la **technologie de la tôle** (matière, épaisseur, gaz) à
@@ -107,14 +111,14 @@ cycles TRUMPF.
 - **Où l'insérer** : en début de programme, avant le premier allumage.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_SHEET_LOAD
 - **Rôle** : chargement de la tôle par l'automatisation (chargeur, palette).
 - **Où l'insérer** : en début de programme, sur une machine automatisée.
 - **Disponibilité** : spécifique Trumpf (selon l'automatisation).
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_SHEETPOS_RELOAD
 - **Rôle** : recharger ou réutiliser une **position de tôle** mémorisée (par exemple
@@ -122,7 +126,7 @@ cycles TRUMPF.
 - **Où l'insérer** : ⚠️ à déterminer.
 - **Disponibilité** : spécifique Trumpf.
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### TC_SHEET_MEASURE
 - **Rôle** : **mesurer la position** de la tôle (bords, décalage, rotation) pour
@@ -130,7 +134,7 @@ cycles TRUMPF.
 - **Où l'insérer** : en début de programme, après le chargement et avant la découpe.
 - **Disponibilité** : spécifique Trumpf (option possible).
 - **Statut** : ⚠️ rôle déduit du nom, à vérifier sur machine.
-- **Source** : idem.
+- **Source** : aucune source publique ; à confirmer dans la documentation de programmation TRUMPF livrée avec la machine.
 
 ### G821 / G822
 - **Rôle** : ⚠️ **inconnu**. Ce sont des fonctions G hors de la liste standard,
@@ -148,4 +152,4 @@ cycles TRUMPF.
 - **Où l'insérer** : ⚠️ à déterminer.
 - **Disponibilité** : spécifique Trumpf, selon l'option tube.
 - **Statut** : ⚠️ noms exacts et présence sur une machine laser 5 axes à vérifier.
-- **Source** : idem.
+- **Source** : à trouver.

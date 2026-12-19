@@ -9,7 +9,7 @@ Les autres sont **définies par le constructeur de la machine**.
 > ⚠️ **Fonctions M TRUMPF** : sur une machine TRUMPF, beaucoup de fonctions M ont une
 > signification propre au constructeur. Ce dépôt ne les liste pas : elles ne sont
 > pas publiques et varient selon la machine. En règle générale, on utilise les
-> cycles `TC_…` (voir [Cycles TC_](../03-trumpf/decoupe/cycles-tc-2d.md)) plutôt que des M
+> cycles `TC_…` (voir [Cycles TC_](../03-trumpf/decoupe/1-sources-publiques/cycles-tc-2d.md)) plutôt que des M
 > codes « en dur ». Les fonctions broche (`M3`/`M4`/`M5`) n'ont pas de sens sur une
 > machine laser.
 
@@ -26,7 +26,7 @@ Les autres sont **définies par le constructeur de la machine**.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N90 G0 X=IC(0) Y=IC(0) Z20.000   ; degager (valeur d'exemple)
+  N90 G0 Z20.000   ; degager (valeur d'exemple)
   N100 MSG("Retourner la piece puis Depart cycle")
   N110 M0                      ; attente de l'operateur
   N120 MSG()                   ; efface le message
@@ -46,7 +46,7 @@ Les autres sont **définies par le constructeur de la machine**.
   allumé.**
   ```gcode
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N90 G0 X=IC(0) Y=IC(0) Z20.000   ; degager en Z (valeur d'exemple)
+  N90 G0 Z20.000   ; degager en Z (valeur d'exemple)
   N95 G0 X0.000 Y0.000 Z20.000   ; position sure
   N100 MSG("Controle visuel")
   N110 M0
@@ -76,7 +76,7 @@ Les autres sont **définies par le constructeur de la machine**.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N190 G0 X=IC(0) Y=IC(0) Z20.000   ; degager (valeur d'exemple)
+  N190 G0 Z20.000   ; degager (valeur d'exemple)
   N200 M1                      ; s'arrete seulement si l'arret facultatif est active
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
@@ -87,6 +87,8 @@ Les autres sont **définies par le constructeur de la machine**.
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N210 G1 X100.000 Y0.000 Z1.000 B30.000 C0.000 F2000   ; la tete pivote en coupant (B change)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N220 G0 X100.000 Y0.000 Z20.000 B30.000 C0.000  ; degager, angles repetes
   ```
 - **Où l'insérer** : aux points de contrôle utiles lors de la **mise au point**
   d'un programme (après le premier contour, après la première pièce). En
@@ -114,7 +116,7 @@ Les autres sont **définies par le constructeur de la machine**.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N900 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement en Z (valeur d'exemple)
+  N900 G0 Z20.000   ; degagement en Z (valeur d'exemple)
   N910 G0 X0.000 Y0.000 Z20.000   ; position de fin
   N920 M30                     ; fin du programme principal
   ```
@@ -153,7 +155,7 @@ Les autres sont **définies par le constructeur de la machine**.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   ; CONTOUR_A.SPF - appele au-dessus du depart, laser eteint
-  N10 G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  N10 G0 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N20 G1 X20.000 Y=IC(0) Z1.000 F2000

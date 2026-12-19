@@ -22,7 +22,7 @@
 ; ecarts reels se mesurent sur chaque machine.
 ; $P_EP[C1] lit la position PROGRAMMEE de C1 au bloc precedent :
 ; C1 est programme dans un bloc AVANT celui qui utilise CORR_X.
-; Technique testee sur machine par l'utilisateur (decembre 2026).
+; Technique testee sur machine par l'auteur (decembre 2026).
 ; ------------------------------------------------------------
 
 DEFINE CORR_X AS (-0.1*(1+COS($P_EP[C1])))   ; K = 0.1 : VALEUR D'EXEMPLE
@@ -37,7 +37,7 @@ DEF INT  NUM
 ; --- 1. Etats initiaux ---------------------------------------
 N10 G17 G90 G71 G94
 N20 G40 G54 G64
-N30 G0 X=IC(0) Y=IC(0) Z=RAYON_TUBE+HAUT_SECU   ; monter sur place AVANT tout autre mouvement
+N30 G0 Z=RAYON_TUBE+HAUT_SECU   ; monter sur place AVANT tout autre mouvement
 
 ; --- 2. Technologie ------------------------------------------
 ; >>> TRUMPF : selection technologie (tube), selon doc
@@ -46,16 +46,17 @@ N50 F2000
 
 ; --- 3. Une fente par angle du tube --------------------------
 N100 FOR NUM = 0 TO 3
-N110   G0 X=X_DEB Y0 Z=RAYON_TUBE+HAUT_SECU C1=DC(NUM*90)      ; tourner le tube, tete degagee
-N120   G0 X=X_DEB+CORR_X Y0 Z=RAYON_TUBE+HAUT_SECU             ; X corrige pour l'angle de C1
-N130   G0 X=X_DEB+CORR_X Y0 Z=RAYON_TUBE+HAUT_COUPE            ; descente a la hauteur de coupe
+N110   G0 X=X_DEB Y0.000 Z=RAYON_TUBE+HAUT_SECU C1=DC(NUM*90)      ; tourner le tube, tete degagee
+N120   G0 X=X_DEB+CORR_X Y0.000 Z=RAYON_TUBE+HAUT_SECU             ; X corrige pour l'angle de C1
+N130   G0 X=X_DEB+CORR_X Y0.000 Z=RAYON_TUBE+HAUT_COUPE            ; descente a la hauteur de coupe
 ; >>> TRUMPF : regulation de hauteur, selon doc
 ; >>> TRUMPF : allumage laser, selon doc
-N140   G1 X=X_DEB+LONG+CORR_X Y0 Z=RAYON_TUBE+HAUT_COUPE       ; fente, X corrige
+N140   G1 X=X_DEB+LONG+CORR_X Y0.000 Z=RAYON_TUBE+HAUT_COUPE       ; fente, X corrige
 ; >>> TRUMPF : extinction laser, selon doc
-N150   G0 X=X_DEB+LONG+CORR_X Y0 Z=RAYON_TUBE+HAUT_SECU        ; degager AVANT de tourner
+N150   G0 X=X_DEB+LONG+CORR_X Y0.000 Z=RAYON_TUBE+HAUT_SECU        ; degager AVANT de tourner
 N160 ENDFOR
 
 ; --- 4. Fin ---------------------------------------------------
-N900 G0 X=X_DEB Y0 Z=RAYON_TUBE+50                             ; degagement (position a adapter)
+N900 G0 Z=RAYON_TUBE+50   ; monter sur place
+N905 G0 X=X_DEB Y0.000 Z=RAYON_TUBE+50                             ; degagement (position a adapter)
 N910 M30

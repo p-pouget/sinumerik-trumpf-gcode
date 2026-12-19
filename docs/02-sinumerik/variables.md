@@ -32,7 +32,7 @@ pas d'une grille…
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 R1=100 R2=50            ; largeur, hauteur
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -45,7 +45,7 @@ pas d'une grille…
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 R1=100 R3=20            ; longueur, angle de B (valeurs d'exemple)
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -57,6 +57,8 @@ pas d'une grille…
   ```
 - **Où l'insérer** : n'importe où dans le programme.
 - **Pièges** :
+  - **Habitude Fanuc** : le signe `#` n'existe pas ici. `#100=5` s'écrit `R100=5`
+    (ou une variable `DEF`) ; voir [comparaison SINUMERIK / Fanuc](../04-comparaison-fanuc.md#tableau-déquivalences).
   - **Les R sont partagés** par tous les programmes du canal. Un cycle constructeur
     peut utiliser les mêmes. ⚠️ Vérifier quels R TRUMPF utilise avant d'en choisir.
   - Dans une cote, il faut le `=` : `X=R1`, et non `XR1`.
@@ -92,7 +94,7 @@ pas d'une grille…
   DEF REAL HAUT_COUPE=1.0     ; hauteur de coupe (valeur d'exemple)
   DEF REAL HAUT_SECU=20.0     ; hauteur de securite (valeur d'exemple)
   DEF REAL LARG=100
-  N10 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU
+  N10 G0 Z=HAUT_SECU
   N20 G0 X0.000 Y0.000 Z=HAUT_SECU
   N30 G0 X0.000 Y0.000 Z=HAUT_COUPE
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -107,7 +109,7 @@ pas d'une grille…
   DEF REAL HAUT_SECU=20.0     ; hauteur de securite (valeur d'exemple)
   DEF REAL LARG=100
   DEF REAL ANG_BIS=20         ; angle de biseau (valeur d'exemple)
-  N5 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z=HAUT_SECU   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N30 G0 X0.000 Y0.000 Z=HAUT_COUPE B0.000 C0.000
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -120,6 +122,8 @@ pas d'une grille…
 - **Où l'insérer** : **obligatoirement en tête** du programme ou du sous-programme,
   avant tout bloc exécutable.
 - **Pièges** :
+  - **Habitude Fanuc** : `#100` n'est pas un nom valide. Écrire `R100=5`, ou
+    `DEF REAL POS_A = 5` ; voir [comparaison SINUMERIK / Fanuc](../04-comparaison-fanuc.md#tableau-déquivalences).
   - Une `DEF` après un bloc exécutable provoque une alarme.
   - **Noms** : 31 caractères au plus, les deux premiers étant des lettres ou `_`
     (*Notions complémentaires*, §1.1.4). Ne jamais reprendre une adresse ou un mot-clé
@@ -148,7 +152,7 @@ pas d'une grille…
   ```gcode
   DEF REAL POS_X[3]
   N10 POS_X[0] = SET(20, 50, 80)
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X=POS_X[1] Y0.000 Z20.000   ; X = 50
   N40 G0 X=POS_X[1] Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -161,7 +165,7 @@ pas d'une grille…
   ```gcode
   DEF REAL ANG_B[3]
   N10 ANG_B[0] = SET(0, 15, 30)   ; angles de B (valeurs d'exemple)
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B=ANG_B[0] C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B=ANG_B[0] C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -201,7 +205,7 @@ pas d'une grille…
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   DEF REAL R_CERCLE=30, ANGLE=30
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X=R_CERCLE*COS(ANGLE) Y=R_CERCLE*SIN(ANGLE) Z20.000   ; point a 30 deg
   N30 G0 X=R_CERCLE*COS(ANGLE) Y=R_CERCLE*SIN(ANGLE) Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -214,7 +218,7 @@ pas d'une grille…
   ```gcode
   DEF REAL EP=10, DECAL=3, ANG_B   ; epaisseur, decalage du biseau (valeurs d'exemple)
   N10 ANG_B = ATAN2(DECAL, EP)     ; angle du biseau en degres (environ 16,7)
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -252,9 +256,9 @@ pas d'une grille…
   DEF BOOL EXISTE
   N05 EXISTE = ISVAR("$AC_MARKER[1]")
   N06 IF NOT EXISTE
-  N07   SETAL(65002)           ; variable absente : arret avant tout mouvement
-  N08 ENDIF
-  N30 G0 X=IC(0) Y=IC(0) Z20.000                ; monter sur place (valeur d'exemple)
+  N07   SETAL(65002)           ; variable absente : alarme, et pas de decoupe
+  N08 ELSE                       ; decoupe seulement si le controle est bon
+  N30 G0 Z20.000                ; monter sur place (valeur d'exemple)
   N40 G0 X0.000 Y0.000 Z20.000
   N50 G0 X0.000 Y0.000 Z1.000                   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -263,6 +267,7 @@ pas d'une grille…
   N60 G1 X100.000 Y0.000 Z1.000 F2000
   ; extinction laser : cycle TC_, selon doc Trumpf
   N80 G0 X100.000 Y0.000 Z20.000                ; degagement
+  ENDIF
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
@@ -270,8 +275,8 @@ pas d'une grille…
   N05 EXISTE = ISVAR("$AC_MARKER[1]")
   N06 IF NOT EXISTE
   N07   SETAL(65002)
-  N08 ENDIF
-  N30 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)    ; monter sur place
+  N08 ELSE                       ; decoupe seulement si le controle est bon
+  N30 G0 Z20.000    ; monter sur place
   N40 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000
   N50 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000         ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -280,6 +285,7 @@ pas d'une grille…
   ; extinction laser : cycle TC_, selon doc Trumpf
   N80 G0 X100.000 Y0.000 Z20.000 B20.000 C0.000     ; degager
   N85 G0 X100.000 Y0.000 Z20.000 B0.000 C0.000      ; tete verticale
+  ENDIF
   ```
 - **Où l'insérer** : en début de programme ou de sous-programme, avant d'utiliser une variable qui dépend de la configuration.
 - **Pièges** :

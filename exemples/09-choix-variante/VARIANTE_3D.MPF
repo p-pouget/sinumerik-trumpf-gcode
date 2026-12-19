@@ -1,0 +1,76 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE.
+; Risque de collision tete / piece / montage. Simuler avec la
+; piece et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : VARIANTE_3D.MPF
+; BUT       : une famille de pieces dans un seul programme : la variante
+;             (1 = carre, 2 = rectangle allonge) est choisie par CASE.
+; VERSION   : 3D = 5 axes simultanes (B et C changent pendant la coupe)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 09
+; ------------------------------------------------------------
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = vers +X, C90 =
+; vers +Y). Sur la machine, la FAO calcule les cotes qui vont avec
+; chaque angle : ici, cotes du contour.
+; ------------------------------------------------------------
+
+DEF INT  VARIANTE = 1       ; 1 = carre 40 x 40, 2 = rectangle 80 x 30 : VALEUR D'EXEMPLE
+DEF REAL LONG, LARG
+DEF REAL BIS_ANG = 15.0     ; angle du biseau (deg) : VALEUR D'EXEMPLE
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Choix de la variante (hors de tout IF / FOR) --------------
+N30 CASE (VARIANTE) OF 1 GOTOF CARRE 2 GOTOF RECT DEFAULT GOTOF ERREUR
+CARRE:
+N40 LONG = 40
+N50 LARG = 40
+N60 GOTOF DECOUPE
+RECT:
+N70 LONG = 80
+N80 LARG = 30
+N90 GOTOF DECOUPE
+ERREUR:
+N100 SETAL(65020)               ; variante inconnue
+N110 GOTOF FIN
+
+; --- Decoupe commune ------------------------------------------
+DECOUPE:
+N200 G0 Z=HAUT_SECU   ; monter sur place
+N210 G0 X0.000 Y0.000 Z=HAUT_SECU B=BIS_ANG C-90.000   ; tete inclinee, laser eteint
+N220 G0 X0.000 Y0.000 Z=HAUT_COUPE B=BIS_ANG C-90.000      ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+; biseau vers l'exterieur ; la tete pivote a chaque angle
+N230 G1 X=LONG Y0.000 Z=HAUT_COUPE B=BIS_ANG C-90.000 F1500
+N235 G1 X=LONG Y0.000 Z=HAUT_COUPE B=BIS_ANG C0.000 F1000      ; pivot sur place
+N240 G1 X=LONG Y=LARG Z=HAUT_COUPE B=BIS_ANG C0.000 F1500
+N245 G1 X=LONG Y=LARG Z=HAUT_COUPE B=BIS_ANG C90.000 F1000
+N250 G1 X0.000 Y=LARG Z=HAUT_COUPE B=BIS_ANG C90.000 F1500
+N255 G1 X0.000 Y=LARG Z=HAUT_COUPE B=BIS_ANG C180.000 F1000
+N260 G1 X0.000 Y0.000 Z=HAUT_COUPE B=BIS_ANG C180.000 F1500
+; >>> TRUMPF : extinction laser, selon doc
+N270 G0 X0.000 Y0.000 Z=HAUT_SECU B=BIS_ANG C180.000   ; degager, angles repetes
+N275 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000            ; tete droite
+
+; --- Fin ------------------------------------------------------
+FIN:
+N900 MSG()
+N920 OVRRAP=100
+N930 M30

@@ -4,19 +4,17 @@
 
 ## À quoi ça sert
 
-**Run MyHMI** regroupe les options qui permettent d'**étendre l'IHM par
-programmation** : intégrer des applications développées dans un langage compilé,
-ajouter des écrans complexes, ou intégrer l'IHM dans un autre environnement. Il
-existe plusieurs variantes (par exemple `/3GL` pour la programmation en langage
-évolué). Leurs noms et leur périmètre sont à vérifier.
-
-Par rapport à [Run MyScreens](run-myscreens.md) : plus puissant, mais demande un
-environnement de développement, une licence et des compétences logicielles.
+**Run MyHMI** regroupe les moyens d'**étendre l'interface opérateur par programmation**
+(et non par simple configuration comme [Run MyScreens](run-myscreens.md)) : écrans
+programmés, intégration d'applications. Il existe plusieurs variantes, avec chacune sa
+licence d'exécution.
 
 ## Points d'attention
 
-- ⚠️ Options sous licence. Le kit de développement est fourni par Siemens.
-- ⚠️ Mêmes réserves vis-à-vis de TRUMPF que pour Run MyScreens.
+- Sujet de **développement logiciel** (outils Siemens), pas de programmation CN.
+- ⚠️ Sur une machine TRUMPF, l'interface est celle du constructeur : toute extension
+  demande son accord.
 
-**Statut** : ⚠️
-**Source** : SIEMENS, documentation *SINUMERIK Operate — Run MyHMI* (SIOS).
+**Statut** : ⚠️ — aucun manuel Run MyHMI n'a été trouvé en accès libre sur le site Siemens ;
+variantes et licences non vérifiées.
+**Source** : SIEMENS, documentation *SINUMERIK Run MyHMI* (non consultée).

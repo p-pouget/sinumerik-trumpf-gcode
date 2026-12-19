@@ -28,8 +28,8 @@ DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements entre contours (mm)
 N10 G17 G90 G71 G94
 N20 G40 G54 G64
 N30 TRANS                    ; aucun frame programmable au depart
-N40 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter AVANT tout autre mouvement
-N50 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0   ; tete verticale, sur place : VALEUR D'EXEMPLE
+N40 G0 Z=HAUT_SECU   ; monter AVANT tout autre mouvement
+N50 G0 B0.000 C0.000   ; tete verticale, sur place : VALEUR D'EXEMPLE
 ; >>> TRUMPF : position verticale de la tete (B, C), selon doc
 
 ; --- 2. Technologie ------------------------------------------

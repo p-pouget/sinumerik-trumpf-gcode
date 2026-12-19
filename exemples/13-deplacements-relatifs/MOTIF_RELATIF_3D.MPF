@@ -50,29 +50,29 @@ N25 OVRRAP=25                ; mise au point : rapides a 25 %
 ; --- 3. Lumieres, centres en (30,20) (60,20) (90,20) (120,20)
 ; Tete penchee vers l'interieur : cote gauche -> +X (C0), cote
 ; haut -> -Y (C-90), cote droit -> -X (C-180), cote bas -> +Y (C-270).
-N95 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N95 G0 Z=HAUT_SECU   ; monter sur place AVANT tout autre mouvement
 N100 FOR NUM = 0 TO 3
 N110   POS_X = 30 + NUM*30
-N120   G0 X=POS_X Y20 Z=HAUT_SECU B0 C0                ; au-dessus du centre (absolu)
-N125   G0 X=POS_X Y20 Z=HAUT_COUPE B0 C0               ; descente (valeur d'exemple)
+N120   G0 X=POS_X Y20.000 Z=HAUT_SECU B0.000 C0.000                ; au-dessus du centre (absolu)
+N125   G0 X=POS_X Y20.000 Z=HAUT_COUPE B0.000 C0.000               ; descente (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc
 ; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
 ; Pas de G41/G42 : correction de saignee en biseau non confirmee.
 ; avance : technologie TRUMPF, F d'exemple
-N130   G1 X=IC(-10) Y=IC(-5) Z=HAUT_COUPE B=BIS_ANG C0 F1000  ; amorce, la tete s'incline
-N140   G1 X=IC(0) Y=IC(10) Z=HAUT_COUPE B=BIS_ANG C0 F1500    ; cote gauche, vers le haut
-N145   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90 F1000   ; angle : pivot sur place
-N150   G1 X=IC(20) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90 F1500  ; cote haut, vers la droite
-N155   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-180 F1000  ; angle : pivot
-N160   G1 X=IC(0) Y=IC(-10) Z=HAUT_COUPE B=BIS_ANG C-180 F1500 ; cote droit, vers le bas
-N165   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-270 F1000  ; angle : pivot
-N170   G1 X=IC(-20) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-270 F1500 ; cote bas, retour au coin
-N180   G1 X=IC(10) Y=IC(5) Z=HAUT_COUPE B0 C-270 F1000       ; sortie vers le centre, tete verticale
+N130   G1 X=IC(-10) Y=IC(-5) Z=HAUT_COUPE B=BIS_ANG C0.000 F1000  ; amorce, la tete s'incline
+N140   G1 X=IC(0) Y=IC(10) Z=HAUT_COUPE B=BIS_ANG C0.000 F1500    ; cote gauche, vers le haut
+N145   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90.000 F1000   ; angle : pivot sur place
+N150   G1 X=IC(20) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-90.000 F1500  ; cote haut, vers la droite
+N155   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-180.000 F1000  ; angle : pivot
+N160   G1 X=IC(0) Y=IC(-10) Z=HAUT_COUPE B=BIS_ANG C-180.000 F1500 ; cote droit, vers le bas
+N165   G1 X=IC(0) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-270.000 F1000  ; angle : pivot
+N170   G1 X=IC(-20) Y=IC(0) Z=HAUT_COUPE B=BIS_ANG C-270.000 F1500 ; cote bas, retour au coin
+N180   G1 X=IC(10) Y=IC(5) Z=HAUT_COUPE B0.000 C-270.000 F1000       ; sortie vers le centre, tete verticale
 ; >>> TRUMPF : extinction laser, selon doc
-N185   G0 X=IC(0) Y=IC(0) Z=HAUT_SECU B0 C0                  ; degagement, C revient a 0
+N185   G0 Z=HAUT_SECU                  ; degagement, C revient a 0
 N190 ENDFOR
 
 ; --- 4. Fin ---------------------------------------------------
-N900 G0 X0 Y0 Z=HAUT_SECU B0 C0   ; degagement (position a adapter)
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000   ; degagement (position a adapter)
 N920 OVRRAP=100
 N930 M30

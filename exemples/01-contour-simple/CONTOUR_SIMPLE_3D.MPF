@@ -42,7 +42,7 @@ N40 G64                      ; contournage continu
 N50 OVRRAP=25                ; mise au point : rapides a 25 %
 
 ; --- 2. Trou D20 : coupe droite, tete verticale --------------
-N95 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+N95 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
 N100 G0 X50.000 Y30.000 Z20.000 B0.000 C0.000   ; au-dessus du centre du trou
 ; >>> TRUMPF : selection technologie (biseau), selon doc
 N110 G0 X50.000 Y30.000 Z1.000 B0.000 C0.000    ; hauteur de coupe (valeur d'exemple)

@@ -56,7 +56,8 @@ Un programme bien structuré suit toujours le même ordre :
 6. **Contours** : approche en rapide **à une hauteur de sécurité**, descente à la
    hauteur de coupe (régulation de hauteur TRUMPF), allumage du laser, découpe,
    extinction, remontée. Le premier mouvement du programme **monte sur place**
-   (`G0 X=IC(0) Y=IC(0) Z…`), et **une ligne = un mouvement** : on ne descend ni ne
+   (`G0 Z…` seul, voir
+   [pourquoi](../01-base-iso/plans-cotes-unites.md#g90--g91--ac--ic--cotation-absolue--relative)), et **une ligne = un mouvement** : on ne descend ni ne
    remonte jamais en même temps qu'on se déplace en `X`/`Y`. Souvent un sous-programme par contour. En 3D (5 axes), un
    programme FAO donne `X Y Z B C` dans chaque bloc ; la façon de piloter la tête
    (axes directs ou transformation, voir [Orientation de la tête](../02-sinumerik/orientation-tete.md))
@@ -88,7 +89,7 @@ DEF REAL HAUT_SECU  = 20.0   ; hauteur de deplacement : VALEUR D'EXEMPLE
 N10 G17 G90 G71          ; plan XY, cotes absolues, unite mm
 ; --- 4. Origine piece ---
 N20 G54                  ; origine piece reglee par l'operateur
-N25 G0 X=IC(0) Y=IC(0) Z=HAUT_SECU   ; monter sur place AVANT tout autre mouvement
+N25 G0 Z=HAUT_SECU   ; monter sur place AVANT tout autre mouvement
 
 ; --- 5. Technologie ---
 ; appel du cycle TRUMPF de selection de technologie :
@@ -113,7 +114,7 @@ N90 M30                  ; fin de programme
 
 > Les appels aux cycles `TC_…` sont volontairement laissés en commentaire : leurs
 > paramètres dépendent de la machine et de la documentation TRUMPF (voir
-> [Cycles TC_](../03-trumpf/decoupe/cycles-tc-2d.md)).
+> [Cycles TC_](../03-trumpf/decoupe/1-sources-publiques/cycles-tc-2d.md)).
 
 ## Squelette d'un sous-programme
 

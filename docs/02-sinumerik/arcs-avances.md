@@ -29,7 +29,7 @@ plus pratiques de définir un arc.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G17 G90                 ; plan XY
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X0.000 Y0.000 Z20.000
   N40 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -42,7 +42,7 @@ plus pratiques de définir un arc.
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90                 ; plan XY
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -87,31 +87,33 @@ plus pratiques de définir un arc.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G17 G90                 ; plan XY
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 X30.000 Y20.000 Z20.000
   N40 G0 X30.000 Y20.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N50 G3 I-10 J0 AR=90 Z1.000 F1500   ; quart de cercle autour de (20,20)
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N60 G0 X30.000 Y20.000 Z20.000   ; degagement
+  N60 G0 X20.000 Y30.000 Z20.000   ; degagement, au bout de l'arc
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
   N10 G17 G90                 ; plan XY
-  N15 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N15 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N20 G0 X30.000 Y20.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X30.000 Y20.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
-  N50 G3 X30.000 Y20.000 Z1.000 B15.000 C0.000 I-10 J0 AR=90 F1500   ; quart de cercle, la tete pivote en coupant (B change)
+  N50 G3 I-10 J0 AR=90 Z1.000 B15.000 C0.000 F1500   ; quart de cercle, la tete pivote en coupant (B change)
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N60 G0 X30.000 Y20.000 Z20.000 B15.000 C0.000   ; degagement
-  N70 G0 X30.000 Y20.000 Z20.000 B0.000 C0.000   ; tete verticale
+  N60 G0 X20.000 Y30.000 Z20.000 B15.000 C0.000   ; degagement
+  N70 G0 X20.000 Y30.000 Z20.000 B0.000 C0.000   ; tete verticale
   ```
 - **Où l'insérer** : pour les motifs angulaires (secteurs, oblongs), où l'angle est
   la donnée du plan.
 - **Pièges** :
+  - Donner **le centre** (`I`, `J`) **ou** le point final, pas les deux : ici, la CN calcule le
+    point final (20, 30).
   - Comme avec `CR=`, pas de cercle complet.
   - Le sens (`G2`/`G3`) reste déterminant.
   - En 3D, `B`/`C` dans un bloc `AR=` : même remarque que pour `CR=` (⚠️ à confirmer en
@@ -144,7 +146,7 @@ plus pratiques de définir un arc.
 
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -155,7 +157,7 @@ plus pratiques de définir un arc.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -196,7 +198,7 @@ plus pratiques de définir un arc.
 - **Paramètres** : `X`, `Y` (point final, dans le plan actif).
 - **Exemple 2D** (tôle à plat) :
   ```gcode
-  N10 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N10 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N20 G0 X0.000 Y0.000 Z20.000
   N30 G0 X0.000 Y0.000 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -208,7 +210,7 @@ plus pratiques de définir un arc.
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
   ```gcode
-  N5 G0 X=IC(0) Y=IC(0) Z20.000 B=IC(0) C=IC(0)   ; monter sur place AVANT tout autre mouvement
+  N5 G0 Z20.000   ; monter sur place AVANT tout autre mouvement
   N10 G0 X0.000 Y0.000 Z20.000 B0.000 C0.000   ; au-dessus du depart, tete verticale (valeurs d'exemple)
   N40 G0 X0.000 Y0.000 Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
@@ -256,14 +258,14 @@ plus pratiques de définir un arc.
 - **Exemple 2D** (tôle à plat) :
   ```gcode
   N10 G17 G90 G111 X50 Y50    ; pole au centre (50,50)
-  N20 G0 X=IC(0) Y=IC(0) Z20.000   ; hauteur de securite (valeur d'exemple)
+  N20 G0 Z20.000   ; hauteur de securite (valeur d'exemple)
   N30 G0 AP=0 RP=30 Z20.000   ; point a 0 deg, rayon 30 -> (80,50)
-  N40 G0 X=IC(0) Y=IC(0) Z1.000   ; hauteur de coupe (valeur d'exemple)
+  N40 G0 Z1.000   ; hauteur de coupe (valeur d'exemple)
   ; >>> TRUMPF : regulation de hauteur, selon doc
   ; allumage laser : cycle TC_, parametres selon doc Trumpf
   N50 G3 AP=90 Z1.000 F1500   ; arc autour du pole jusqu'a 90 deg -> (50,80)
   ; extinction laser : cycle TC_, selon doc Trumpf
-  N60 G0 X=IC(0) Y=IC(0) Z20.000   ; degagement
+  N60 G0 Z20.000   ; degagement
   N70 G0 AP=180 Z20.000       ; meme rayon, 180 deg (AP/RP modaux)
   ```
 - **Exemple 3D** (la tête pivote en coupant) :
@@ -297,3 +299,95 @@ plus pratiques de définir un arc.
 - **Disponibilité** : Siemens standard.
 - **Statut** : ✅
 - **Source** : SIEMENS, *840D sl — Notions de base*, §9.3 et §9.6.5 (coordonnées polaires).
+
+---
+
+### CALCDAT — Calculer un cercle à partir de 3 ou 4 points
+
+- **Rôle** : calculer le centre et le rayon d'un cercle qui passe par trois (ou quatre)
+  points connus, par exemple pour retrouver le centre d'un trou.
+- **Syntaxe** :
+  ```gcode
+  <etat>=CALCDAT(<points>,<nombre>,<resultat>)
+  ```
+- **Paramètres** :
+
+  | Élément | Signification (*Notions complémentaires* §17.6) |
+  |---|---|
+  | `<points>` | Tableau `REAL[3,2]` ou `REAL[4,2]` : les points, en deux coordonnées (abscisse, ordonnée) |
+  | `<nombre>` | Nombre de points utilisés : 3 ou 4 |
+  | `<resultat>` | Tableau `REAL[3]` : `[0]` abscisse du centre, `[1]` ordonnée du centre, `[2]` rayon |
+  | `<etat>` | `BOOL` : `TRUE` si les points sont sur un cercle, `FALSE` sinon |
+
+  Avec quatre points qui ne sont pas exactement sur un cercle, le centre et le rayon
+  sont des moyennes.
+- **Exemple 2D** (tôle à plat) :
+  ```gcode
+  DEF REAL PTS[3,2]=SET(20,50, 50,40, 65,20)    ; trois points du trou (valeurs d'exemple)
+  DEF REAL RES[3]
+  DEF BOOL OK
+  N10 OK=CALCDAT(PTS,3,RES)
+  N20 IF OK == FALSE
+  N30   SETAL(65020)                            ; points non situes sur un cercle
+  N40 ELSE                       ; decoupe seulement si le controle est bon
+  N50 G0 Z20.000                ; monter sur place (valeur d'exemple)
+  N60 G0 X=RES[0]+RES[2] Y=RES[1] Z20.000       ; au-dessus du bord du trou
+  N70 G0 X=RES[0]+RES[2] Y=RES[1] Z1.000        ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N80 G2 X=RES[0]+RES[2] Y=RES[1] Z1.000 I=-RES[2] J0 F2000   ; cercle complet recalcule
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X=RES[0]+RES[2] Y=RES[1] Z20.000       ; degager
+  ENDIF
+  ```
+- **Exemple 3D** (la tête pivote en coupant) :
+  ```gcode
+  DEF REAL PTS[3,2]=SET(20,50, 50,40, 65,20)    ; valeurs d'exemple
+  DEF REAL RES[3]
+  DEF BOOL OK
+  N10 OK=CALCDAT(PTS,3,RES)
+  N20 IF OK == FALSE
+  N30   SETAL(65020)
+  N40 ELSE                       ; decoupe seulement si le controle est bon
+  N50 G0 Z20.000   ; monter sur place
+  N60 G0 X=RES[0]+RES[2] Y=RES[1] Z20.000 B0.000 C0.000
+  N70 G0 X=RES[0]+RES[2] Y=RES[1] Z1.000 B0.000 C0.000   ; hauteur de coupe (valeur d'exemple)
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N80 G1 X=RES[0]+RES[2] Y=RES[1]+5 Z1.000 B15.000 C0.000 F1500   ; la tete pivote en coupant (biseau d'entree)
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N90 G0 X=RES[0]+RES[2] Y=RES[1]+5 Z20.000 B15.000 C0.000   ; degager, angles repetes
+  N100 G0 X=RES[0]+RES[2] Y=RES[1]+5 Z20.000 B0.000 C0.000   ; tete verticale
+  ENDIF
+  ```
+- **Où l'insérer** : en début de programme, après avoir obtenu les points (mesure ou
+  calcul), avant le contour ; les `DEF` en tête :
+  ```gcode
+  DEF REAL PTS[3,2], RES[3]
+  DEF BOOL OK
+  ; ... remplir PTS (mesure ou calcul) ...
+  N10 OK=CALCDAT(PTS,3,RES)
+  N20 G0 Z20.000                ; valeur d'exemple
+  N30 G0 X=RES[0] Y=RES[1] Z20.000
+  N40 G0 X=RES[0] Y=RES[1] Z1.000               ; valeur d'exemple
+  ; >>> TRUMPF : regulation de hauteur, selon doc
+  ; allumage laser : cycle TC_, parametres selon doc Trumpf
+  N50 G1 X=RES[0]+5 Y=RES[1] Z1.000 F2000       ; avance : technologie TRUMPF, F d'exemple
+  ; extinction laser : cycle TC_, selon doc Trumpf
+  N60 G0 X=RES[0]+5 Y=RES[1] Z20.000
+  N70 M30
+  ```
+- **Pièges** :
+  - **Tester l'état** avant d'utiliser le résultat : si les points ne sont pas sur un
+    cercle, le centre et le rayon n'ont pas de sens.
+  - Les points doivent être différents ; les variables doivent être déclarées avant
+    l'appel (§17.6).
+  - Le calcul se fait dans le plan (deux coordonnées) : en 3D, il ne tient pas compte de
+    l'inclinaison de la tête.
+  - `INTERSEC` (§17.4), cité dans le même chapitre, calcule l'intersection de deux
+    éléments de contour, mais seulement à partir de tables préparées par `CONTPRON`
+    (programmes d'enlèvement de matière) : il n'est pas détaillé ici.
+- **Disponibilité** : Siemens standard.
+- **Statut** : ✅
+- **Source** : SIEMENS, *840D sl — Notions complémentaires* 03/2013, §17.6 (et §17.4
+  pour `INTERSEC`).

@@ -1,0 +1,60 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE.
+; Risque de collision tete / piece / montage. Simuler avec la
+; piece et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : TUBE_POSA_3D.MPF
+; BUT       : decouper 2 fentes sur un tube a 90 et 180 deg : le vireur C1
+;             tourne en axe de positionnement (POSA) pendant que la tete se
+;             place, et on attend C1 (WAITP, FINEA) avant de descendre.
+; VERSION   : 3D = 5 axes simultanes (B et C changent pendant la coupe)
+; PREREQUIS : tube pose selon X, axe du tube sur l'origine G54 (Y0 Z0), dessus en Z=RAYON
+; AXES      : X, Y, Z, tete B et C, vireur C1.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 29
+; ------------------------------------------------------------
+; ACP (sens impose) suppose C1 regle en axe modulo : a verifier.
+; C1 ne tourne jamais pendant la coupe dans cet exemple.
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = vers +X, C90 =
+; vers +Y). Sur la machine, la FAO calcule les cotes qui vont avec
+; chaque angle : ici, cotes du contour.
+; ------------------------------------------------------------
+
+DEF REAL RAYON = 25.0       ; rayon du tube : VALEUR D'EXEMPLE
+DEF REAL ANG_C1             ; position du tube pour la fente en cours
+DEF INT  NUM
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+N30 FA[C1]=3000 FINEA[C1]   ; avance du vireur (exemple), arret precis fin
+
+; --- Deux fentes -------------------------------------------------
+N95 G0 Z=RAYON+HAUT_SECU   ; monter sur place
+N100 FOR NUM = 1 TO 2
+N110   ANG_C1 = NUM*90
+N120   G0 X40.000 Y0.000 Z=RAYON+HAUT_SECU B0.000 C0.000 POSA[C1]=ACP(ANG_C1)   ; C1 tourne pendant l'approche
+N130   WAITP(C1)                 ; attendre C1 AVANT de descendre
+N140   G0 X40.000 Y0.000 Z=RAYON+HAUT_COUPE B0.000 C0.000   ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N150   G1 X60.000 Y0.000 Z=RAYON+HAUT_COUPE B15.000 C0.000 F1500   ; la tete s'incline en coupant (biseau de fente)
+N160   G1 X80.000 Y0.000 Z=RAYON+HAUT_COUPE B0.000 C0.000
+; >>> TRUMPF : extinction laser, selon doc
+N170   G0 X80.000 Y0.000 Z=RAYON+HAUT_SECU B0.000 C0.000   ; degager AVANT de tourner
+N180 ENDFOR
+
+N900 G0 X0.000 Y0.000 Z=RAYON+HAUT_SECU B0.000 C0.000   ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30

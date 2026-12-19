@@ -1,0 +1,120 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; ATTENTION 5 AXES : la tete PIVOTE PENDANT LA COUPE.
+; Risque de collision tete / piece / montage. Simuler avec la
+; piece et le montage reels, puis a vide.
+; ============================================================
+; PROGRAMME : MESURE_3D.MPF
+; BUT       : mesurer 3 points sur les bords d'une tole posee de travers
+;             (MEAS), en deduire l'angle et le coin reel de la tole, y poser
+;             le repere (TRANS, AROT), puis decouper.
+; VERSION   : 3D = 5 axes simultanes (B et C changent pendant la coupe)
+; PREREQUIS : palpeur ou capteur configure sur l'entree de mesure 1 ; origine G54 au coin theorique
+; AXES      : X, Y, Z, tete B et C. Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 28
+; ------------------------------------------------------------
+; Le moyen de mesure sur la machine laser est a verifier : ici,
+; MEAS=1 suppose un palpeur sur l'entree de mesure 1.
+; FORMAT : chaque bloc donne X Y Z B C, comme un programme FAO.
+; Convention supposee (a verifier) : B = inclinaison de la tete,
+; C = direction vers laquelle elle penche (C0 = vers +X, C90 =
+; vers +Y). Sur la machine, la FAO calcule les cotes qui vont avec
+; chaque angle : ici, cotes du contour.
+; ------------------------------------------------------------
+
+DEF REAL PA_X, PA_Y, PB_X, PB_Y, PC_X, PC_Y   ; points mesures (centre du palpeur)
+DEF REAL ANG_TOLE           ; angle de la tole (deg)
+DEF REAL DIST_BORD          ; du point 1 au bord gauche, le long du bord bas (mm)
+DEF REAL COIN_X, COIN_Y     ; coin reel de la tole
+DEF BOOL MES_OK = TRUE      ; FALSE : mesure inutilisable, pas de decoupe
+DEF REAL RAYON_PALP = 1.0   ; rayon du palpeur (mm) : VALEUR D'EXEMPLE
+DEF REAL HAUT_MES = -1.0    ; mesure 1 mm SOUS le dessus de la tole : VALEUR D'EXEMPLE
+DEF REAL BIS_ANG = 15.0     ; biseau (deg) : VALEUR D'EXEMPLE
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+N30 TRANS                    ; aucun decalage programmable pendant la mesure
+N95 G0 Z=HAUT_SECU           ; monter sur place AVANT tout autre mouvement
+
+; --- Point PA : bord bas, en X20
+N100 G0 X20.000 Y-15.000 Z=HAUT_SECU B0.000 C0.000
+N105 G0 X20.000 Y-15.000 Z=HAUT_MES B0.000 C0.000   ; descente A COTE de la tole (hors matiere)
+N110 MEAS=1 G1 X20.000 Y15.000 Z=HAUT_MES B0.000 C0.000 F500   ; vers le bord, arret au contact
+N115 STOPRE                    ; attendre la fin de la mesure
+N120 PA_X = $AA_MW[X]
+N125 PA_Y = $AA_MW[Y]
+N130 IF $AC_MEA[1] == FALSE    ; le palpeur n'a rien touche
+N135   MES_OK = FALSE
+N140 ENDIF
+N145 G0 Z=HAUT_SECU            ; remonter sur place
+; --- Point PB : bord bas, en X100
+N150 G0 X100.000 Y-15.000 Z=HAUT_SECU B0.000 C0.000
+N155 G0 X100.000 Y-15.000 Z=HAUT_MES B0.000 C0.000   ; descente A COTE de la tole (hors matiere)
+N160 MEAS=1 G1 X100.000 Y15.000 Z=HAUT_MES B0.000 C0.000 F500   ; vers le bord, arret au contact
+N165 STOPRE                    ; attendre la fin de la mesure
+N170 PB_X = $AA_MW[X]
+N175 PB_Y = $AA_MW[Y]
+N180 IF $AC_MEA[1] == FALSE    ; le palpeur n'a rien touche
+N185   MES_OK = FALSE
+N190 ENDIF
+N195 G0 Z=HAUT_SECU            ; remonter sur place
+; --- Point PC : bord gauche, en Y40
+N200 G0 X-15.000 Y40.000 Z=HAUT_SECU B0.000 C0.000
+N205 G0 X-15.000 Y40.000 Z=HAUT_MES B0.000 C0.000   ; descente A COTE de la tole (hors matiere)
+N210 MEAS=1 G1 X15.000 Y40.000 Z=HAUT_MES B0.000 C0.000 F500   ; vers le bord, arret au contact
+N215 STOPRE                    ; attendre la fin de la mesure
+N220 PC_X = $AA_MW[X]
+N225 PC_Y = $AA_MW[Y]
+N230 IF $AC_MEA[1] == FALSE    ; le palpeur n'a rien touche
+N235   MES_OK = FALSE
+N240 ENDIF
+N245 G0 Z=HAUT_SECU            ; remonter sur place
+
+; --- Angle et coin reel -----------------------------------------
+; Un bord droit ne donne pas un point precis de la tole : on calcule
+; la droite du bord bas (points PA et PB), puis son croisement avec le
+; bord gauche (point PC), perpendiculaire au bord bas.
+N300 ANG_TOLE = ATAN2(PB_Y-PA_Y, PB_X-PA_X)
+N310 DIST_BORD = (PC_X-PA_X)*COS(ANG_TOLE) + (PC_Y-PA_Y)*SIN(ANG_TOLE)
+N320 COIN_X = PA_X + DIST_BORD*COS(ANG_TOLE) + RAYON_PALP*(COS(ANG_TOLE)-SIN(ANG_TOLE))
+N330 COIN_Y = PA_Y + DIST_BORD*SIN(ANG_TOLE) + RAYON_PALP*(SIN(ANG_TOLE)+COS(ANG_TOLE))
+N340 IF (ABS(ANG_TOLE) > 5) OR (ABS(COIN_X) > 10) OR (ABS(COIN_Y) > 10)   ; limites d'exemple
+N345   MES_OK = FALSE
+N350 ENDIF
+
+; --- Decoupe, seulement si la mesure est bonne ------------------
+N360 IF MES_OK == FALSE
+N365   SETAL(65040)                     ; mesure inutilisable : pas de decoupe
+N370 ELSE
+N375   TRANS X=COIN_X Y=COIN_Y          ; origine sur le coin reel, en plus de G54 (bloc seul)
+N380   AROT RPL=ANG_TOLE                ; repere tourne comme la tole (bloc seul)
+N385   G0 X10.000 Y10.000 Z=HAUT_SECU B=BIS_ANG C-90.000   ; tete inclinee, laser eteint
+N390   G0 X10.000 Y10.000 Z=HAUT_COUPE B=BIS_ANG C-90.000   ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N400   G1 X90.000 Y10.000 Z=HAUT_COUPE B=BIS_ANG C-90.000 F1500
+N405   G1 X90.000 Y10.000 Z=HAUT_COUPE B=BIS_ANG C0.000 F1000   ; angle : la tete pivote sur place
+N410   G1 X90.000 Y30.000 Z=HAUT_COUPE B=BIS_ANG C0.000 F1500
+N415   G1 X90.000 Y30.000 Z=HAUT_COUPE B=BIS_ANG C90.000 F1000   ; angle : la tete pivote sur place
+N420   G1 X10.000 Y30.000 Z=HAUT_COUPE B=BIS_ANG C90.000 F1500
+N425   G1 X10.000 Y30.000 Z=HAUT_COUPE B=BIS_ANG C180.000 F1000   ; angle : la tete pivote sur place
+N430   G1 X10.000 Y10.000 Z=HAUT_COUPE B=BIS_ANG C180.000 F1500
+; >>> TRUMPF : extinction laser, selon doc
+N450   G0 X10.000 Y10.000 Z=HAUT_SECU B=BIS_ANG C180.000   ; degager, angles repetes
+N455   G0 X10.000 Y10.000 Z=HAUT_SECU B0.000 C0.000        ; tete droite
+N460 ENDIF
+
+N900 TRANS                      ; annule decalage et rotation programmables
+N910 G0 X0.000 Y0.000 Z=HAUT_SECU B0.000 C0.000   ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30

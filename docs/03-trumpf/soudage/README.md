@@ -1,16 +1,12 @@
 # TRUMPF — Soudage laser
 
-[← Surcouches Trumpf](../README.md)
+[← Surcouches TRUMPF](../README.md)
 
-> 🚧 **À rédiger.** Cette partie traitera de la programmation du **soudage laser** sur
-> machine TRUMPF sous SINUMERIK 840D sl. Pour l'instant, le dépôt couvre seulement la
-> [découpe](../decoupe/README.md).
+| Partie | Contenu | Dans le dépôt public ? |
+|---|---|---|
+| [1 — Sources publiques](1-sources-publiques/README.md) | Conduction et soudage profond, qualité des soudures (ISO 13919) | Oui |
+| [2 — Doc machine](2-doc-machine/README.md) | Modèles de fiches à remplir avec la doc TRUMPF de **votre** machine | Modèles seulement ; fiches remplies dans `prive/` |
 
-Ce qui y sera documenté, à partir de sources publiques et officielles TRUMPF uniquement :
-
-- les cycles et fonctions propres au soudage ;
-- leur place dans un programme ;
-- les points de sécurité spécifiques au soudage.
-
-Règles inchangées : aucun paramètre de cycle inventé, aucune donnée de technologie ni
-de programme client (voir [CLAUDE.md](../../../CLAUDE.md)).
+> ⚠️ La présence de cette fonction sur la machine laser 5 axes de référence n'est pas
+> confirmée. Règles inchangées : aucun paramètre de cycle inventé, aucune donnée de
+> technologie ni de programme client ([CLAUDE.md](../../../CLAUDE.md)).

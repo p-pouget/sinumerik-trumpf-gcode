@@ -1,8 +1,8 @@
 # Spécificités d'une machine laser 5 axes
 
-[← Cycles TC_](cycles-tc-2d.md) · Suivant : [À vérifier →](../a-verifier.md)
+[← Cycles TC_](cycles-tc-2d.md) · Suivant : [État des vérifications →](../../../../etat-des-verifications.md)
 
-Présentation générale : voir [La machine laser 5 axes](../../00-introduction/machine-laser-5-axes.md).
+Présentation générale : voir [La machine laser 5 axes](../../../00-introduction/machine-laser-5-axes.md).
 Cette page porte sur ce qui change **pour la programmation**.
 
 > Tous les éléments de cette page sont ⚠️ tant qu'ils n'ont pas été confirmés sur la
@@ -15,6 +15,8 @@ Cette page porte sur ce qui change **pour la programmation**.
   cycles.
 - Ces programmes sont **longs** : des milliers de petits segments. On ne les écrit
   pas à la main. On les **lit, contrôle et retouche** localement.
+- **Limite du dépôt** : aucun programme FAO réel n'est disponible (confidentialité). La
+  structure exacte d'un programme généré n'est donc pas décrite ici.
 - ⚠️ Les retouches et l'apprentissage de points (teach-in) se font sur la machine
   avec des fonctions TRUMPF. Leurs noms et leurs possibilités sont à relever (le
   terme « Shopfloor » mentionné pour la programmation en atelier est à confirmer).
@@ -23,11 +25,11 @@ Cette page porte sur ce qui change **pour la programmation**.
 
 | Tâche | Faisable à la main ? | Fiches utiles |
 |---|---|---|
-| Ajouter un **log de fin de pièce** | Oui, en fin de programme, hors contour | [Chaînes et fichiers](../../02-sinumerik/chaines-fichiers.md), [exemple 03](../../../exemples/03-log-fin-de-piece/) |
-| Ajouter des **messages / arrêts** de contrôle | Oui, entre deux contours | [Fonctions M](../../01-base-iso/fonctions-m.md) |
-| **Répéter** un programme FAO (lot) | Oui, par un programme principal qui l'appelle | [Sous-programmes](../../02-sinumerik/sous-programmes.md), [Structures de contrôle](../../02-sinumerik/structures-controle.md) |
+| Ajouter un **log de fin de pièce** | Oui, en fin de programme, hors contour | [Chaînes et fichiers](../../../02-sinumerik/chaines-fichiers.md), [exemple 03](../../../../exemples/03-log-fin-de-piece) |
+| Ajouter des **messages / arrêts** de contrôle | Oui, entre deux contours | [Fonctions M](../../../01-base-iso/fonctions-m.md) |
+| **Répéter** un programme FAO (lot) | Oui, par un programme principal qui l'appelle | [Sous-programmes](../../../02-sinumerik/sous-programmes.md), [Structures de contrôle](../../../02-sinumerik/structures-controle.md) |
 | Écrire une **découpe 2D simple** à plat | Possible, avec les cycles TRUMPF documentés | [Cycles TC_](cycles-tc-2d.md) |
-| Écrire un **contour 3D avec orientation** | **Non recommandé** : risque de collision | [Orientation de la tête](../../02-sinumerik/orientation-tete.md) |
+| Écrire un **contour 3D avec orientation** | **Non recommandé** : risque de collision | [Orientation de la tête](../../../02-sinumerik/orientation-tete.md) |
 | Modifier la **technologie** ou les **cycles** | **Non** : domaine de TRUMPF | — |
 
 ## 3. Points d'attention propres au 5 axes laser
@@ -49,7 +51,7 @@ Cette page porte sur ce qui change **pour la programmation**.
 - ⚠️ Comment les programmes arrivent sur la machine (réseau, USB, gestion de
   programmes TRUMPF) et dans quel répertoire.
 - ⚠️ Si les très gros programmes sont exécutés depuis une mémoire externe
-  ([`EXTCALL`](../../02-sinumerik/sous-programmes.md)).
+  ([`EXTCALL`](../../../02-sinumerik/sous-programmes.md)).
 
 ## 5. Méthode recommandée pour toute retouche
 
@@ -62,4 +64,4 @@ Cette page porte sur ce qui change **pour la programmation**.
 5. Faire **valider** la modification par une personne habilitée, et **tracer** la
    modification (date, auteur, motif).
 
-Voir [Sécurité et bonnes pratiques](../../06-securite-bonnes-pratiques.md).
+Voir [Sécurité et bonnes pratiques](../../../06-securite-bonnes-pratiques.md).

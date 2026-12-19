@@ -36,7 +36,7 @@ DEF REAL HAUT_SECU  = 50.0   ; hauteur d'approche (mm)
 N10 G17 G90 G71 G94          ; G17 : correction de longueur selon l'axe outil
 N20 G40 G54 G64
 N25 OVRRAP=25                ; mise au point : rapides a 25 %
-N30 G0 Z=HAUT_SECU           ; monter AVANT d'activer la transformation
+N30 G0 Z=HAUT_SECU   ; monter sur place AVANT d'activer la transformation
 
 ; --- 2. Outil et technologie ---------------------------------
 ; >>> TRUMPF : outil / longueur d'outil et technologie, selon doc
@@ -49,25 +49,25 @@ N50 ORIWKS                   ; orientation dans le repere piece
 N60 ORIVECT                  ; orientation interpolee sur un grand cercle
 
 ; --- 4. Approche, outil vertical -----------------------------
-N100 G0 X0 Y0 Z=HAUT_SECU A3=0 B3=0 C3=1   ; au-dessus du depart, outil vertical
-N110 G0 Z=HAUT_COUPE                       ; descente (valeur d'exemple)
+N100 G0 X0.000 Y0.000 Z=HAUT_SECU A3=0 B3=0 C3=1   ; au-dessus du depart, outil vertical
+N110 G0 X0.000 Y0.000 Z=HAUT_COUPE A3=0 B3=0 C3=1  ; descente verticale (valeur d'exemple)
 ; >>> TRUMPF : regulation de hauteur, selon doc
 ; >>> TRUMPF : allumage laser (percage tete verticale), selon doc
 
 ; --- 5. La tete s'incline EN COUPANT (5 axes simultanes) -----
 ; Position et orientation changent dans le meme bloc : de X0 a
 ; X50, le biseau passe progressivement de 0 a 45 deg.
-N130 G1 X50 A3=-1 B3=0 C3=1 F1500
+N130 G1 X50.000 Y0.000 Z=HAUT_COUPE A3=-1 B3=0 C3=1 F1500
 
 ; --- 6. Biseau constant a 45 deg -----------------------------
-N140 G1 X100
+N140 G1 X100.000 Y0.000 Z=HAUT_COUPE A3=-1 B3=0 C3=1
 
 ; --- 7. Retour vertical, pointe immobile ---------------------
 ; Seule l'orientation change : la CN compense avec X/Y/Z pour que
 ; la pointe reste au meme endroit (6.2.2).
 ; >>> TRUMPF : extinction laser, selon doc
-N160 G1 A3=0 B3=0 C3=1 F1000       ; outil de nouveau vertical
-N170 G0 Z=HAUT_SECU
+N160 G1 X100.000 Y0.000 Z=HAUT_COUPE A3=0 B3=0 C3=1 F1000   ; outil de nouveau vertical
+N170 G0 X100.000 Y0.000 Z=HAUT_SECU A3=0 B3=0 C3=1
 N180 TRAFOOF
 N190 OVRRAP=100
 

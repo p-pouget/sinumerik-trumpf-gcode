@@ -1,0 +1,52 @@
+; ============================================================
+; AVERTISSEMENT : programme d'exemple NON TESTE sur machine.
+; A valider en simulation, puis a vide (laser eteint, avance
+; reduite), par une personne habilitee, avant tout usage reel.
+; ============================================================
+; PROGRAMME : IMBRICATION_2D.MPF
+; BUT       : placer 3 pieces identiques sur la tole, chacune a sa
+;             position et a son angle, avec TRANS et AROT ; le contour
+;             de la piece est ecrit une fois, dans son propre repere.
+; VERSION   : 2D = tole a plat (X Y Z, tete verticale)
+; PREREQUIS : origine piece G54, Z0 sur le dessus de la tole ; technologie choisie
+; AXES      : X, Y, Z (tete verticale). Vireur C1 inutilise.
+; DEPOT     : sinumerik-trumpf-gcode / exemples / 21
+; ------------------------------------------------------------
+; ------------------------------------------------------------
+
+DEF REAL PX[3] = SET(20, 120, 220)   ; positions X des pieces : VALEURS D'EXEMPLE
+DEF REAL PY[3] = SET(20, 20, 40)     ; positions Y
+DEF REAL PA[3] = SET(0, 30, 90)      ; angles des pieces (deg)
+DEF INT  NUM
+; --- Hauteurs (VALEURS D'EXEMPLE, a adapter) ----------------
+DEF REAL HAUT_COUPE = 1.0    ; buse au-dessus de la tole pendant la coupe (mm)
+DEF REAL HAUT_SECU  = 20.0   ; hauteur des deplacements (mm)
+
+; --- Etats initiaux ------------------------------------------
+N10 G17 G90 G71 G94
+N20 G40 G54 G64
+N25 OVRRAP=25                ; mise au point : rapides a 25 %
+; >>> TRUMPF : selection technologie, selon doc
+
+; --- Pieces ----------------------------------------------------
+N95 G0 Z=HAUT_SECU    ; monter sur place AVANT tout autre mouvement
+N100 FOR NUM = 0 TO 2
+N110   TRANS X=PX[NUM] Y=PY[NUM]       ; origine de la piece (bloc seul)
+N120   AROT RPL=PA[NUM]               ; angle de la piece (bloc seul)
+N130   G0 X0.000 Y0.000 Z=HAUT_SECU   ; coin de la piece, dans son repere
+N140   G0 X0.000 Y0.000 Z=HAUT_COUPE  ; descente verticale
+; >>> TRUMPF : regulation de hauteur, selon doc
+; >>> TRUMPF : allumage laser, selon doc
+; avance : technologie TRUMPF, F d'exemple
+N150   G1 X50.000 Y0.000 Z=HAUT_COUPE F2000
+N160   G1 X50.000 Y30.000 Z=HAUT_COUPE
+N170   G1 X0.000 Y30.000 Z=HAUT_COUPE
+N180   G1 X0.000 Y0.000 Z=HAUT_COUPE
+; >>> TRUMPF : extinction laser, selon doc
+N190   G0 X0.000 Y0.000 Z=HAUT_SECU         ; remontee verticale
+N200 ENDFOR
+N210 TRANS                       ; annule decalage et rotation programmables
+
+N900 G0 X0.000 Y0.000 Z=HAUT_SECU   ; position de fin (a adapter)
+N920 OVRRAP=100
+N930 M30
