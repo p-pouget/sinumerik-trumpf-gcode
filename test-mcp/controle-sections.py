@@ -1,9 +1,18 @@
-"""Controle les sections citees (« Notions de base », §9.4) dans les manuels Siemens.
+"""Verifie les references aux manuels Siemens citees dans la documentation.
 
-Usage, depuis la racine du depot : python -I -X utf8 test-mcp/controle-sections.py
-Demande les manuels convertis en texte dans manuel-siemens/ (voir references/sources.md) :
-ce controle n'est donc pas dans « npm test ». Une ligne « ABSENTE » ou « A VOIR » est a
-verifier a la main : la mise en page des manuels trompe parfois la lecture.
+A destination de l'IA qui entretient la documentation.
+
+Outil de maintenance, facultatif : il n'est pas necessaire pour utiliser le projet.
+Pour chaque citation (par exemple « Notions de base, §9.4 »), il controle que la section
+existe et qu'elle parle bien de l'instruction citee.
+
+- Il lit seulement des fichiers sur le poste : aucun acces reseau, aucune machine.
+- Il a besoin des manuels Siemens, telecharges par chacun sur le site Siemens et convertis
+  en texte dans manuel-siemens/ (voir references/sources.md). Ils ne sont pas dans le depot
+  (droits d'auteur).
+- Une ligne « A VOIR » ou « ABSENTE » n'est pas forcement une erreur : verifier a la main.
+
+Lancement, depuis la racine du depot : python -I -X utf8 test-mcp/controle-sections.py
 """
 import glob
 import re
