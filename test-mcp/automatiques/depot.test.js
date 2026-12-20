@@ -245,7 +245,13 @@ test("README des exemples : les blocs cités sont identiques aux programmes", ()
 
 test("les index citent tous les exemples", () => {
   const dossiers = fs.readdirSync(path.join(racine, "exemples")).filter((d) => /^\d\d-/.test(d));
-  for (const index of ["README.md", "exemples/README.md"]) aucun(dossiers.filter((d) => !lire(index).includes(d)).map((d) => `${index} : ${d}`));
+  aucun(dossiers.filter((d) => !lire("exemples/README.md").includes(d)).map((d) => `exemples/README.md : ${d}`));
+  // Le README principal renvoie aux sommaires de section : chacun doit citer toutes ses pages.
+  for (const section of ["00-introduction", "01-base-iso", "02-sinumerik", "05-avance"]) {
+    const index = lire(`docs/${section}/README.md`);
+    assert.ok(lire("README.md").includes(`docs/${section}/README.md`), section);
+    aucun(fs.readdirSync(path.join(racine, "docs", section)).filter((f) => f !== "README.md" && !index.includes(f)).map((f) => `docs/${section}/README.md : ${f}`));
+  }
 });
 
 test("anonymat : aucun modèle de machine TRUMPF ni module de FAO cité", () => {

@@ -1,8 +1,8 @@
 # CLAUDE.md — règles du projet
 
 Référentiel public, **en français**, du langage CN SINUMERIK (basé sur la doc 840D sl) et des cycles
-Trumpf `TC_…`, contexte : une machine laser 5 axes TRUMPF (découpe 2D/3D et
-soudage), dont le modèle n'est volontairement pas cité. Sert de référence personnelle et de démonstration professionnelle.
+Trumpf `TC_…`, contexte : une machine laser 5 axes TRUMPF (découpe 2D/3D,
+soudage, mesure), dont le modèle n'est volontairement pas cité. Sert de référence personnelle et de démonstration professionnelle.
 
 ## Règles non négociables
 
@@ -53,6 +53,7 @@ commande.)
 | `docs/` | 148 fiches dans 01 et 02, introduction, TRUMPF, Fanuc, sujets avancés, sécurité |
 | `exemples/` | 34 exemples, 71 programmes ; aucun testé en simulation ni sur machine |
 | `mcp/` | Serveur MCP, cinq outils, testé avec un client automatique et deux IA locales |
+| `test-mcp/` | Tests automatiques (`npm test`), essais avec des IA, bilan des relectures |
 | `etat-des-verifications.md` | Points ⚠️ à confirmer, par thème |
 
 **Pour reprendre** :
@@ -67,11 +68,13 @@ commande.)
 | Situation | À faire |
 |---|---|
 | Un point ⚠️ est confirmé | Statut ✅ avec la source, ou 🔧 avec le mois ; déplacer sa ligne dans « Confirmé » |
-| Nouvelle fiche | Vérifier **d'abord** dans le manuel ; modèle ci-dessous ; l'ajouter au README de sa section, à `docs/README.md` et au `README.md` |
-| Nouvel exemple | Numéro suivant ; `_2D` et `_3D` ; README ; l'ajouter aux deux index |
+| Nouvelle fiche | Vérifier **d'abord** dans le manuel ; modèle ci-dessous ; l'ajouter au README de sa section et à `docs/README.md` |
+| Nouvel exemple | Numéro suivant ; `_2D` et `_3D` ; README ; l'ajouter à `exemples/README.md` |
+| Section de manuel citée | `python -I -X utf8 test-mcp/controle-sections.py` (demande les manuels en texte dans `manuel-siemens/`) |
+| Nouvelle relecture indépendante | Ajouter un « 4.2 » dans `test-mcp/README.md`, sans modifier le 4.1 |
 | Fausse alerte du vérificateur | Corriger la règle et ajouter un test qui ne doit pas la déclencher |
 | Dépendances du serveur | `npm outdated`, mettre à jour, `npm test` |
-| Nouvelle version publiée | Changer `version` dans `package.json` ; l'utilisateur lance `npm publish` |
+| Publication sur npm (à faire plus tard) | Retirer « pas encore publié » de `mcp/README.md` et la ligne « À faire » du `README.md`. Changer `version` dans `package.json` ; l'utilisateur lance `npm publish` |
 
 ## Modèle de fiche
 
@@ -190,8 +193,8 @@ généraux), Disponibilité, Statut, Source. Pas de section Paramètres inventé
 
 ## Organisation de la documentation
 
-- `docs/README.md` : index de toute la documentation, à tenir à jour avec le README
-  principal quand une fiche ou une section est ajoutée.
+- `docs/README.md` : index de toute la documentation, à tenir à jour quand une fiche est
+  ajoutée (et le README principal si c'est une section).
 - `docs/00` à `docs/02` : langage SINUMERIK. **Tout le contenu vient de la documentation
   Siemens du 840D sl** (manuels cités dans `references/sources.md`) ; il vaut pour
   les autres SINUMERIK seulement dans la mesure où leur langage est le même. Une
@@ -266,6 +269,10 @@ Ce fichier est **local** : il est exclu du dépôt par le `.gitignore` et peut �
   sur Internet : manuels Siemens (site Siemens), pages publiques de TRUMPF, normes.
   Jamais de copie non autorisée d'un manuel TRUMPF trouvée en ligne. Citer chaque source
   (titre, édition, lien) dans `references/sources.md` et dans la fiche.
+- **Interface OPC UA de TRUMPF** : source officielle publique, le dépôt GitHub
+  `TRUMPF-IoT/OpcUaMachineTools`. C'est une autre interface que le serveur OPC UA de Siemens :
+  ne pas les confondre. Projet lié de l'utilisateur : `p-pouget/opc-ua-laser-monitoring`
+  (un lien suffit, ne rien recopier ; testé au simulateur, pas sur une machine).
 - Ce qu'on ne trouve pas dans une source publique reste ⚠️ (et une ligne dans
   `etat-des-verifications.md`) ; les essais que l'utilisateur fait lui-même sur la
   machine et confirme restent notés 🔧 avec le mois.
@@ -297,6 +304,13 @@ Ne pas revenir sur ces décisions sans demande de l'utilisateur.
   (au-delà du cycle déjà cité), joints de soudage, « Notions de découpe laser », « Lire un
   programme FAO », fiche `INTERSEC`, fiche « Perçage » séparée, liste « Limites connues »,
   feuille de route séparée, SinuTrain et GitHub Actions pour les tests.
+- **README principal** : court (but, sommaire vers les index, statuts), avertissements complets
+  **en bas** avec un renvoi en haut. Ne pas y remettre la liste des fiches ni des exemples.
+- **Périmètre** : les **machines laser** (découpe, soudage, mesure), pas seulement la découpe.
+  Un nouveau procédé s'ajoute dans `docs/03-trumpf/<procede>/`, sur le même modèle en deux
+  parties ; ne pas l'annoncer avant qu'il existe.
+- **Rôle de l'IA** : un **assistant** de programmation, le programmeur garde la main. Ne pas
+  annoncer d'outils qui n'existent pas. Les cycles `TC_` sont « nommés », pas « documentés ».
 - **Licences** : `LICENSE` = MIT (programmes, extraits de code, serveur MCP ; texte seul, pour
   que GitHub la détecte), `LICENSE-DOCS` = CC BY 4.0 (textes, tableaux, schémas). Les fiches
   de `prive/` ne sont couvertes par aucune des deux.

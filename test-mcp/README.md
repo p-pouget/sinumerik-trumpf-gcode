@@ -8,6 +8,7 @@ Ce dossier n'est pas nécessaire pour utiliser le serveur.
 | Dossier | Contenu |
 |---|---|
 | `automatiques/` | Tests lancés par `npm test` : le serveur, mais aussi la doc et les exemples |
+| `controle-sections.py` | Contrôle des sections citées dans les manuels Siemens (à lancer à la main, demande les manuels) |
 | `essais-ia/` | Les questions posées à de vraies IA, et le script qui les pose |
 | `essais-ia/resultats/` | Réponses brutes, gardées sur le poste : elles contiennent des affirmations fausses des IA, à ne pas prendre pour de la documentation. Le bilan est ci-dessous |
 
@@ -133,7 +134,9 @@ repérer des pièges, mais **elle se trompe encore**. Préférer le 8B au 4B, et
 citée avant de s'y fier. Un seul passage par question, deux modèles : c'est une indication,
 pas une preuve. Aucun grand modèle n'a été essayé.
 
-## 4. Relecture indépendante (décembre 2026)
+## 4. Relecture indépendante
+
+### 4.1 Décembre 2026
 
 Deux agents IA (modèles Claude), sans l'historique du projet, ont relu une copie du dépôt :
 un « visiteur » et un relecteur technique avec les manuels Siemens (20 fiches et 5 exemples
@@ -150,7 +153,9 @@ tirés au hasard). Notes : **5,5 / 10** et **6,5 / 10**, **avant** les correctio
 | `lire_fiche` plantait sur un nom inconnu, et un test le masquait | Corrigé ; le test lit le message |
 | Vérificateur aveugle au code sans espaces, et à une diagonale après une montée | Corrigé, avec un test pour chaque cas ; fausses alertes sur `G75`, `SUPA`, `%_N_…` supprimées |
 
-**Limites** : ces relecteurs sont aussi des IA, et les corrections n'ont pas été relues par
-eux. Les programmes restent **non testés** en simulation et sur machine. Critiques non
-traitées : beaucoup de lignes répétées d'une fiche à l'autre, et des versions 3D dont les
-cotes ne sont pas celles qu'une FAO calculerait.
+Les points du tableau ont été **corrigés**.
+
+**Limites** : ces relecteurs sont aussi des IA. Les programmes restent **non testés** en
+simulation et sur machine. Deux remarques laissées telles quelles : des lignes répétées d'une
+fiche à l'autre (chaque fiche se lit seule), et des versions 3D dont les cotes ne sont pas
+celles qu'une FAO calculerait.

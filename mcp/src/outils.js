@@ -25,8 +25,9 @@ const TYPES = {
 const RAPPEL =
   "Rappel : extraits et programmes non testés sur machine. Simulation, puis passage à vide (laser éteint, avance réduite) par une personne habilitée avant tout usage réel.";
 
-export const INSTRUCTIONS = `Documentation en français du langage CN SINUMERIK (basée sur la doc 840D sl) et des cycles TRUMPF, pour une machine laser 5 axes.
+export const INSTRUCTIONS = `Documentation en français du langage CN SINUMERIK (basée sur la doc 840D sl), pour machine laser 2D et 5 axes (découpe, soudage, mesure). Les cycles TRUMPF TC_ y sont seulement nommés.
 
+- Rôle : assister un programmeur ou un opérateur CN (chercher, expliquer, relire, proposer un extrait). C'est lui qui décide. Ne jamais présenter un programme comme prêt à usiner.
 - Commencer par « chercher », puis « lire_fiche » avec l'identifiant obtenu. Ne pas répondre de mémoire sur une instruction SINUMERIK : les dialectes (Fanuc, ISO…) se ressemblent et prêtent à confusion.
 - Rapporter le statut écrit dans la fiche, avec sa source : ✅ vérifié dans un manuel, ⚠️ à vérifier sur la machine, 🔧 testé sur la machine. N'écrire ✅ ou 🔧 que si la fiche lue porte ce symbole, jamais pour sa propre réponse ni pour un programme de l'utilisateur.
 - Une instruction absente d'ici n'est « pas documentée ici » : cela ne prouve pas qu'elle n'existe pas.

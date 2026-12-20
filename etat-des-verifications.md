@@ -150,6 +150,7 @@ Les numéros de section (§) renvoient aux manuels Siemens en anglais listés da
 
 | Élément | Fichier | Question à trancher | Méthode de vérification |
 |---|---|---|---|
+| Interface OPC UA de TRUMPF | [opc-ua.md](docs/05-avance/opc-ua.md) | Paquets d'options présents sur la machine, signaux disponibles | Licences de la machine, TRUMPF |
 | Options 05 (OPC UA, Edge, Run My…) | [05-avance](docs/05-avance/README.md) | Noms commerciaux, licences présentes, accord TRUMPF | Site Siemens, licences de la machine |
 | Rôle de chaque cycle `TC_…` | [cycles-tc-2d.md](docs/03-trumpf/decoupe/1-sources-publiques/cycles-tc-2d.md) | Rôle réel, place dans le programme, présence sur une machine laser 5 axes | Doc de programmation TRUMPF |
 | `G821` / `G822` | [cycles-tc-2d.md](docs/03-trumpf/decoupe/1-sources-publiques/cycles-tc-2d.md) | Rôle totalement inconnu | Doc TRUMPF |

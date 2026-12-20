@@ -1,7 +1,7 @@
 {
   "name": "sinumerik-trumpf-gcode",
   "version": "0.1.0",
-  "description": "Serveur MCP : documentation en français du G-code SINUMERIK (840D sl) et des cycles TRUMPF pour laser 5 axes, avec vérificateur de programmes",
+  "description": "Serveur MCP : assistant de programmation pour le G-code SINUMERIK (840D sl) sur machine laser 2D et 5 axes (découpe, soudage, mesure). Fiches en français avec sources, exemples, vérificateur de programmes",
   "keywords": [
     "mcp",
     "mcp-server",

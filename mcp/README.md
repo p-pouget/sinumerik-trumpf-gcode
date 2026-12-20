@@ -6,6 +6,9 @@ Ce serveur donne à une IA (Claude, ou tout client compatible MCP) un accès dir
 documentation de ce dépôt. Elle répond alors à partir des fiches, avec leur **statut**
 (✅ / ⚠️ / 🔧) et leur **source**, au lieu de répondre de mémoire.
 
+C'est un **assistant de programmation** : il aide à chercher, à comprendre et à relire. Le
+programmeur garde la main sur le programme.
+
 Il est en **lecture seule** : il ne modifie aucun fichier, n'accède pas au réseau et ne
 communique jamais avec une machine.
 

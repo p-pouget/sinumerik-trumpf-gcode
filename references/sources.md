@@ -101,6 +101,7 @@ citées ici avec leur lien. Les points TRUMPF qui n'y figurent pas restent ⚠�
 | TRUMPF, pages [Soudage par conduction](https://www.trumpf.com/en_GB/solutions/applications/laser-welding/heat-conduction-welding/) et [Soudage profond](https://www.trumpf.com/en_GB/applications/laser-welding/tiefschweissen/) | Régimes, profondeurs, densité de puissance | 03 soudage |
 | TRUMPF, [Safety Guide for 2D-Laser Cutting Machines](https://www.trumpf.com/filestorage/TRUMPF_Master/Legal_Issues/Laser-security/Laser_Safety_Flyer_EN.pdf) (PDF, 10/2024) | Dangers, protections, normes citées | 03 sécurité |
 | TRUMPF, fiches produit [mesure de profondeur par OCT](https://www.trumpf.com/filestorage/TRUMPF_Master/Products/Lasers/02_Brochures/TRUMPF-VisionLine-OCT-Check-flyer-EN.pdf) et [suivi de joint par OCT](https://www.trumpf.com/filestorage/TRUMPF_Master/Products/Lasers/02_Brochures/TRUMPF-seam-position-control-OCT-flyer-EN.pdf) (PDF) | Principe et chiffres des capteurs OCT | 03 mesure |
+| TRUMPF, dépôt [OpcUaMachineTools](https://github.com/TRUMPF-IoT/OpcUaMachineTools) (GitHub, consulté en décembre 2026) | Interface OPC UA des machines TRUMPF : signaux, options, sécurité, simulateur | 05 |
 | W. Wiesemann, « [Height sensing makes sense](https://www.laserfocusworld.com/industrial-laser-solutions/article/14215281/height-sensing-makes-sense) », 2003 (fabricant de capteurs) | Capteur capacitif de hauteur, limites en 3D | 03 découpe, mesure |
 
 Écartées volontairement : les pages et brochures TRUMPF qui nomment des modèles de

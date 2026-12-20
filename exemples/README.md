@@ -6,6 +6,10 @@
 > testés sur machine**. À valider en simulation, puis à vide (laser éteint, avance
 > réduite), par une personne habilitée, avant tout usage réel.
 
+**Le plus concret** : l'[exemple 26](26-correctif-x-c1/) corrige la cote `X` d'un tube selon
+l'angle du vireur `C1`. C'est la seule technique testée sur machine (🔧) ; les programmes
+publiés, eux, ne le sont pas.
+
 Chaque dossier contient des fichiers **`.MPF`** (programme principal) et/ou **`.SPF`**
 (sous-programme) en syntaxe SINUMERIK, plus un `README` qui explique le but,
 l'insertion dans un programme, les risques et le statut ✅/⚠️ des instructions.
